@@ -34,6 +34,83 @@ describe('2025 计网课件主线', () => {
     expect(resolve('sec-ch4-flow-h2')).toBeDefined();
     expect(html('sw')).not.toContain('本节属于拓展自学内容');
   });
+  it('第5章无效的 MAC 帧独立列出四种判定条件并可从目录定位', () => {
+    const { chapter, resolve } = buildSlideReview(netChapters[4]);
+    const section = chapter.sections.find(s => s.id === 'sec-ch5-src-mac')!;
+    const entry = chapter.toc.find(e => e.text === '无效的 MAC 帧')!;
+    expect(entry).toBeDefined();
+    expect(entry.level).toBe(3);
+    expect(resolve(entry.id)).toBe(entry.id);
+    const html = section.blocks.filter(b => b.type === 'html').map(b => b.html).join('');
+    const start = html.indexOf('<h3 id="' + entry.id + '">');
+    expect(start).toBeGreaterThan(-1);
+    const invalid = html.slice(start).split('<h3 id="')[1];
+    for (const condition of ['数据字段的长度与长度字段的值不一致', '帧的长度不是整数个字节', '用收到的帧检验序列 FCS 查出有差错', '数据字段的长度不在 46～1500 字节之间', '64～1518 字节', '以太网不负责重传丢弃的帧']) {
+      expect(invalid).toContain(condition);
+    }
+    expect(invalid.match(/<li>/g)).toHaveLength(4);
+  });
+  it('第5章后半部分保留课内细节、例题及讲授顺序', () => {
+    const { chapter } = buildSlideReview(netChapters[4]);
+    const html = (key: string) => chapter.sections.find(s => s.id === 'sec-ch5-src-' + key)!.blocks.filter(b => b.type === 'html').map(b => b.html).join('');
+    const check = (key: string, values: string[]) => {
+      const content = html(key);
+      for (const value of values) expect(content).toContain(value);
+    };
+    check('mac', ['IEEE 802.3 MAC 与 Ethernet V2 帧格式的区别', '帧间最小间隔', '1501～1535']);
+    check('extend', ['使用集线器扩展局域网', '内容可寻址存储器 CAM', 'B/N', '直通（cut-through）', '交换机自学习和转发帧的完整流程', '两个网桥的转发表建立过程', 'B→1', '两台交换机互连', '生成树协议 STP']);
+    check('vlan', ['B2、B3 接收', '降低成本', '00-15-F5-CC-C8-14', 'IPX', '192.168.2.0/24', 'TELNET', '1522 字节', '4094', 'Trunk Link']);
+    check('fast', ['IEEE 802.3u', '100BASE-FX', '0.96 μs', '1000BASE-CX', '4.096 μs', '448 字节时间', '1500 字节', '10GBASE-T', '100GBASE-CR10', '端到端的以太网传输']);
+    for (const [key, titles] of [
+      ['extend', ['使用集线器扩展局域网', '数据链路层扩展', '以太网交换机的交换方式', '自学习算法', '两台交换机互连', '存在的问题：回路', '生成树协议 STP', '从共享总线到交换式星形以太网']],
+      ['vlan', ['引入VLAN的主要原因', '碰撞域、广播域与 VLAN 的定义', 'VLAN 工作组与广播隔离示例', '虚拟局域网的四项优点', '基于交换机端口的方法', 'IEEE 802.1Q 带标记的以太网帧']],
+      ['fast', ['100BASE-T 快速以太网', '吉比特以太网的四项特点', '半双工吉比特以太网：载波延伸', '半双工吉比特以太网：分组突发', '10 吉比特以太网（10GE）的主要特点', '40GE 与 100GE 物理层标准', '端到端的以太网传输', '以太网从10 Mbit/s到100 Gbit/s的演进']],
+    ] as const) {
+      const entries = chapter.toc.map(e => e.text);
+      const positions = titles.map(title => entries.findIndex(e => e.startsWith(title)));
+      expect(positions.every((pos, i) => pos >= 0 && (i === 0 || pos > positions[i - 1])), key).toBe(true);
+    }
+  });
+  it('第5章后半去除重复汇总但保留旧目录链接与原始知识点', () => {
+    const { chapter, resolve } = buildSlideReview(netChapters[4]);
+    const ids = chapter.toc.map(e => e.id);
+    const titles = chapter.toc.map(e => e.text);
+    for (const [from, to] of [["sec-ch5-detail-vlan-egd3ib","sec-ch5-detail-vlan-r9bwet"],["sec-ch5-detail-fast-1tzb2v5","sec-ch5-detail-fast-1hxtr7"],["sec-ch5-detail-fast-azcr7a","sec-ch5-detail-fast-128gm10"]]) {
+      expect(ids).not.toContain(from);
+      expect(ids).toContain(to);
+      expect(resolve(from)).toBe(to);
+    }
+    expect(titles).not.toContain('五种 VLAN 划分方法对照');
+    expect(titles).toContain('10GE 以太网物理层标准');
+    const html = chapter.sections.find(s => s.id === 'sec-ch5-src-fast')!.blocks.filter(b => b.type === 'html').map(b => b.html).join('');
+    for (const value of ['100BASE-TX', '1000BASE-SX', '10GBASE-SR']) {
+      expect(html.split(value)).toHaveLength(2);
+    }
+  });
+  it('第5章网桥、交换机与碰撞域广播域对比有独立重点标记', () => {
+    const { chapter } = buildSlideReview(netChapters[4]);
+    const titles = chapter.toc.map(e => e.text);
+    for (const title of ['网桥与以太网交换机', '碰撞域与广播域的隔离对比', '以太网交换机的特点']) {
+      expect(titles).toContain(title + ' ★');
+    }
+    const html = chapter.sections.find(s => s.id === 'sec-ch5-src-extend')!.blocks.filter(b => b.type === 'html').map(b => b.html).join('');
+    for (const value of ['比较项目', '是否隔离碰撞域', '是否隔离广播域', '普通透明网桥', '每个 VLAN 一个广播域', '路由器（补充对照）', '4 个碰撞域、2 个广播域']) expect(html).toContain(value);
+  });
+  it('第6章保留上下两份课件的重要字段、原例与协议流程', () => {
+    const { chapter } = buildSlideReview(netChapters[5]);
+    const html = (key: string) => chapter.sections.find(s => s.id === 'sec-ch6-src-' + key)!.blocks.filter(b => b.type === 'html').map(b => b.html).join('');
+    for (const [key, values] of [
+      ['services', ['端到端差错处理和流量控制', '虚电路服务', '数据报服务']],
+      ['address', ['128.128.255.0', '222.1.6.1/.2', 'IP 地址的四项特点']],
+      ['arp', ['0030.7131.abfc', '209.0.0.1', '219.1.0.6', '0C-05-20-01-2F-0D']],
+      ['header', ['65535', '12345', '片偏移', 'ICMP-IPv6', 'ESP', 'AH']],
+      ['subnet', ['255.255.192.0', '128.30.33.138', '划分子网后的分组转发算法']],
+      ['cidr', ['255.248.0.0', '192.24.0.0/20', '206.0.71.128/25']],
+      ['icmp', ['不应发送 ICMP 差错报告的四种情况', 'TTL=1、2、3']],
+      ['rip', ['R6 收到 R4', '5/R4', '2/R4', '路由器 B 收到 A 和 C']],
+      ['ospf', ['24字节', '完全邻接', '40秒', '600年', 'RIP 与 OSPF 的重点对比']],
+    ] as const) for (const value of values) expect(html(key)).toContain(value);
+  });
   it('新正文三级标题均有目录锚点且无重复ID', () => {
     for (const original of netChapters) {
       const {chapter,resolve}=buildSlideReview(original);
