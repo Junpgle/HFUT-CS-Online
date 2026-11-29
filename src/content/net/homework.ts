@@ -358,7 +358,8 @@ export const netHomework: Record<number, NetHomeworkQuestion[]> = {
     },
     {
       "no": 11,
-      "title": "设某路由器建立了如表4-8所示的路由表（这三列分别是目的网络、子网掩码和下一跳路由器，若直接交付则最后一列表示应当从哪一个接口转发出去）：128.96.39.0 / 255.255.255.128 / 接口0；128.96.39.128 / 255.255.255.128 / 接口1；128.96.40.0 / 255.255.255.128 / R2；192.4.153.0 / 255.255.255.192 / R3；*（默认）/ — / R4。现共收到5个分组，其目的站IP地址分别为：(1) 128.96.39.10；(2) 128.96.40.12；(3) 128.96.40.151。试分别计算这些分组转发的下一跳。（写出理由）",
+      "title": "设某路由器建立了如表4-8所示的路由表（这三列分别是目的网络、子网掩码和下一跳路由器，若直接交付则最后一列表示应当从哪一个接口转发出去）。现共收到5个分组，其目的站IP地址分别为：(1) 128.96.39.10；(2) 128.96.40.12；(3) 128.96.40.151。试分别计算这些分组转发的下一跳。（写出理由）",
+      "diagram": "<figure class=\"fig net-homework-diagram\" style=\"margin:16px 0\"><div style=\"overflow-x:auto\"><table class=\"tbl\" aria-label=\"表4-8 路由表\"><caption>表4-8 路由表</caption><thead><tr><th scope=\"col\">目的网络</th><th scope=\"col\">子网掩码</th><th scope=\"col\">下一跳路由器或接口</th></tr></thead><tbody><tr><td>128.96.39.0</td><td>255.255.255.128</td><td>接口0</td></tr><tr><td>128.96.39.128</td><td>255.255.255.128</td><td>接口1</td></tr><tr><td>128.96.40.0</td><td>255.255.255.128</td><td>R2</td></tr><tr><td>192.4.153.0</td><td>255.255.255.192</td><td>R3</td></tr><tr><td>*（默认）</td><td>—</td><td>R4</td></tr></tbody></table></div></figure>",
       "teacher": null,
       "reference": "<p>将目的IP地址与每一项子网掩码按位与，比较所得网络地址；若有多个匹配项，选择最长前缀匹配。</p><p><b>(1) 128.96.39.10：</b>最后一个字节 10 AND 128=0，匹配128.96.39.0/25，直接从<b>接口0</b>转发。</p><p><b>(2) 128.96.40.12：</b>最后一个字节 12 AND 128=0，匹配128.96.40.0/25，下一跳为<b>R2</b>。</p><p><b>(3) 128.96.40.151：</b>最后一个字节 151 AND 128=128，不匹配128.96.40.0/25，也不匹配其他具体路由，故选默认路由<b>R4</b>。</p>",
       "related": "sec-ch6-ip-h6",
@@ -390,8 +391,10 @@ export const netHomework: Record<number, NetHomeworkQuestion[]> = {
     },
     {
       "no": 15,
-      "title": "考虑RIP，假定网络中的路由器B的路由表有如下的项目（目的网络、距离、下一跳） N1 7 A N2 2 C N6 8 F N8 4 E N9 4 F 现在B收到从C发来的路由信息（目的网络、距离）: (N2, 4)、(N3, 8)、(N6, 4)、(N8, 3)、(N9, 5)，试求路由器B更新后的路由表（详细说明每项的原因）。",
+      "title": "考虑RIP，假定网络中的路由器B的原路由表及收到的相邻路由器C发来的路由信息如下。试求路由器B更新后的路由表（详细说明每项的原因）。",
+      "diagram": "<figure class=\"fig net-homework-diagram\" style=\"margin:16px 0\"><div style=\"overflow-x:auto\"><table class=\"tbl\" aria-label=\"路由器 B 的原路由表\"><caption>路由器 B 的原路由表</caption><thead><tr><th scope=\"col\">目的网络</th><th scope=\"col\">距离</th><th scope=\"col\">下一跳</th></tr></thead><tbody><tr><td>N1</td><td>7</td><td>A</td></tr><tr><td>N2</td><td>2</td><td>C</td></tr><tr><td>N6</td><td>8</td><td>F</td></tr><tr><td>N8</td><td>4</td><td>E</td></tr><tr><td>N9</td><td>4</td><td>F</td></tr></tbody></table></div><div style=\"overflow-x:auto\"><table class=\"tbl\" aria-label=\"路由器 C 发来的路由信息\"><caption>路由器 C 发来的路由信息</caption><thead><tr><th scope=\"col\">目的网络</th><th scope=\"col\">距离</th></tr></thead><tbody><tr><td>N2</td><td>4</td></tr><tr><td>N3</td><td>8</td></tr><tr><td>N6</td><td>4</td></tr><tr><td>N8</td><td>3</td></tr><tr><td>N9</td><td>5</td></tr></tbody></table></div></figure>",
       "teacher": "N1\t\t7\tA\t\t无新信息，不变\n\tN2\t\t5\tC\t\t相同下一跳，更新\n\tN3\t\t9\tC\t\t新项目，增加\n\tN6\t\t5\tC\t\t不同下一跳，距离更短，更新\n\tN8\t\t4\tE\t\t不同下一跳，距离一样，不变\n\tN9\t\t4\tF\t\t不同下一跳，距离更大，不变",
+      "teacherHtml": "<div style=\"overflow-x:auto\"><table class=\"tbl\" aria-label=\"路由器 B 更新后的路由表\"><caption>路由器 B 更新后的路由表</caption><thead><tr><th scope=\"col\">目的网络</th><th scope=\"col\">距离</th><th scope=\"col\">下一跳</th><th scope=\"col\">更新原因</th></tr></thead><tbody><tr><td>N1</td><td>7</td><td>A</td><td>无新信息，不变</td></tr><tr><td>N2</td><td>5</td><td>C</td><td>相同下一跳，更新</td></tr><tr><td>N3</td><td>9</td><td>C</td><td>新项目，增加</td></tr><tr><td>N6</td><td>5</td><td>C</td><td>不同下一跳，距离更短，更新</td></tr><tr><td>N8</td><td>4</td><td>E</td><td>不同下一跳，距离一样，不变</td></tr><tr><td>N9</td><td>4</td><td>F</td><td>不同下一跳，距离更大，不变</td></tr></tbody></table></div>",
       "reference": "<p>先把 C 的通告距离加1，再与 B 的原表比较；<b>若下一跳原本就是 C，应更新该路径即使度量变大</b>。更新后：<br><b>N1=7,A</b>（C未通告，维持）；<br><b>N2=5,C</b>（原下一跳C，更新4+1）；<br><b>N3=9,C</b>（新增，8+1）；<br><b>N6=5,C</b>（优于原8经F）；<br><b>N8=4,E</b>（经C也是4，平手维持原E；若实现有等价路由策略可不同）；<br><b>N9=4,F</b>（经C为6，不优于原路由）。RIP通常把16作为不可达。</p>",
       "related": "sec-ch6-protocol-h1",
       "attention": null

@@ -78,12 +78,40 @@ describe('计网章末作业复用标准题卡及保存进度', () => {
     const question = netHomework[6][index];
     expect(question.teacher).toBeNull();
     const view = show(6, index);
+    const table = screen.getByRole('table', { name: '表4-8 路由表' });
+    expect(Array.from(table.querySelectorAll('tbody tr')).map(row =>
+      Array.from(row.querySelectorAll('td')).map(cell => cell.textContent)
+    )).toEqual([
+      ['128.96.39.0', '255.255.255.128', '接口0'],
+      ['128.96.39.128', '255.255.255.128', '接口1'],
+      ['128.96.40.0', '255.255.255.128', 'R2'],
+      ['192.4.153.0', '255.255.255.192', 'R3'],
+      ['*（默认）', '—', 'R4'],
+    ]);
+    expect(view.container.querySelector('.pq-answer-body')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '查看参考答案与解析' }));
     expect(screen.getByText('参考答案与解析')).toBeTruthy();
     expect(screen.getByText(/原作业文件未附教师答案/)).toBeTruthy();
     expect(view.container.querySelector('.pq-rubric')).toBeNull();
     expect(screen.queryByText('原文件答案（文字转录）')).toBeNull();
     expect(loadHomeworkResults()[homeworkId(6, question.no)]).toBe('revealed');
+  });
+
+  it('第6章第15题显示两张题干路由表，揭晓后显示六条更新结果', () => {
+    const index = netHomework[6].findIndex(q => q.no === 15);
+    const view = show(6, index);
+    const oldTable = screen.getByRole('table', { name: '路由器 B 的原路由表' });
+    const incoming = screen.getByRole('table', { name: '路由器 C 发来的路由信息' });
+    const readRows = (table: HTMLElement) => Array.from(table.querySelectorAll('tbody tr')).map(row =>
+      Array.from(row.querySelectorAll('td')).map(cell => cell.textContent)
+    );
+    expect(readRows(oldTable)).toEqual([['N1','7','A'],['N2','2','C'],['N6','8','F'],['N8','4','E'],['N9','4','F']]);
+    expect(readRows(incoming)).toEqual([['N2','4'],['N3','8'],['N6','4'],['N8','3'],['N9','5']]);
+    expect(view.container.querySelector('.pq-answer-body')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '查看参考答案与解析' }));
+    const answer = screen.getByRole('table', { name: '路由器 B 更新后的路由表' });
+    expect(readRows(answer).map(row => row.slice(0,3))).toEqual([['N1','7','A'],['N2','5','C'],['N3','9','C'],['N6','5','C'],['N8','4','E'],['N9','4','F']]);
+    expect(screen.getByText('补充参考答案与解析')).toBeTruthy();
   });
 
   it('刷新后恢复已掌握、自评、答案和进度，需复习也能持久化', () => {
