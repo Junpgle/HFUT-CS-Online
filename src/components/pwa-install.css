@@ -1,0 +1,126 @@
+.pwa-install-card {
+  position: fixed;
+  z-index: 120;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: min(410px, calc(100vw - 32px));
+  padding: 12px;
+  color: var(--ink);
+  background: var(--panel-solid);
+  border: 1px solid var(--hairline-soft);
+  border-radius: 18px;
+  box-shadow: var(--shadow-2);
+  animation: pwa-install-enter 220ms var(--press-ease) both;
+}
+
+.pwa-install-icon {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  object-fit: cover;
+}
+
+.pwa-install-copy {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.4;
+}
+
+.pwa-install-copy strong {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.pwa-install-copy span {
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.pwa-install-action {
+  flex: 0 0 auto;
+  padding: 7px 13px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.pwa-install-action:hover {
+  opacity: 0.86;
+}
+
+.pwa-install-action:active {
+  transform: scale(0.96);
+}
+
+.pwa-install-dismiss {
+  display: grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--ink-3);
+}
+
+.pwa-install-dismiss:hover {
+  color: var(--ink);
+  background: var(--pressed);
+}
+
+.pwa-install-dismiss svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+@keyframes pwa-install-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 420px) {
+  .pwa-install-card {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: calc(100vw - 24px);
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .pwa-install-icon {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .pwa-install-copy span {
+    font-size: 0.6875rem;
+  }
+
+  .pwa-install-action {
+    padding: 7px 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwa-install-card {
+    animation: none;
+  }
+
+  .pwa-install-action {
+    transition: none;
+  }
+}
