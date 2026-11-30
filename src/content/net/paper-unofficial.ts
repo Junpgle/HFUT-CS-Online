@@ -276,7 +276,7 @@ const practicePapers: NetPaper[] = [
         "kind": "essay",
         "question": "列出 OSI 参考模型七层（由低到高），并解释第 3 层的主要功能。",
         "answer": "物理层、数据链路层、网络层、运输层、会话层、表示层、应用层。第 3 层为网络层，负责逻辑寻址、路由选择与分组转发，支持跨网络通信。 ",
-        "explanation": "七层次序不能颠倒；功能需对应所问层次。",
+        "explanation": "七层须按物理层到应用层顺序列出；第三层为网络层，重点是逻辑寻址、路由选择与分组转发。",
         "tags": [
           {
             "deck": 2,
@@ -1067,7 +1067,7 @@ const practicePapers: NetPaper[] = [
         "kind": "fill",
         "question": "用一对传输线传送多路信息的方法称为复用，常用的多路复用方式有____、____和波分复用。",
         "answer": "频分复用、时分复用｜时分复用、频分复用｜FDM、TDM｜TDM、FDM",
-        "explanation": "分别按频带、时隙、波长划分信道。",
+        "explanation": "频分复用划分频带，时分复用划分时间片，波分复用划分光波波长；三者都让多个信号共享传输介质。",
         "tags": [
           {
             "deck": 3,
@@ -1591,7 +1591,7 @@ const practicePapers: NetPaper[] = [
         "kind": "fill",
         "question": "网络体系结构中物理层以（____）为单位传输数据，数据链路层以（____）为单位传输数据。",
         "answer": "比特、帧",
-        "explanation": "物理层传比特，链路层传帧。",
+        "explanation": "物理层传输比特流，数据链路层把网络层数据封装成帧后交给物理层发送，两者的协议数据单元不同。",
         "tags": [
           {
             "deck": 2,
@@ -1605,7 +1605,7 @@ const practicePapers: NetPaper[] = [
         "kind": "fill",
         "question": "OSI/RM的网络层提供的两种服务分别是虚电路服务和（____）。",
         "answer": "数据报｜数据报服务",
-        "explanation": "数据报无需先建立虚电路。",
+        "explanation": "虚电路服务先建立逻辑连接，数据报服务不需要预先建立连接，分组可独立根据目的地址转发。",
         "tags": [
           {
             "deck": 6,
@@ -1619,7 +1619,7 @@ const practicePapers: NetPaper[] = [
         "kind": "fill",
         "question": "RIP协议是一种基于（____）的路由选择协议。",
         "answer": "距离矢量算法｜距离向量算法",
-        "explanation": "RIP使用跳数作为度量。",
+        "explanation": "RIP采用距离向量算法，以跳数为度量，通过与邻居交换路由信息来更新路由表，16跳表示不可达。",
         "tags": [
           {
             "deck": 6,
@@ -1667,7 +1667,7 @@ const practicePapers: NetPaper[] = [
         "kind": "single",
         "question": "以下（　）不是CSMA/CD协议的主要内容。",
         "answer": "D",
-        "explanation": "CSMA/CD属于媒体访问控制。",
+        "explanation": "CSMA/CD包含载波侦听、多点接入和碰撞检测，属于共享介质访问控制；流量控制则协调发送与接收能力。",
         "tags": [
           {
             "deck": 5,
@@ -1707,7 +1707,7 @@ const practicePapers: NetPaper[] = [
         "kind": "single",
         "question": "不同自治系统之间进行路由选择使用的路由协议是（　）。",
         "answer": "C",
-        "explanation": "BGP用于AS间路由。",
+        "explanation": "BGP在不同自治系统之间交换网络可达性信息，RIP和OSPF主要用于自治系统内部路由选择。",
         "tags": [
           {
             "deck": 6,
@@ -1727,7 +1727,7 @@ const practicePapers: NetPaper[] = [
         "kind": "single",
         "question": "网络层及其以上使用的地址是（　）。",
         "answer": "B",
-        "explanation": "IP是网络层逻辑地址。",
+        "explanation": "IP地址属于网络层逻辑地址，用于跨网络寻址；MAC地址属于链路层，用于本地链路的帧交付。",
         "tags": [
           {
             "deck": 6,
@@ -1787,7 +1787,7 @@ const practicePapers: NetPaper[] = [
         "kind": "single",
         "question": "三次握手方法用于（　）。",
         "answer": "B",
-        "explanation": "TCP建立连接通常三次握手。",
+        "explanation": "TCP建立连接通常通过SYN、SYN+ACK、ACK三次握手同步双方初始序号；释放连接通常使用四次挥手。",
         "tags": [
           {
             "deck": 7,
@@ -1807,7 +1807,7 @@ const practicePapers: NetPaper[] = [
         "kind": "single",
         "question": "DNS的作用是（　）。",
         "answer": "C",
-        "explanation": "DNS提供域名到地址等记录的查询。",
+        "explanation": "DNS通过分布式命名系统提供域名到IP地址等记录的查询，ARP才负责本地链路的IPv4地址到MAC地址映射。",
         "tags": [
           {
             "deck": 8,
