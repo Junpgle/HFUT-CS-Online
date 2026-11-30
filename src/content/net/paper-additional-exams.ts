@@ -72,7 +72,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-basic-h2",
+            "sec": "sec-ch3-src-system",
             "text": "物理层与信道"
           }
         ]
@@ -86,7 +86,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 2,
-            "sec": "sec-ch2-arch-h2",
+            "sec": "sec-ch2-src-protocol",
             "text": "网络协议"
           }
         ]
@@ -100,7 +100,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 5,
-            "sec": "sec-ch5-supp-csma",
+            "sec": "sec-ch5-src-csma",
             "text": "CSMA"
           }
         ]
@@ -236,7 +236,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-basic-h2",
+            "sec": "sec-ch3-src-system",
             "text": "物理层与信道"
           }
         ],
@@ -256,7 +256,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 2,
-            "sec": "sec-ch2-osi",
+            "sec": "sec-ch2-src-osi",
             "text": "OSI 模型"
           }
         ],
@@ -276,7 +276,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 7,
-            "sec": "sec-ch7-overview-h3",
+            "sec": "sec-ch7-src-overview",
             "text": "运输层"
           }
         ],
@@ -316,7 +316,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 2,
-            "sec": "sec-ch2-osi",
+            "sec": "sec-ch2-src-osi",
             "text": "OSI 模型"
           }
         ],
@@ -336,7 +336,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 2,
-            "sec": "sec-ch2-osi",
+            "sec": "sec-ch2-src-osi",
             "text": "OSI 模型"
           }
         ],
@@ -356,7 +356,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 1,
-            "sec": "sec-ch1-definition",
+            "sec": "sec-ch1-src-definition",
             "text": "网络概述"
           }
         ],
@@ -436,7 +436,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 1,
-            "sec": "sec-ch1-classify-h2",
+            "sec": "sec-ch1-src-topology",
             "text": "拓扑结构"
           }
         ],
@@ -456,7 +456,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-basic-h2",
+            "sec": "sec-ch3-src-system",
             "text": "物理层与信道"
           }
         ],
@@ -516,7 +516,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 7,
-            "sec": "sec-ch7-tcp-h2",
+            "sec": "sec-ch7-src-tcp",
             "text": "TCP"
           }
         ],
@@ -616,7 +616,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 2,
-            "sec": "sec-ch2-osi",
+            "sec": "sec-ch2-src-osi",
             "text": "OSI 模型"
           }
         ],
@@ -656,7 +656,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 8,
-            "sec": "sec-ch8-dns",
+            "sec": "sec-ch8-src-dns",
             "text": "DNS"
           }
         ],
@@ -696,7 +696,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 8,
-            "sec": "sec-ch8-dns",
+            "sec": "sec-ch8-src-overview",
             "text": "应用层"
           }
         ],
@@ -716,7 +716,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 6,
-            "sec": "sec-ch6-arp-h1",
+            "sec": "sec-ch6-src-arp",
             "text": "ARP"
           }
         ]
@@ -803,7 +803,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 1,
-            "sec": "sec-ch1-definition",
+            "sec": "sec-ch1-src-definition",
             "text": "网络概述"
           }
         ]
@@ -831,7 +831,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 1,
-            "sec": "sec-ch1-classify-h1",
+            "sec": "sec-ch1-src-classify",
             "text": "网络分类"
           }
         ]
@@ -859,7 +859,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-basic-h2",
+            "sec": "sec-ch3-src-system",
             "text": "物理层与信道"
           }
         ]
@@ -873,7 +873,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 2,
-            "sec": "sec-ch2-arch-h2",
+            "sec": "sec-ch2-src-protocol",
             "text": "网络协议"
           }
         ]
@@ -901,7 +901,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-basic-h2",
+            "sec": "sec-ch3-src-mux",
             "text": "多路复用"
           }
         ]
@@ -929,8 +929,8 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 1,
-            "sec": "sec-ch1-supp-security",
-            "text": "网络管理与安全（拓展）"
+            "sec": "sec-ch1-src-function",
+            "text": "旧教材网络管理与安全（拓展，关联网络功能）"
           }
         ]
       },
@@ -957,7 +957,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-supp-cabling",
+            "sec": "sec-ch3-src-media",
             "text": "传输介质"
           }
         ]
@@ -971,7 +971,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-supp-cabling",
+            "sec": "sec-ch3-src-media",
             "text": "传输介质"
           }
         ],
@@ -991,7 +991,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 2,
-            "sec": "sec-ch2-arch-h2",
+            "sec": "sec-ch2-src-protocol",
             "text": "网络协议"
           }
         ],
@@ -1051,7 +1051,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 8,
-            "sec": "sec-ch8-dns",
+            "sec": "sec-ch8-src-dns",
             "text": "DNS"
           }
         ]
@@ -1145,7 +1145,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 8,
-            "sec": "sec-ch8-dns",
+            "sec": "sec-ch8-src-message",
             "text": "应用层"
           }
         ],
@@ -1165,8 +1165,8 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 1,
-            "sec": "sec-ch1-supp-security",
-            "text": "网络管理与安全（拓展）"
+            "sec": "sec-ch1-src-function",
+            "text": "旧教材网络管理与安全（拓展，关联网络功能）"
           }
         ],
         "options": [
@@ -1205,7 +1205,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 8,
-            "sec": "sec-ch8-dns",
+            "sec": "sec-ch8-src-overview",
             "text": "应用层"
           }
         ],
@@ -1225,8 +1225,8 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 1,
-            "sec": "sec-ch1-supp-security",
-            "text": "网络管理与安全（拓展）"
+            "sec": "sec-ch1-src-function",
+            "text": "旧教材网络管理与安全（拓展，关联网络功能）"
           }
         ],
         "options": [
@@ -1265,7 +1265,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 7,
-            "sec": "sec-ch7-tcp-h2",
+            "sec": "sec-ch7-src-tcp",
             "text": "TCP"
           }
         ]
@@ -1293,7 +1293,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 8,
-            "sec": "sec-ch8-dns",
+            "sec": "sec-ch8-src-dns",
             "text": "DNS"
           }
         ]
@@ -1307,7 +1307,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 5,
-            "sec": "sec-ch5-supp-csma",
+            "sec": "sec-ch5-src-csma",
             "text": "CSMA"
           }
         ]
@@ -1412,7 +1412,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-basic-h2",
+            "sec": "sec-ch3-src-mux",
             "text": "多路复用"
           }
         ],
@@ -1484,7 +1484,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 7,
-            "sec": "sec-ch7-tcp-h3",
+            "sec": "sec-ch7-src-connect",
             "text": "TCP 连接"
           }
         ],
@@ -1502,7 +1502,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 1,
-            "sec": "sec-ch1-definition",
+            "sec": "sec-ch1-src-definition",
             "text": "网络概述"
           }
         ]
@@ -1544,8 +1544,8 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 1,
-            "sec": "sec-ch1-supp-security",
-            "text": "网络管理与安全（拓展）"
+            "sec": "sec-ch1-src-function",
+            "text": "旧教材网络管理与安全（拓展，关联网络功能）"
           }
         ]
       },
@@ -1558,7 +1558,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 8,
-            "sec": "sec-ch8-dns",
+            "sec": "sec-ch8-src-message",
             "text": "应用层"
           }
         ]
@@ -1614,7 +1614,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-basic-h2",
+            "sec": "sec-ch3-src-mux",
             "text": "多路复用"
           }
         ]
@@ -1728,7 +1728,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 7,
-            "sec": "sec-ch7-overview-h3",
+            "sec": "sec-ch7-src-overview",
             "text": "运输层"
           }
         ],
@@ -1768,7 +1768,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 8,
-            "sec": "sec-ch8-dns",
+            "sec": "sec-ch8-src-http",
             "text": "应用层"
           }
         ],
@@ -1788,7 +1788,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 6,
-            "sec": "sec-ch6-arp-h1",
+            "sec": "sec-ch6-src-arp",
             "text": "ARP"
           }
         ],
@@ -1848,7 +1848,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 2,
-            "sec": "sec-ch2-osi",
+            "sec": "sec-ch2-src-osi",
             "text": "OSI 模型"
           }
         ],
@@ -1868,7 +1868,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 5,
-            "sec": "sec-ch5-supp-csma",
+            "sec": "sec-ch5-src-csma",
             "text": "CSMA"
           }
         ],
@@ -1908,7 +1908,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 8,
-            "sec": "sec-ch8-dns",
+            "sec": "sec-ch8-src-overview",
             "text": "应用层"
           }
         ],
@@ -1928,7 +1928,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 1,
-            "sec": "sec-ch1-classify-h2",
+            "sec": "sec-ch1-src-topology",
             "text": "拓扑结构"
           }
         ]
@@ -1942,7 +1942,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 6,
-            "sec": "sec-ch6-arp-h1",
+            "sec": "sec-ch6-src-arp",
             "text": "ARP"
           }
         ]
@@ -1956,7 +1956,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 8,
-            "sec": "sec-ch8-dns",
+            "sec": "sec-ch8-src-http",
             "text": "应用层"
           }
         ]
@@ -1970,7 +1970,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 5,
-            "sec": "sec-ch5-supp-csma",
+            "sec": "sec-ch5-src-csma",
             "text": "CSMA"
           }
         ]
@@ -1984,7 +1984,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 7,
-            "sec": "sec-ch7-overview-h3",
+            "sec": "sec-ch7-src-overview",
             "text": "运输层"
           }
         ]
@@ -2097,7 +2097,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-basic-h2",
+            "sec": "sec-ch3-src-system",
             "text": "物理层与信道"
           }
         ],
@@ -2117,7 +2117,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-basic-h2",
+            "sec": "sec-ch3-src-system",
             "text": "物理层与信道"
           }
         ],
@@ -2137,7 +2137,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-basic-h2",
+            "sec": "sec-ch3-src-mux",
             "text": "多路复用"
           }
         ],
@@ -2177,7 +2177,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 1,
-            "sec": "sec-ch1-classify-h2",
+            "sec": "sec-ch1-src-topology",
             "text": "拓扑结构"
           }
         ],
@@ -2217,7 +2217,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-basic-h2",
+            "sec": "sec-ch3-src-system",
             "text": "物理层与信道"
           }
         ],
@@ -2237,7 +2237,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-basic-h2",
+            "sec": "sec-ch3-src-system",
             "text": "物理层与信道"
           }
         ],
@@ -2277,7 +2277,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-basic-h2",
+            "sec": "sec-ch3-src-system",
             "text": "物理层与信道"
           }
         ],
@@ -2317,7 +2317,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 1,
-            "sec": "sec-ch1-definition",
+            "sec": "sec-ch1-src-definition",
             "text": "网络概述"
           }
         ]
@@ -2331,7 +2331,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 1,
-            "sec": "sec-ch1-definition",
+            "sec": "sec-ch1-src-definition",
             "text": "网络概述"
           }
         ]
@@ -2345,7 +2345,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-basic-h2",
+            "sec": "sec-ch3-src-system",
             "text": "物理层与信道"
           }
         ]
@@ -2387,7 +2387,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-basic-h2",
+            "sec": "sec-ch3-src-mux",
             "text": "多路复用"
           }
         ]
@@ -2429,7 +2429,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 7,
-            "sec": "sec-ch7-tcp-h2",
+            "sec": "sec-ch7-src-tcp",
             "text": "TCP"
           }
         ]
@@ -2443,7 +2443,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 2,
-            "sec": "sec-ch2-osi",
+            "sec": "sec-ch2-src-osi",
             "text": "OSI 模型"
           }
         ]
@@ -2471,7 +2471,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-process-h2",
+            "sec": "sec-ch3-src-encoding",
             "text": "编码"
           }
         ]
@@ -2485,7 +2485,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-basic-h2",
+            "sec": "sec-ch3-src-mux",
             "text": "多路复用"
           }
         ]
@@ -2513,7 +2513,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 5,
-            "sec": "sec-ch5-supp-csma",
+            "sec": "sec-ch5-src-csma",
             "text": "CSMA"
           }
         ]
@@ -2527,8 +2527,8 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 1,
-            "sec": "sec-ch1-supp-security",
-            "text": "网络管理与安全（拓展）"
+            "sec": "sec-ch1-src-function",
+            "text": "旧教材网络管理与安全（拓展，关联网络功能）"
           }
         ]
       },
@@ -2541,7 +2541,7 @@ const additionalExamPapers: NetPaper[] = [
         "tags": [
           {
             "deck": 3,
-            "sec": "sec-ch3-basic-h2",
+            "sec": "sec-ch3-src-system",
             "text": "物理层与信道"
           }
         ]
@@ -2577,4 +2577,5 @@ const additionalExamPapers: NetPaper[] = [
     ]
   }
 ];
+
 export default additionalExamPapers;
