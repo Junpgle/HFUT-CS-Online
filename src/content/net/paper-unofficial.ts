@@ -1,0 +1,1514 @@
+/* 非官方练习题。依据旧题考点独立改写，不发布原扫描件；新题标签直接采用 2025 版八章，不经过旧题标签迁移。 */
+import type { NetPaper } from './types';
+
+const practicePapers: NetPaper[] = [
+  {
+    "id": "practice-net-a",
+    "title": "非官方练习卷 A",
+    "source": "依据用户提供的旧题资料中 A 卷考点独立改写；与 B 卷为平行练习，年代未经核实。",
+    "answerSource": "非官方练习题；参考答案与解析由本站独立整理，非官方答案",
+    "meta": "17 题 · 非官方",
+    "sections": [
+      {
+        "title": "一、单项选择题",
+        "short": "单选",
+        "questionIds": [
+          "practice-net-a-s1",
+          "practice-net-a-s2",
+          "practice-net-a-s3",
+          "practice-net-a-s4",
+          "practice-net-a-s5",
+          "practice-net-a-s6",
+          "practice-net-a-s7",
+          "practice-net-a-s8",
+          "practice-net-a-s9",
+          "practice-net-a-s10"
+        ]
+      },
+      {
+        "title": "二、简答题",
+        "short": "简答",
+        "questionIds": [
+          "practice-net-a-e1",
+          "practice-net-a-e2",
+          "practice-net-a-e3"
+        ]
+      },
+      {
+        "title": "三、计算与应用题",
+        "short": "计算",
+        "questionIds": [
+          "practice-net-a-c1",
+          "practice-net-a-c2"
+        ]
+      },
+      {
+        "title": "四、综合分析题",
+        "short": "综合",
+        "questionIds": [
+          "practice-net-a-a1",
+          "practice-net-a-a2"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "kind": "single",
+        "question": "下列关于 MAC 地址的说法中不正确的是？",
+        "options": [
+          "普通以太网网卡具有 MAC 地址",
+          "交换机可以具有多个 MAC 地址",
+          "中继器依靠 MAC 地址选择输出端口",
+          "多网卡计算机可以有多个 MAC 地址"
+        ],
+        "answer": "C",
+        "explanation": "中继器工作在物理层，重复或再生信号，不按 MAC 地址转发。交换机则在链路层学习和转发。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-src-mac",
+            "text": "MAC 地址"
+          }
+        ],
+        "id": "practice-net-a-s1"
+      },
+      {
+        "kind": "single",
+        "question": "关于分组交换网络，下列描述不成立的是哪项？",
+        "options": [
+          "可以包含通信子网及资源子网",
+          "交换设备属于通信子网",
+          "互联网主要基于分组交换",
+          "同一报文的所有数据报必定按发送次序抵达"
+        ],
+        "answer": "D",
+        "explanation": "数据报可独立选择路径，因而可能乱序；资源子网负责信息处理，通信子网负责传输与交换。",
+        "tags": [
+          {
+            "deck": 1,
+            "sec": "sec-ch1-src-switch",
+            "text": "数据交换"
+          }
+        ],
+        "id": "practice-net-a-s2"
+      },
+      {
+        "kind": "single",
+        "question": "数据报分组交换的特点中，哪项错误？",
+        "options": [
+          "对链路故障完全无法适应",
+          "数据报携带目的地址",
+          "不同数据报可经过不同路径",
+          "可能发生丢失、重复或乱序"
+        ],
+        "answer": "A",
+        "explanation": "数据报交换能够通过路由更新避开故障，通常具有一定适应性；不承诺可靠或按序交付。",
+        "tags": [
+          {
+            "deck": 1,
+            "sec": "sec-ch1-src-switch",
+            "text": "数据交换"
+          },
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-services",
+            "text": "IP 数据报服务"
+          }
+        ],
+        "id": "practice-net-a-s3"
+      },
+      {
+        "kind": "single",
+        "question": "关于互联网运输层，下列哪个判断错误？",
+        "options": [
+          "TCP 与 UDP 提供不同的运输服务",
+          "TCP 不建立连接即可可靠传输应用字节流",
+          "UDP 不要求连接建立",
+          "端口号用于复用与分用"
+        ],
+        "answer": "B",
+        "explanation": "TCP 是面向连接的可靠字节流协议；UDP 无连接，提供尽最大努力的报文交付。",
+        "tags": [
+          {
+            "deck": 7,
+            "sec": "sec-ch7-overview-h3",
+            "text": "运输层与端口"
+          },
+          {
+            "deck": 7,
+            "sec": "sec-ch7-udp-h1",
+            "text": "UDP 特点"
+          }
+        ],
+        "id": "practice-net-a-s4"
+      },
+      {
+        "kind": "single",
+        "question": "下列哪一项属于典型公钥密码算法，而非对称密码算法？",
+        "options": [
+          "替代密码",
+          "DES",
+          "IDEA",
+          "RSA"
+        ],
+        "answer": "D",
+        "explanation": "RSA 是公钥密码算法；DES 和 IDEA 为对称分组密码，传统替代密码也属于对称密码范畴。",
+        "tags": [
+          {
+            "deck": 1,
+            "sec": "sec-ch1-supp-security",
+            "text": "网络安全（拓展）"
+          }
+        ],
+        "id": "practice-net-a-s5"
+      },
+      {
+        "kind": "single",
+        "question": "TCP 校验和计算时覆盖哪部分？",
+        "options": [
+          "只有 TCP 首部",
+          "伪首部和 TCP 首部，不含数据",
+          "IP 伪首部、TCP 首部及数据",
+          "只有 TCP 数据"
+        ],
+        "answer": "C",
+        "explanation": "TCP 校验和包含 IP 伪首部、TCP 首部和 TCP 数据；伪首部只参与计算，不作为 TCP 首部在链路上传输。",
+        "tags": [
+          {
+            "deck": 7,
+            "sec": "sec-ch7-tcp-h2",
+            "text": "TCP 首部字段"
+          }
+        ],
+        "id": "practice-net-a-s6"
+      },
+      {
+        "kind": "single",
+        "question": "DNS 域名系统的职责不包括哪项？",
+        "options": [
+          "把 MAC 地址直接解析为 IP 地址",
+          "在域名与地址之间提供查询",
+          "通过层次结构组织命名空间",
+          "由多个域名服务器提供分布式解析"
+        ],
+        "answer": "A",
+        "explanation": "DNS 提供域名查询（如 A、AAAA、PTR 等记录），并非 MAC 地址与 IP 地址的直接映射机制。IPv4 到链路地址的解析通常由 ARP 完成。",
+        "tags": [
+          {
+            "deck": 8,
+            "sec": "sec-ch8-dns",
+            "text": "DNS 域名系统"
+          },
+          {
+            "deck": 6,
+            "sec": "sec-ch6-arp-h1",
+            "text": "ARP"
+          }
+        ],
+        "id": "practice-net-a-s7"
+      },
+      {
+        "kind": "single",
+        "question": "关于 IPv4 首部，哪项错误？",
+        "options": [
+          "同一个原始数据报的各分片使用相同标识",
+          "协议字段指示上层协议",
+          "IPv4 首部校验和仅覆盖首部",
+          "经过路由器时 TTL 始终保持不变"
+        ],
+        "answer": "D",
+        "explanation": "每经过一个路由器，TTL 至少减 1，首部校验和也相应更新；分片标识用于重组。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-services",
+            "text": "IP 数据报服务"
+          },
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-forward",
+            "text": "IP 分组转发"
+          }
+        ],
+        "id": "practice-net-a-s8"
+      },
+      {
+        "kind": "single",
+        "question": "UDP 服务的描述中，错误的是？",
+        "options": [
+          "无连接",
+          "自带拥塞控制",
+          "不保证可靠交付",
+          "常用于低时延场景"
+        ],
+        "answer": "B",
+        "explanation": "UDP 本身不提供拥塞控制、重传和可靠性保证；应用层协议仍应按需要实施拥塞控制。",
+        "tags": [
+          {
+            "deck": 7,
+            "sec": "sec-ch7-udp-h1",
+            "text": "UDP 特点"
+          }
+        ],
+        "id": "practice-net-a-s9"
+      },
+      {
+        "kind": "single",
+        "question": "关于网络安全，哪种判断不正确？",
+        "options": [
+          "攻击可分主动和被动两类",
+          "认证和完整性机制可帮助抵抗篡改",
+          "加密可降低窃听导致的信息泄露风险",
+          "防火墙只能工作于数据链路层"
+        ],
+        "answer": "D",
+        "explanation": "防火墙可以根据网络层、运输层或应用层等信息实施策略，并不限于数据链路层。",
+        "tags": [
+          {
+            "deck": 1,
+            "sec": "sec-ch1-supp-security",
+            "text": "网络安全（拓展）"
+          }
+        ],
+        "id": "practice-net-a-s10"
+      },
+      {
+        "kind": "essay",
+        "question": "列出 OSI 参考模型七层（由低到高），并解释第 3 层的主要功能。",
+        "answer": "物理层、数据链路层、网络层、运输层、会话层、表示层、应用层。第 3 层为网络层，负责逻辑寻址、路由选择与分组转发，支持跨网络通信。 ",
+        "explanation": "七层次序不能颠倒；功能需对应所问层次。",
+        "tags": [
+          {
+            "deck": 2,
+            "sec": "sec-ch2-osi",
+            "text": "OSI 七层参考模型"
+          }
+        ],
+        "id": "practice-net-a-e1"
+      },
+      {
+        "kind": "essay",
+        "question": "说明传统共享式以太网的基本工作原理。",
+        "answer": "传统共享式以太网使用广播式共享信道及 CSMA/CD：发送前侦听，空闲时发送，边发送边检测冲突；若冲突则停止、发送强化冲突信号并按二进制指数退避重试。各站依据帧目的 MAC 地址决定是否接收。",
+        "explanation": "现代全双工交换式以太网不使用 CSMA/CD；本题针对共享式半双工以太网。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-src-traditional",
+            "text": "传统以太网"
+          },
+          {
+            "deck": 5,
+            "sec": "sec-ch5-supp-csma",
+            "text": "CSMA 与介质访问"
+          }
+        ],
+        "id": "practice-net-a-e2"
+      },
+      {
+        "kind": "essay",
+        "question": "数据链路层有哪些典型差错控制手段？解释检测出错、帧丢失、重复帧时分别怎样处理。",
+        "answer": "利用 CRC 等检错码识别受损帧；通过序号、确认及超时重传实现 ARQ，发现损坏可丢弃并等待重传或发送否定确认；丢帧由超时等机制发现，重复帧通过序号识别、丢弃并按协议确认。GBN 与 SRP 对失序帧及重传范围的处理不同。",
+        "explanation": "检错码不等同于纠错；可靠协议还要解决丢失、重复与顺序问题。",
+        "tags": [
+          {
+            "deck": 4,
+            "sec": "sec-ch4-src-crc",
+            "text": "CRC"
+          },
+          {
+            "deck": 4,
+            "sec": "sec-ch4-src-window",
+            "text": "滑动窗口与流量控制"
+          }
+        ],
+        "id": "practice-net-a-e3"
+      },
+      {
+        "kind": "essay",
+        "question": "A、B 各有自己的公钥与私钥。A 希望发送消息 M，使 B 能验证来源和完整性，并能保密。分别说明数字签名、签名后加密的操作及争议时如何核验。",
+        "answer": "<p>① A 对 M 计算摘要，并用 A 的私钥按签名算法生成签名，将 M 与签名发送给 B；B 用可信的 A 公钥验证签名。② 如需保密，A 再用 B 的公钥加密消息及签名（实际通常采用混合加密）；B 用自己的私钥解密，再核验签名。③ 若内容被篡改，验证失败；发生争议时，可凭原消息、签名和可信的公钥证书核验。</p>",
+        "explanation": "数字签名提供来源认证与完整性，并在密钥可信和证据有效的前提下支持不可否认性；加密解决机密性。不能把所有签名算法简单等同于私钥加密。",
+        "tags": [
+          {
+            "deck": 1,
+            "sec": "sec-ch1-supp-security",
+            "text": "网络安全（拓展）"
+          }
+        ],
+        "id": "practice-net-a-c1"
+      },
+      {
+        "kind": "essay",
+        "question": "发送端采用 CRC，生成比特序列为 11001，数据为 110101。求校验余数和实际发送的比特串，并说明接收端如何检验。",
+        "answer": "<p>生成序列长 5 位，故补 4 个 0，得 1101010000。模 2 除以 11001，余数为 <strong>1101</strong>。发送序列为 <strong>1101011101</strong>。</p><p>接收端以相同生成序列对收到的完整比特串作模 2 除法，余数非零则检测到差错；余数为零仅表示未检测到差错。</p>",
+        "explanation": "补零、异或长除、余数补足 4 位、拼接和接收检验均为得分点。CRC 不能保证发现所有差错。",
+        "tags": [
+          {
+            "deck": 4,
+            "sec": "sec-ch4-src-crc",
+            "text": "CRC"
+          }
+        ],
+        "id": "practice-net-a-c2"
+      },
+      {
+        "kind": "essay",
+        "question": "综合分析 TCP：解释序号、确认号及 FIN；说明怎样进行流量控制和差错控制；用三次握手说明连接建立（双方初始序号分别 x、y）。",
+        "answer": "<p>序号标识本段首个数据字节；确认号为期望收到的下一个字节的序号，ACK=1 时有效；FIN 表示本方向数据发送结束，消耗一个序号。</p><p>流量控制：接收方通告 rwnd，发送方限制未确认数据量，并同时受 cwnd 限制。差错控制：校验和、序号、累计确认、超时重传和快重传等。</p><p>① A→B：SYN=1，seq=x；② B→A：SYN=1，ACK=1，seq=y，ack=x+1；③ A→B：ACK=1，seq=x+1，ack=y+1。</p>",
+        "explanation": "区分确认号和已收到的最后一字节序号，FIN/SYN 消耗序号；流量控制与拥塞控制不是同一机制。",
+        "tags": [
+          {
+            "deck": 7,
+            "sec": "sec-ch7-tcp-h2",
+            "text": "TCP 首部字段"
+          },
+          {
+            "deck": 7,
+            "sec": "sec-ch7-tcp-h3",
+            "text": "TCP 连接建立"
+          }
+        ],
+        "id": "practice-net-a-a1"
+      },
+      {
+        "kind": "essay",
+        "question": "<p>三张局域网通过 R1、R2 互连，不考虑 NAT。拓扑：H1 — LAN1 — R1 — LAN2 — R2 — LAN3 — H3。H1/H3 的 IP 分别为 I1/I3，MAC 为 M1/M3。R1 接 LAN1、LAN2 的接口 MAC 分别为 A1/A2；R2 接 LAN2、LAN3 的接口 MAC 分别为 B2/B3。</p><p>（1）解释IP 地址和 MAC 地址的区别。（2）H1 向 H3 发送 IPv4 数据报，填写逐段 IP 源、目的地址和帧源、目的 MAC 地址。</p>",
+        "answer": "<p>IP 地址用于跨网络逻辑寻址；MAC 地址用于本链路帧交付。路由器逐跳替换链路层首部，而无 NAT 时端到端 IP 源和目的地址不变。</p><table class=\"tbl\"><thead><tr><th>链路</th><th>源 IP</th><th>目的 IP</th><th>源 MAC</th><th>目的 MAC</th></tr></thead><tbody><tr><td>LAN1</td><td>I1</td><td>I3</td><td>M1</td><td>A1</td></tr><tr><td>LAN2</td><td>I1</td><td>I3</td><td>A2</td><td>B2</td></tr><tr><td>LAN3</td><td>I1</td><td>I3</td><td>B3</td><td>M3</td></tr></tbody></table>",
+        "explanation": "每一跳链路层地址都根据出接口与下一跳重新确定。IP 目的不是下一跳的 IP；TTL 与首部校验和会更新。题目已改写成文字拓扑，不依赖原图。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-src-mac",
+            "text": "MAC 地址"
+          },
+          {
+            "deck": 6,
+            "sec": "sec-ch6-arp-h1",
+            "text": "ARP"
+          },
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-forward",
+            "text": "IP 分组转发"
+          }
+        ],
+        "id": "practice-net-a-a2"
+      }
+    ]
+  },
+  {
+    "id": "practice-net-b",
+    "title": "非官方练习卷 B",
+    "source": "依据用户提供的旧题资料中 B 卷考点独立改写；与 A 卷存在共同考点，年代未经核实。",
+    "answerSource": "非官方练习题；参考答案与解析由本站独立整理，非官方答案",
+    "meta": "17 题 · 非官方",
+    "sections": [
+      {
+        "title": "一、单项选择题",
+        "short": "单选",
+        "questionIds": [
+          "practice-net-b-s1",
+          "practice-net-b-s2",
+          "practice-net-b-s3",
+          "practice-net-b-s4",
+          "practice-net-b-s5",
+          "practice-net-b-s6",
+          "practice-net-b-s7",
+          "practice-net-b-s8",
+          "practice-net-b-s9",
+          "practice-net-b-s10"
+        ]
+      },
+      {
+        "title": "二、简答题",
+        "short": "简答",
+        "questionIds": [
+          "practice-net-b-e1",
+          "practice-net-b-e2",
+          "practice-net-b-e3"
+        ]
+      },
+      {
+        "title": "三、计算与应用题",
+        "short": "计算",
+        "questionIds": [
+          "practice-net-b-c1",
+          "practice-net-b-c2"
+        ]
+      },
+      {
+        "title": "四、综合分析题",
+        "short": "综合",
+        "questionIds": [
+          "practice-net-b-a1",
+          "practice-net-b-a2"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "kind": "single",
+        "question": "以下哪种说法不成立？",
+        "options": [
+          "以太网接口通常有 MAC 地址",
+          "二层交换机根据 MAC 地址转发",
+          "路由器只工作在第二层",
+          "一台设备可能配置多个 MAC 地址"
+        ],
+        "answer": "C",
+        "explanation": "路由器的核心转发功能位于网络层；其接口同时使用链路层与物理层。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-src-mac",
+            "text": "MAC 地址"
+          },
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-forward",
+            "text": "IP 分组转发"
+          }
+        ],
+        "id": "practice-net-b-s1"
+      },
+      {
+        "kind": "single",
+        "question": "关于分组交换网络，下列描述不成立的是哪项？",
+        "options": [
+          "可以包含通信子网及资源子网",
+          "交换设备属于通信子网",
+          "互联网主要基于分组交换",
+          "同一报文的所有数据报必定按发送次序抵达"
+        ],
+        "answer": "D",
+        "explanation": "数据报可独立选择路径，因而可能乱序；资源子网负责信息处理，通信子网负责传输与交换。",
+        "tags": [
+          {
+            "deck": 1,
+            "sec": "sec-ch1-src-switch",
+            "text": "数据交换"
+          }
+        ],
+        "id": "practice-net-b-s2"
+      },
+      {
+        "kind": "single",
+        "question": "数据报分组交换的特点中，哪项错误？",
+        "options": [
+          "对链路故障完全无法适应",
+          "数据报携带目的地址",
+          "不同数据报可经过不同路径",
+          "可能发生丢失、重复或乱序"
+        ],
+        "answer": "A",
+        "explanation": "数据报交换能够通过路由更新避开故障，通常具有一定适应性；不承诺可靠或按序交付。",
+        "tags": [
+          {
+            "deck": 1,
+            "sec": "sec-ch1-src-switch",
+            "text": "数据交换"
+          },
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-services",
+            "text": "IP 数据报服务"
+          }
+        ],
+        "id": "practice-net-b-s3"
+      },
+      {
+        "kind": "single",
+        "question": "关于互联网运输层，下列哪个判断错误？",
+        "options": [
+          "TCP 与 UDP 提供不同的运输服务",
+          "TCP 不建立连接即可可靠传输应用字节流",
+          "UDP 不要求连接建立",
+          "端口号用于复用与分用"
+        ],
+        "answer": "B",
+        "explanation": "TCP 是面向连接的可靠字节流协议；UDP 无连接，提供尽最大努力的报文交付。",
+        "tags": [
+          {
+            "deck": 7,
+            "sec": "sec-ch7-overview-h3",
+            "text": "运输层与端口"
+          },
+          {
+            "deck": 7,
+            "sec": "sec-ch7-udp-h1",
+            "text": "UDP 特点"
+          }
+        ],
+        "id": "practice-net-b-s4"
+      },
+      {
+        "kind": "single",
+        "question": "以下哪类密码不属于传统对称密码体系？",
+        "options": [
+          "置换密码",
+          "DES",
+          "IDEA",
+          "公钥密码"
+        ],
+        "answer": "D",
+        "explanation": "公钥密码使用数学关联的公私钥；典型对称密码使用同一秘密密钥或易由彼此推导的密钥。",
+        "tags": [
+          {
+            "deck": 1,
+            "sec": "sec-ch1-supp-security",
+            "text": "网络安全（拓展）"
+          }
+        ],
+        "id": "practice-net-b-s5"
+      },
+      {
+        "kind": "single",
+        "question": "TCP 校验和计算时覆盖哪部分？",
+        "options": [
+          "只有 TCP 首部",
+          "伪首部和 TCP 首部，不含数据",
+          "IP 伪首部、TCP 首部及数据",
+          "只有 TCP 数据"
+        ],
+        "answer": "C",
+        "explanation": "TCP 校验和包含 IP 伪首部、TCP 首部和 TCP 数据；伪首部只参与计算，不作为 TCP 首部在链路上传输。",
+        "tags": [
+          {
+            "deck": 7,
+            "sec": "sec-ch7-tcp-h2",
+            "text": "TCP 首部字段"
+          }
+        ],
+        "id": "practice-net-b-s6"
+      },
+      {
+        "kind": "single",
+        "question": "DNS 域名系统的职责不包括哪项？",
+        "options": [
+          "把 MAC 地址直接解析为 IP 地址",
+          "在域名与地址之间提供查询",
+          "通过层次结构组织命名空间",
+          "由多个域名服务器提供分布式解析"
+        ],
+        "answer": "A",
+        "explanation": "DNS 提供域名查询（如 A、AAAA、PTR 等记录），并非 MAC 地址与 IP 地址的直接映射机制。IPv4 到链路地址的解析通常由 ARP 完成。",
+        "tags": [
+          {
+            "deck": 8,
+            "sec": "sec-ch8-dns",
+            "text": "DNS 域名系统"
+          },
+          {
+            "deck": 6,
+            "sec": "sec-ch6-arp-h1",
+            "text": "ARP"
+          }
+        ],
+        "id": "practice-net-b-s7"
+      },
+      {
+        "kind": "single",
+        "question": "关于 IPv4 首部，哪项错误？",
+        "options": [
+          "同一个原始数据报的各分片使用相同标识",
+          "协议字段指示上层协议",
+          "IPv4 首部校验和仅覆盖首部",
+          "经过路由器时 TTL 始终保持不变"
+        ],
+        "answer": "D",
+        "explanation": "每经过一个路由器，TTL 至少减 1，首部校验和也相应更新；分片标识用于重组。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-services",
+            "text": "IP 数据报服务"
+          },
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-forward",
+            "text": "IP 分组转发"
+          }
+        ],
+        "id": "practice-net-b-s8"
+      },
+      {
+        "kind": "single",
+        "question": "对 UDP 的描述哪项错误？",
+        "options": [
+          "提供无连接服务",
+          "与 TCP 一样自带可靠交付机制",
+          "不能保证可靠交付",
+          "适合部分实时应用"
+        ],
+        "answer": "B",
+        "explanation": "UDP 不保证可靠、顺序交付且不自动重传，TCP 提供可靠字节流服务。",
+        "tags": [
+          {
+            "deck": 7,
+            "sec": "sec-ch7-udp-h1",
+            "text": "UDP 特点"
+          }
+        ],
+        "id": "practice-net-b-s9"
+      },
+      {
+        "kind": "single",
+        "question": "网络安全的下列说法中，哪项不正确？",
+        "options": [
+          "存在主动攻击和被动攻击",
+          "完整性校验与认证可帮助发现篡改",
+          "加密可保护被窃听的信息",
+          "防火墙足以解决全部网络安全问题"
+        ],
+        "answer": "D",
+        "explanation": "防火墙只能降低特定攻击风险，不能替代终端防护、认证、补丁、加密和审计等措施。",
+        "tags": [
+          {
+            "deck": 1,
+            "sec": "sec-ch1-supp-security",
+            "text": "网络安全（拓展）"
+          }
+        ],
+        "id": "practice-net-b-s10"
+      },
+      {
+        "kind": "essay",
+        "question": "列出 OSI 参考模型七层（由低到高），并解释第 1 层的主要功能。",
+        "answer": "物理层、数据链路层、网络层、运输层、会话层、表示层、应用层。第 1 层为物理层，负责在传输介质上发送和接收比特，规定电气、机械、功能及规程等接口特性。 ",
+        "explanation": "七层次序不能颠倒；功能需对应所问层次。",
+        "tags": [
+          {
+            "deck": 2,
+            "sec": "sec-ch2-osi",
+            "text": "OSI 七层参考模型"
+          }
+        ],
+        "id": "practice-net-b-e1"
+      },
+      {
+        "kind": "essay",
+        "question": "解释令牌环网络怎样在共享信道中分配发送机会。",
+        "answer": "空令牌沿逻辑环依次传递；有数据的站捕获令牌并发送帧，目的站读取并按协议标记；发送站移除返回帧，再按规则释放令牌。只有持令牌站可发送，正常情况下避免竞争冲突。",
+        "explanation": "令牌接入是受控接入，不是 CSMA/CD；令牌丢失等异常需管理机制恢复。属于旧式局域网知识。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-src-lan",
+            "text": "局域网"
+          }
+        ],
+        "id": "practice-net-b-e2"
+      },
+      {
+        "kind": "essay",
+        "question": "说明数据链路层怎样限制发送速率，避免接收方来不及处理，并比较停止等待与滑动窗口。",
+        "answer": "停止等待每发送一帧就等待确认，接收方可通过确认来限制发送节奏；滑动窗口允许在规定窗口内连续发送多个帧，收到确认后窗口移动。接收能力与可用缓冲决定窗口及确认策略。",
+        "explanation": "流量控制的目标是避免快发送方压垮慢接收方；重传、序号及确认机制同时可用于差错控制，但两者目的不同。",
+        "tags": [
+          {
+            "deck": 4,
+            "sec": "sec-ch4-src-window",
+            "text": "滑动窗口与流量控制"
+          }
+        ],
+        "id": "practice-net-b-e3"
+      },
+      {
+        "kind": "essay",
+        "question": "说明数字签名的生成与验证过程，并解释怎样防止接收方把一份被修改的消息当作有效签名消息。",
+        "answer": "发送方计算消息摘要并用私钥生成签名；接收方用发送方可信公钥对原消息及签名进行验证。若消息改动，摘要改变，验证通常失败。公钥证书、密钥保护和安全签名算法也是有效验证的必要条件。",
+        "explanation": "核心是发送者私钥签名、公钥验证、完整性与来源认证。签名本身不保证消息机密性，也不保证消息新鲜性。",
+        "tags": [
+          {
+            "deck": 1,
+            "sec": "sec-ch1-supp-security",
+            "text": "网络安全（拓展）"
+          }
+        ],
+        "id": "practice-net-b-c1"
+      },
+      {
+        "kind": "essay",
+        "question": "发送端采用 CRC，生成比特序列为 11001，数据为 100101。求校验余数和实际发送的比特串，并说明接收端如何检验。",
+        "answer": "<p>生成序列长 5 位，故补 4 个 0，得 1001010000。模 2 除以 11001，余数为 <strong>0011</strong>。发送序列为 <strong>1001010011</strong>。</p><p>接收端以相同生成序列对收到的完整比特串作模 2 除法，余数非零则检测到差错；余数为零仅表示未检测到差错。</p>",
+        "explanation": "补零、异或长除、余数补足 4 位、拼接和接收检验均为得分点。CRC 不能保证发现所有差错。",
+        "tags": [
+          {
+            "deck": 4,
+            "sec": "sec-ch4-src-crc",
+            "text": "CRC"
+          }
+        ],
+        "id": "practice-net-b-c2"
+      },
+      {
+        "kind": "essay",
+        "question": "综合分析 TCP：解释 SYN、ACK、PSH 的含义；举例说明接收窗口字段如何调节发送量；说明错误检测及重传；画出三次握手的标志、序号和确认号。",
+        "answer": "<p>SYN 用于连接建立和同步初始序号；ACK 表示确认号有效；PSH 请求接收端尽快将数据交付应用，不保证独立的应用消息边界。</p><p>接收端在窗口字段通告可接收的字节数，例如 rwnd=1000 时，在其他限制不更严格的条件下，未确认数据量不应超过 1000 字节。校验和用于检错，序号与累计确认结合超时/快重传实现可靠传输。</p><p>三次握手：A→B SYN seq=x；B→A SYN+ACK seq=y ack=x+1；A→B ACK seq=x+1 ack=y+1。</p>",
+        "explanation": "确认号是期望下一字节，SYN 占一个序号；可用发送窗口还受拥塞窗口、已发未确认数据限制。",
+        "tags": [
+          {
+            "deck": 7,
+            "sec": "sec-ch7-tcp-h2",
+            "text": "TCP 首部字段"
+          },
+          {
+            "deck": 7,
+            "sec": "sec-ch7-tcp-h3",
+            "text": "TCP 连接建立"
+          }
+        ],
+        "id": "practice-net-b-a1"
+      },
+      {
+        "kind": "essay",
+        "question": "<p>三张局域网通过 R1、R2 互连，不考虑 NAT。拓扑：H1 — LAN1 — R1 — LAN2 — R2 — LAN3 — H3。H1/H3 的 IP 分别为 I1/I3，MAC 为 M1/M3。R1 接 LAN1、LAN2 的接口 MAC 分别为 A1/A2；R2 接 LAN2、LAN3 的接口 MAC 分别为 B2/B3。</p><p>（1）解释 ARP 如何解析下一跳 MAC 地址。（2）H3 向 H1 发送 IPv4 数据报，填写逐段 IP 源、目的地址和帧源、目的 MAC 地址。</p>",
+        "answer": "<p>ARP 在本链路广播查询目标 IPv4 所对应的 MAC，通常由目标接口单播回复并缓存；跨网发送时查询的是下一跳路由器接口。</p><table class=\"tbl\"><thead><tr><th>链路</th><th>源 IP</th><th>目的 IP</th><th>源 MAC</th><th>目的 MAC</th></tr></thead><tbody><tr><td>LAN3</td><td>I3</td><td>I1</td><td>M3</td><td>B3</td></tr><tr><td>LAN2</td><td>I3</td><td>I1</td><td>B2</td><td>A2</td></tr><tr><td>LAN1</td><td>I3</td><td>I1</td><td>A1</td><td>M1</td></tr></tbody></table>",
+        "explanation": "每一跳链路层地址都根据出接口与下一跳重新确定。IP 目的不是下一跳的 IP；TTL 与首部校验和会更新。题目已改写成文字拓扑，不依赖原图。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-src-mac",
+            "text": "MAC 地址"
+          },
+          {
+            "deck": 6,
+            "sec": "sec-ch6-arp-h1",
+            "text": "ARP"
+          },
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-forward",
+            "text": "IP 分组转发"
+          }
+        ],
+        "id": "practice-net-b-a2"
+      }
+    ]
+  },
+  {
+    "id": "practice-net-c",
+    "title": "非官方练习卷 C（旧题综合）",
+    "source": "依据未标明年份的旧题资料（附部分参考答案）独立改写。含 ATM、HDLC 等传统知识，按现行课程口径复核。",
+    "answerSource": "非官方练习题；参考答案与解析由本站独立整理，非官方答案",
+    "meta": "30 题 · 非官方",
+    "sections": [
+      {
+        "title": "一、单项选择题",
+        "short": "单选",
+        "questionIds": [
+          "practice-net-c-s1",
+          "practice-net-c-s2",
+          "practice-net-c-s3",
+          "practice-net-c-s4",
+          "practice-net-c-s5",
+          "practice-net-c-s6",
+          "practice-net-c-s7",
+          "practice-net-c-s8",
+          "practice-net-c-s9",
+          "practice-net-c-s10"
+        ]
+      },
+      {
+        "title": "二、填空题",
+        "short": "填空",
+        "questionIds": [
+          "practice-net-c-f1",
+          "practice-net-c-f2",
+          "practice-net-c-f3",
+          "practice-net-c-f4",
+          "practice-net-c-f5",
+          "practice-net-c-f6",
+          "practice-net-c-f7",
+          "practice-net-c-f8",
+          "practice-net-c-f9",
+          "practice-net-c-f10",
+          "practice-net-c-f11",
+          "practice-net-c-f12",
+          "practice-net-c-f13",
+          "practice-net-c-f14",
+          "practice-net-c-f15"
+        ]
+      },
+      {
+        "title": "三、问答与计算题",
+        "short": "问答",
+        "questionIds": [
+          "practice-net-c-e1",
+          "practice-net-c-e2",
+          "practice-net-c-e3",
+          "practice-net-c-e4",
+          "practice-net-c-e5"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "kind": "single",
+        "question": "按覆盖距离分类，计算机网络通常包括哪三类？",
+        "options": [
+          "局域网、城域网、广域网",
+          "星型网、环型网、总线型网",
+          "分布式、集中式、混合式",
+          "电话网、互联网、无线网"
+        ],
+        "answer": "A",
+        "explanation": "LAN、MAN、WAN 是按地理覆盖范围划分；其他选项采用拓扑或应用等不同分类标准。",
+        "tags": [
+          {
+            "deck": 1,
+            "sec": "sec-ch1-classify-h1",
+            "text": "网络分类"
+          }
+        ],
+        "id": "practice-net-c-s1"
+      },
+      {
+        "kind": "single",
+        "question": "传统半双工共享式以太网用于协调站点发送的机制是？",
+        "options": [
+          "CSMA/CD",
+          "RARP",
+          "令牌传递",
+          "预约"
+        ],
+        "answer": "A",
+        "explanation": "传统共享式以太网通过载波侦听、多点接入、碰撞检测协调竞争。全双工交换式以太网无需该机制。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-supp-csma",
+            "text": "CSMA 与介质访问"
+          }
+        ],
+        "id": "practice-net-c-s2"
+      },
+      {
+        "kind": "single",
+        "question": "两台主机位于同一 IP 子网并使用相同掩码，它们分别将自己的 IP 与掩码按位与，结果如何？",
+        "options": [
+          "均为全 0",
+          "均为全 1",
+          "相同",
+          "不同"
+        ],
+        "answer": "C",
+        "explanation": "IP 与掩码按位与得到网络前缀，同一子网的网络地址相同。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-subnet",
+            "text": "子网划分"
+          }
+        ],
+        "id": "practice-net-c-s3"
+      },
+      {
+        "kind": "single",
+        "question": "主要执行 OSI 网络层互连功能的设备是哪一种？",
+        "options": [
+          "中继器",
+          "网桥",
+          "普通二层交换机",
+          "路由器"
+        ],
+        "answer": "D",
+        "explanation": "路由器在网络层根据目的网络转发分组；中继器在物理层，网桥和二层交换机在数据链路层。",
+        "tags": [
+          {
+            "deck": 2,
+            "sec": "sec-ch2-osi",
+            "text": "OSI 七层参考模型"
+          },
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-forward",
+            "text": "IP 分组转发"
+          }
+        ],
+        "id": "practice-net-c-s4"
+      },
+      {
+        "kind": "single",
+        "question": "数据链路层传输的基本协议数据单元是？",
+        "options": [
+          "报文段",
+          "比特",
+          "帧",
+          "应用报文"
+        ],
+        "answer": "C",
+        "explanation": "数据链路层把数据封装成帧；物理层传输比特，TCP 使用报文段。",
+        "tags": [
+          {
+            "deck": 4,
+            "sec": "sec-ch4-src-basic",
+            "text": "帧"
+          }
+        ],
+        "id": "practice-net-c-s5"
+      },
+      {
+        "kind": "single",
+        "question": "ATM 一个信元的总长度与首部长度分别是多少字节？",
+        "options": [
+          "5、53",
+          "50、5",
+          "50、3",
+          "53、5"
+        ],
+        "answer": "D",
+        "explanation": "ATM 信元为固定 53 字节，其中 5 字节首部和 48 字节载荷。",
+        "tags": [
+          {
+            "deck": 3,
+            "sec": "sec-ch3-supp-atm",
+            "text": "ATM（拓展）"
+          }
+        ],
+        "id": "practice-net-c-s6"
+      },
+      {
+        "kind": "single",
+        "question": "互联网中 IPv4 主机及 IPv4 路由器都必须支持哪一协议才能处理 IPv4 分组？",
+        "options": [
+          "SNMP",
+          "SMTP",
+          "TCP",
+          "IPv4"
+        ],
+        "answer": "D",
+        "explanation": "IPv4 负责网络层寻址与转发，路由器不必为转发分组而实现应用层 SMTP 或终止 TCP 连接。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-services",
+            "text": "IP 数据报服务"
+          }
+        ],
+        "id": "practice-net-c-s7"
+      },
+      {
+        "kind": "single",
+        "question": "在以太网 IPv4 网络中，ARP 的典型解析方向是？",
+        "options": [
+          "域名到 IP 地址",
+          "IP 地址到域名",
+          "IP 地址到链路层 MAC 地址",
+          "MAC 地址到域名"
+        ],
+        "answer": "C",
+        "explanation": "ARP 解析本链路 IPv4 对应的硬件地址，DNS 才涉及域名解析。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-arp-h1",
+            "text": "ARP"
+          }
+        ],
+        "id": "practice-net-c-s8"
+      },
+      {
+        "kind": "single",
+        "question": "在电路交换、报文交换、虚电路分组交换和数据报交换中，哪一种先建立专用传输通路而不依靠逐节点整分组存储转发？",
+        "options": [
+          "电路交换",
+          "报文交换",
+          "虚电路分组交换",
+          "数据报交换"
+        ],
+        "answer": "A",
+        "explanation": "电路交换先建立电路再传输，分组交换通常逐跳缓存并转发分组。",
+        "tags": [
+          {
+            "deck": 1,
+            "sec": "sec-ch1-src-switch",
+            "text": "数据交换"
+          }
+        ],
+        "id": "practice-net-c-s9"
+      },
+      {
+        "kind": "single",
+        "question": "TCP 提供哪种类型的运输服务？",
+        "options": [
+          "面向连接",
+          "无连接",
+          "仅提供 IP 寻址",
+          "仅提供端口寻址而无数据传输"
+        ],
+        "answer": "A",
+        "explanation": "TCP 在逻辑连接基础上提供可靠、有序、双向字节流服务。",
+        "tags": [
+          {
+            "deck": 7,
+            "sec": "sec-ch7-overview-h3",
+            "text": "运输层与端口"
+          }
+        ],
+        "id": "practice-net-c-s10"
+      },
+      {
+        "kind": "fill",
+        "question": "IPv4 地址逻辑上由网络前缀和主机部分组成，前者传统上称为____，后者称为____。",
+        "answer": "网络号、主机号｜网络前缀、主机号",
+        "explanation": "网络前缀标识网络，余下的主机部分用于标识网络中的接口；CIDR 前缀长度由掩码确定。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-subnet",
+            "text": "子网划分"
+          }
+        ],
+        "id": "practice-net-c-f1"
+      },
+      {
+        "kind": "fill",
+        "question": "常见多路复用技术包括频分复用、____和波分复用。",
+        "answer": "时分复用｜TDM",
+        "explanation": "频分以频带区分信号，时分以时隙区分，波分以光波波长区分。",
+        "tags": [
+          {
+            "deck": 3,
+            "sec": "sec-ch3-basic-h2",
+            "text": "信道与传输"
+          }
+        ],
+        "id": "practice-net-c-f2"
+      },
+      {
+        "kind": "fill",
+        "question": "IEEE 802 局域网数据链路层常划分为 LLC 和 MAC 子层，与媒体接入直接相关的是____子层。",
+        "answer": "MAC｜媒体接入控制｜介质访问控制",
+        "explanation": "MAC 负责介质接入及相关帧处理，LLC 为逻辑链路控制。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-src-lan",
+            "text": "局域网"
+          }
+        ],
+        "id": "practice-net-c-f3"
+      },
+      {
+        "kind": "fill",
+        "question": "在 IPv4 以太网中，用于把下一跳 IP 地址解析成硬件地址的协议是____。",
+        "answer": "ARP｜地址解析协议",
+        "explanation": "发送节点以 ARP 请求查询本链路下一跳的 MAC 地址。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-arp-h1",
+            "text": "ARP"
+          }
+        ],
+        "id": "practice-net-c-f4"
+      },
+      {
+        "kind": "fill",
+        "question": "透明网桥从收到的帧的____ MAC 地址学习转发表，并根据____ MAC 地址选择转发端口。",
+        "answer": "源、目的｜源地址、目的地址",
+        "explanation": "自学习观察源地址和入端口，转发时查询目的地址。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-src-extend",
+            "text": "以太网扩展"
+          }
+        ],
+        "id": "practice-net-c-f5"
+      },
+      {
+        "kind": "fill",
+        "question": "HDLC 的三种基本帧类型为信息帧、监督帧和____帧。",
+        "answer": "无编号｜U｜无编号帧",
+        "explanation": "I、S、U 三类帧分别用于信息、监督和不编号控制；HDLC 是传统链路层协议。",
+        "tags": [
+          {
+            "deck": 4,
+            "sec": "sec-ch4-src-basic",
+            "text": "帧"
+          }
+        ],
+        "id": "practice-net-c-f6"
+      },
+      {
+        "kind": "fill",
+        "question": "集线器在物理层扩展共享式局域网；工作于数据链路层的传统扩展设备是____。",
+        "answer": "网桥｜二层交换机",
+        "explanation": "网桥与交换机基于 MAC 地址分段、过滤和转发帧。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-src-extend",
+            "text": "以太网扩展"
+          }
+        ],
+        "id": "practice-net-c-f7"
+      },
+      {
+        "kind": "fill",
+        "question": "从传统逻辑组成看，网络由资源子网和____子网构成。",
+        "answer": "通信｜通信子网",
+        "explanation": "资源子网承担资源共享和信息处理，通信子网负责通信和交换。",
+        "tags": [
+          {
+            "deck": 1,
+            "sec": "sec-ch1-definition",
+            "text": "网络的组成"
+          }
+        ],
+        "id": "practice-net-c-f8"
+      },
+      {
+        "kind": "fill",
+        "question": "OSI 中端到端运输服务由____层负责，路由选择主要由____层负责。",
+        "answer": "运输、网络｜传输、网络｜运输层、网络层｜传输层、网络层",
+        "explanation": "运输层负责进程间端到端服务；网络层负责逻辑寻址、路由与转发。",
+        "tags": [
+          {
+            "deck": 2,
+            "sec": "sec-ch2-osi",
+            "text": "OSI 七层参考模型"
+          }
+        ],
+        "id": "practice-net-c-f9"
+      },
+      {
+        "kind": "fill",
+        "question": "以太网交换机在转发前接收完整帧的方式叫____转发，读到目的地址便可开始转发的方式叫直通转发。",
+        "answer": "存储｜存储转发",
+        "explanation": "存储转发可以先检验帧完整性；直通转发通常降低转发时延，但可能传播损坏帧。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-supp-forwarding",
+            "text": "交换机转发方式（补充）"
+          }
+        ],
+        "id": "practice-net-c-f10"
+      },
+      {
+        "kind": "fill",
+        "question": "传统网络层的两种服务模型是数据报服务和____服务。",
+        "answer": "虚电路｜虚电路服务",
+        "explanation": "数据报逐分组处理；虚电路先建立逻辑路径。服务质量能否得到保障取决于具体网络机制，而非仅由模型决定。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-services",
+            "text": "IP 数据报服务"
+          }
+        ],
+        "id": "practice-net-c-f11"
+      },
+      {
+        "kind": "fill",
+        "question": "电路交换通常包括建立连接、数据传输、____三个阶段。",
+        "answer": "释放连接｜拆除连接｜断开连接",
+        "explanation": "先预留通路，通信结束后释放资源。",
+        "tags": [
+          {
+            "deck": 1,
+            "sec": "sec-ch1-src-switch",
+            "text": "数据交换"
+          }
+        ],
+        "id": "practice-net-c-f12"
+      },
+      {
+        "kind": "fill",
+        "question": "按自治系统范围，路由选择协议分内部网关协议（IGP）与____（EGP）。",
+        "answer": "外部网关协议｜外部网关",
+        "explanation": "IGP 用于自治系统内部；EGP 在自治系统之间使用，BGP 是典型实例。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-supp-bgp",
+            "text": "自治系统与路由协议"
+          }
+        ],
+        "id": "practice-net-c-f13"
+      },
+      {
+        "kind": "fill",
+        "question": "10BASE-T 中，10 表示 10 Mbit/s，BASE 表示基带传输，T 表示____。",
+        "answer": "双绞线｜双绞铜线",
+        "explanation": "名称体现传输速率、信号方式及传输介质。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-src-traditional",
+            "text": "传统以太网"
+          }
+        ],
+        "id": "practice-net-c-f14"
+      },
+      {
+        "kind": "fill",
+        "question": "ATM 使用面向连接的固定长度____进行传输。",
+        "answer": "信元｜cell",
+        "explanation": "ATM 具有虚连接与固定信元交换特征，结合了电路与分组交换的部分思想；信元共 53 字节。",
+        "tags": [
+          {
+            "deck": 3,
+            "sec": "sec-ch3-supp-atm",
+            "text": "ATM（拓展）"
+          }
+        ],
+        "id": "practice-net-c-f15"
+      },
+      {
+        "kind": "essay",
+        "question": "说明 CSMA/CD 的含义及发送过程。",
+        "answer": "<p>Carrier Sense：发送前侦听信道；Multiple Access：多个站共享信道；Collision Detection：发送时检测碰撞。信道忙时延迟发送；发生冲突时停止正常发送并发强化信号，按截断二进制指数退避重试。</p>",
+        "explanation": "传统半双工共享以太网适用；全双工交换式以太网不需要碰撞检测。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-supp-csma",
+            "text": "CSMA 与介质访问"
+          }
+        ],
+        "id": "practice-net-c-e1"
+      },
+      {
+        "kind": "essay",
+        "question": "从交换对象、交换信息、更新时机及算法四个角度比较 RIP 与 OSPF。",
+        "answer": "<table class=\"tbl\"><thead><tr><th>方面</th><th>RIP</th><th>OSPF</th></tr></thead><tbody><tr><td>交换对象</td><td>相邻路由器</td><td>在区域内泛洪链路状态</td></tr><tr><td>交换信息</td><td>距离向量、路由条目</td><td>本路由器的链路状态</td></tr><tr><td>更新</td><td>定期并可触发更新</td><td>变化时触发并周期刷新</td></tr><tr><td>算法</td><td>距离向量，跳数度量</td><td>链路状态，最短路径算法</td></tr></tbody></table>",
+        "explanation": "OSPF 并非永不周期发送信息；RIP 也有触发更新。两者在自治系统内部使用，OSPF 一般收敛较快。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-forward",
+            "text": "路由与转发"
+          }
+        ],
+        "id": "practice-net-c-e2"
+      },
+      {
+        "kind": "essay",
+        "question": "画出或列出 TCP/IP 四层模型，并概括各层功能。",
+        "answer": "应用层：实现应用协议，如 HTTP、DNS；运输层：进程间通信，TCP/UDP；网际层：IPv4/IPv6 寻址与跨网转发；网络接口层：将数据封装为链路帧并经实际介质传输。",
+        "explanation": "四层模型与五层教学模型需区分；五层将网络接口层再拆为数据链路层和物理层。",
+        "tags": [
+          {
+            "deck": 2,
+            "sec": "sec-ch2-src-tcpip",
+            "text": "TCP/IP 体系结构"
+          }
+        ],
+        "id": "practice-net-c-e3"
+      },
+      {
+        "kind": "essay",
+        "question": "广域网有四个分组交换结点 1、2、3、4，链路为 1—3、3—2、3—4、4—2，各链路代价均为 1。对每个结点列出到其他三个结点的最短路径下一跳。",
+        "answer": "<table class=\"tbl\"><thead><tr><th>当前结点</th><th>到1</th><th>到2</th><th>到3</th><th>到4</th></tr></thead><tbody><tr><td>1</td><td>本地</td><td>3</td><td>3</td><td>3</td></tr><tr><td>2</td><td>3</td><td>本地</td><td>3</td><td>4</td></tr><tr><td>3</td><td>1</td><td>2</td><td>本地</td><td>4</td></tr><tr><td>4</td><td>3</td><td>2</td><td>3</td><td>本地</td></tr></tbody></table>",
+        "explanation": "本题将扫描图的结点拓扑改写为文字，并明确等代价最短路约定；实际广域网转发表还需结合具体链路编号和路由策略。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-forward",
+            "text": "路由与转发"
+          }
+        ],
+        "id": "practice-net-c-e4"
+      },
+      {
+        "kind": "essay",
+        "question": "R1 接口 0 连接 128.30.33.0/25，接口 1 连接 128.30.33.128/25；同一第二子网内还有 R2，可通往 128.30.36.0/24。列出 R1 的三条路由，并说明主机 H1（128.30.33.13/25）向 H2（128.30.33.138/25）发送数据报的过程。",
+        "answer": "<p>R1 路由表：128.30.33.0/25 → 接口0；128.30.33.128/25 → 接口1；128.30.36.0/24 → R2。</p><p>H1 将目的地址与 /25 掩码 255.255.255.128 按位与得到 128.30.33.128，与自身网络 128.30.33.0 不同，故交默认网关 R1。R1 匹配第二条直连路由，在接口1 所在链路通过 ARP 得到 H2 的 MAC，封装并交付。</p>",
+        "explanation": "IP 地址末字节 138 与 128 按位与等于 128。路由器按目的前缀转发，直连路由不需要再经 R2。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-subnet",
+            "text": "子网划分"
+          },
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-forward",
+            "text": "IP 分组转发"
+          },
+          {
+            "deck": 6,
+            "sec": "sec-ch6-arp-h1",
+            "text": "ARP"
+          }
+        ],
+        "id": "practice-net-c-e5"
+      }
+    ]
+  },
+  {
+    "id": "practice-net-d",
+    "title": "非官方补充练习（残卷整理）",
+    "source": "依据未标明年份的残缺旧题资料独立改写；原材料仅含部分填空及问答，不冒充完整试卷。",
+    "answerSource": "非官方练习题；参考答案与解析由本站独立整理，非官方答案",
+    "meta": "8 题 · 非官方 · 非完整卷",
+    "sections": [
+      {
+        "title": "一、填空题（可辨认题目）",
+        "short": "填空",
+        "questionIds": [
+          "practice-net-d-f1",
+          "practice-net-d-f2",
+          "practice-net-d-f3"
+        ]
+      },
+      {
+        "title": "二、问答题（可辨认题目）",
+        "short": "问答",
+        "questionIds": [
+          "practice-net-d-e1",
+          "practice-net-d-e2",
+          "practice-net-d-e3",
+          "practice-net-d-e4",
+          "practice-net-d-e5"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "kind": "fill",
+        "question": "TCP/UDP 伪首部参与计算____。",
+        "answer": "校验和｜运输层校验和｜检验和",
+        "explanation": "伪首部包含源与目的 IP、协议号和运输层长度等相关信息，用于校验，不实际作为运输层报文首部发送。",
+        "tags": [
+          {
+            "deck": 7,
+            "sec": "sec-ch7-tcp-h2",
+            "text": "TCP 首部字段"
+          }
+        ],
+        "id": "practice-net-d-f1"
+      },
+      {
+        "kind": "fill",
+        "question": "10 个站点分别独占一台 10 Mbit/s 以太网交换机的 10 Mbit/s 端口，交换容量充足时，每个站的端口速率为____ Mbit/s。",
+        "answer": "10",
+        "explanation": "交换机的每端口带宽通常独立，不按 10 个站点均分；全双工双向各 10 Mbit/s。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-src-extend",
+            "text": "以太网扩展"
+          }
+        ],
+        "id": "practice-net-d-f2"
+      },
+      {
+        "kind": "fill",
+        "question": "网络协议的三个组成要素为语法、语义和____。",
+        "answer": "同步｜时序｜定时",
+        "explanation": "语法规定结构格式，语义规定含义和动作，同步或时序规定事件的顺序和速率匹配。",
+        "tags": [
+          {
+            "deck": 2,
+            "sec": "sec-ch2-arch-h2",
+            "text": "网络协议"
+          }
+        ],
+        "id": "practice-net-d-f3"
+      },
+      {
+        "kind": "essay",
+        "question": "比较共享式以太网的 CSMA/CD 与传统固定时分复用 TDM，各有哪些优缺点？",
+        "answer": "CSMA/CD 动态竞争共享信道，适合突发性数据通信；空闲站无需占用固定时隙，但高负载时可能发生碰撞和退避，时延不确定。固定 TDM 预先分配周期性时隙，避免时隙间冲突，服务较可预测，但空闲站时隙可能浪费。",
+        "explanation": "固定 TDM 与统计时分复用需区分；现代全双工以太网无碰撞。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-supp-csma",
+            "text": "CSMA 与介质访问"
+          },
+          {
+            "deck": 3,
+            "sec": "sec-ch3-basic-h2",
+            "text": "信道与传输"
+          }
+        ],
+        "id": "practice-net-d-e1"
+      },
+      {
+        "kind": "essay",
+        "question": "<p>路由表：128.96.39.0/25 → 接口0；128.96.39.128/25 → 接口1；128.96.40.0/25 → R2；192.4.153.0/26 → R3；默认 → R4。</p><p>分别判断目的地址 128.96.39.10、128.96.40.17、128.96.40.151 的下一跳，并写出匹配依据。</p>",
+        "answer": "① 128.96.39.10 与 /25 掩码按位与为 128.96.39.0，接口0。② 128.96.40.17 与 /25 掩码按位与为 128.96.40.0，R2。③ 128.96.40.151 与 /25 掩码按位与为 128.96.40.128，未命中具体表项，R4。",
+        "explanation": "/25 的末字节掩码为 128，范围为 0–127 与 128–255；选择匹配的最长前缀，均不匹配时才使用默认路由。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-subnet",
+            "text": "子网划分"
+          },
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-forward",
+            "text": "IP 分组转发"
+          }
+        ],
+        "id": "practice-net-d-e2"
+      },
+      {
+        "kind": "essay",
+        "question": "比较 IP、ARP、RARP 和 ICMP 的功能。",
+        "answer": "IP 负责逻辑寻址及尽最大努力的分组交付；ARP 由本链路 IPv4 地址解析 MAC；RARP 是根据硬件地址获取 IPv4 地址的历史协议，已基本被 BOOTP/DHCP 取代；ICMP 负责 IP 差错报告和查询，例如目的不可达、超时及回显请求/应答。",
+        "explanation": "ICMP 封装于 IP 内，但不保证所有差错都产生 ICMP；ARP 与 RARP 并非普通 IP 数据报的上层载荷。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-services",
+            "text": "IP 数据报服务"
+          },
+          {
+            "deck": 6,
+            "sec": "sec-ch6-arp-h1",
+            "text": "ARP"
+          },
+          {
+            "deck": 2,
+            "sec": "sec-ch2-supp-rarp",
+            "text": "RARP（补充）"
+          }
+        ],
+        "id": "practice-net-d-e3"
+      },
+      {
+        "kind": "essay",
+        "question": "比较电路交换与分组交换的优点及局限。",
+        "answer": "电路交换先建立通路，资源在通信期间专用，传输时延和速率较稳定，适合连续数据；但建立连接需要时间，空闲时浪费资源。分组交换按分组统计共享链路，利用率高、可灵活路由，适合突发数据；但有首部开销、排队时延、拥塞及可能的丢包或乱序。",
+        "explanation": "分组交换的可靠性不能一概而论；数据报与虚电路均属分组交换。",
+        "tags": [
+          {
+            "deck": 1,
+            "sec": "sec-ch1-src-switch",
+            "text": "数据交换"
+          }
+        ],
+        "id": "practice-net-d-e4"
+      },
+      {
+        "kind": "essay",
+        "question": "比较传统集线器、透明网桥和二层以太网交换机的功能，并解释交换机的工作过程。",
+        "answer": "集线器是物理层多端口中继器，共享冲突域，向其他端口重复信号；网桥和二层交换机工作在数据链路层，根据源 MAC 学习入端口，已知单播查表转发，未知单播和广播通常在所属 VLAN 内泛洪。交换机可看作高性能多端口网桥，各端口独立碰撞域；全双工端口不产生以太网碰撞。",
+        "explanation": "网桥和普通交换机默认不隔离同一 VLAN 的广播域；VLAN 可逻辑划分广播域。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-src-extend",
+            "text": "以太网扩展"
+          },
+          {
+            "deck": 5,
+            "sec": "sec-ch5-src-mac",
+            "text": "MAC 地址"
+          }
+        ],
+        "id": "practice-net-d-e5"
+      }
+    ]
+  }
+];
+
+export default practicePapers;
