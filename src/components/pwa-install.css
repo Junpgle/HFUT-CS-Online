@@ -47,8 +47,8 @@
   flex: 0 0 auto;
   padding: 7px 13px;
   border-radius: 999px;
-  color: #fff;
-  background: var(--ink);
+  color: var(--on-accent);
+  background: var(--accent);
   font-size: 0.8125rem;
   font-weight: 600;
   transition: opacity 140ms ease, transform 140ms ease;

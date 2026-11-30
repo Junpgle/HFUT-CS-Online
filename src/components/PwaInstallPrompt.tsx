@@ -12,7 +12,8 @@ const DISMISS_DURATION = 7 * 24 * 60 * 60 * 1000;
 function isStandalone(): boolean {
   const navigatorWithStandalone = navigator as Navigator & { standalone?: boolean };
   return (
-    window.matchMedia('(display-mode: standalone)').matches ||
+    (typeof window.matchMedia === 'function' &&
+      window.matchMedia('(display-mode: standalone)').matches) ||
     navigatorWithStandalone.standalone === true
   );
 }

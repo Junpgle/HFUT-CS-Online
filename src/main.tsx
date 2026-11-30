@@ -36,7 +36,7 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-// 离线缓存：生产环境注册 Service Worker（站点为纯静态产物，可完整离线）
+// 离线缓存：生产环境注册 Service Worker，缓存已访问页面与静态资源
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     // 本页加载时已由旧 SW 接管的情况下，新 SW 一接管就刷新一次：否则这次打开仍是旧构建。
