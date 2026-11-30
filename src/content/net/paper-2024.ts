@@ -325,6 +325,37 @@ const questions: PracticeQuestion[] = [
       <li><strong>第二次</strong>：B → A。同意建立连接的同步确认报文：SYN = 1，ACK = 1，确认号 ack = x + 1，自己选择的序号 seq = y；</li>
       <li><strong>第三次</strong>：A → B。确认报文：ACK = 1（SYN 不再置 1），seq = x + 1，确认号 ack = y + 1。服务器收到确认后连接建立，双方 TCP 通知上层应用进程可以开始传送数据。</li>
     </ol>
+    <figure class="fig">
+      <svg viewBox="0 0 560 310" role="img" aria-label="TCP 三次握手，客户端 A 和服务器 B 的三个报文及状态变化">
+        <g fill="var(--ink)" text-anchor="middle" font-size="15" font-weight="600">
+          <text x="100" y="20">客户端 A</text><text x="460" y="20">服务器 B</text>
+        </g>
+        <g stroke="var(--ink-3)" stroke-width="1.3" stroke-dasharray="5 5" fill="none">
+          <path d="M100 35 V286 M460 35 V286"/>
+        </g>
+        <g fill="var(--ink-2)" font-size="11">
+          <text x="92" y="47" text-anchor="end">CLOSED</text>
+          <text x="468" y="47">LISTEN</text>
+          <text x="92" y="98" text-anchor="end">SYN-SENT</text>
+          <text x="468" y="123">SYN-RCVD</text>
+          <text x="92" y="246" text-anchor="end">ESTABLISHED</text>
+          <text x="468" y="268">ESTABLISHED</text>
+        </g>
+        <g stroke="var(--ink)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M100 66 L460 106 M449 98 L460 106 L447 110"/>
+          <path d="M460 149 L100 189 M111 181 L100 189 L113 193"/>
+          <path d="M100 232 L460 272 M449 264 L460 272 L447 276"/>
+        </g>
+        <g fill="var(--ink)" font-size="13" text-anchor="middle">
+          <text x="280" y="64">① SYN=1, ACK=0, seq=x</text>
+          <text x="280" y="146">② SYN=1, ACK=1</text>
+          <text x="280" y="130">seq=y, ack=x+1</text>
+          <text x="280" y="229">③ SYN=0, ACK=1</text>
+          <text x="280" y="213">seq=x+1, ack=y+1</text>
+        </g>
+      </svg>
+      <p class="fig-cap">TCP 三次握手（时间自上而下；本站参考答案示意图，x、y 为双方初始序号，SYN 各消耗一个序号）</p>
+    </figure>
     <p><strong>建立连接的作用</strong>：</p>
     <ul>
       <li>使通信双方都能够<strong>确知对方的存在</strong>；</li>
