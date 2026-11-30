@@ -470,7 +470,10 @@ const paper: NetPaper = {
   sections: [
     { title: '一、单项选择题', short: '单选', questionIds: ['p3-s1', 'p3-s2', 'p3-s3', 'p3-s4', 'p3-s5', 'p3-s6', 'p3-s7', 'p3-s8', 'p3-s9', 'p3-s10', 'p3-s11', 'p3-s12', 'p3-s13', 'p3-s14', 'p3-s15', 'p3-s16', 'p3-s17', 'p3-s18', 'p3-s19', 'p3-s20'] },
     { title: '二、简答题', short: '简答', questionIds: ['p3-e1', 'p3-e2', 'p3-e3', 'p3-e4', 'p3-e5'] },
-    { title: '三、计算与论述题', short: '计算论述', questionIds: ['p3-e6', 'p3-e7', 'p3-e8', 'p3-e9'] },
+    { title: '三、存储转发计算题（7 分）', short: '时延', questionIds: ['p3-e6'] },
+    { title: '四、滑动窗口协议（8 分）', short: '窗口', questionIds: ['p3-e7'] },
+    { title: '五、CSMA/CD 分析与计算（10 分）', short: '碰撞', questionIds: ['p3-e8'] },
+    { title: '六、子网划分（10 分）', short: '子网', questionIds: ['p3-e9'] },
   ],
   questions,
 };
