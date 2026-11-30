@@ -1508,6 +1508,425 @@ const practicePapers: NetPaper[] = [
         "id": "practice-net-d-e5"
       }
     ]
+  },
+  {
+    "id": "practice-net-2018-b",
+    "title": "计算机网络 B 卷（2018 文件名，来源待核）",
+    "source": "计算机网络2018-1-1-打印-缩印（参考答案）.doc；正文标注计算机网络(B)，未显示学校和学年，暂列非官方练习。",
+    "answerSource": "文档附参考答案，本站核对并注明RIP等题的口径歧义。",
+    "meta": "20 题 · 附综合图示 · 来源待核",
+    "sections": [
+      {
+        "title": "一、填空题",
+        "short": "填空",
+        "questionIds": [
+          "practice-net-2018-b-f1",
+          "practice-net-2018-b-f2",
+          "practice-net-2018-b-f3",
+          "practice-net-2018-b-f4"
+        ]
+      },
+      {
+        "title": "二、选择题",
+        "short": "单选",
+        "questionIds": [
+          "practice-net-2018-b-s1",
+          "practice-net-2018-b-s2",
+          "practice-net-2018-b-s3",
+          "practice-net-2018-b-s4",
+          "practice-net-2018-b-s5",
+          "practice-net-2018-b-s6",
+          "practice-net-2018-b-s7",
+          "practice-net-2018-b-s8",
+          "practice-net-2018-b-s9",
+          "practice-net-2018-b-s10"
+        ]
+      },
+      {
+        "title": "三、RIP协议分析题",
+        "short": "综合",
+        "questionIds": [
+          "practice-net-2018-b-e1-1"
+        ]
+      },
+      {
+        "title": "四、TCP流量控制分析题",
+        "short": "综合",
+        "questionIds": [
+          "practice-net-2018-b-e2-1"
+        ]
+      },
+      {
+        "title": "五、网桥原理分析题",
+        "short": "综合",
+        "questionIds": [
+          "practice-net-2018-b-e3-1"
+        ]
+      },
+      {
+        "title": "六、交换机原理解答题",
+        "short": "综合",
+        "questionIds": [
+          "practice-net-2018-b-e4-1"
+        ]
+      },
+      {
+        "title": "七、IP数据封装分析题",
+        "short": "综合",
+        "questionIds": [
+          "practice-net-2018-b-e5-1"
+        ]
+      },
+      {
+        "title": "八、路由器原理解答题",
+        "short": "综合",
+        "questionIds": [
+          "practice-net-2018-b-e6-1"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "practice-net-2018-b-f1",
+        "kind": "fill",
+        "question": "网络体系结构中物理层以（____）为单位传输数据，数据链路层以（____）为单位传输数据。",
+        "answer": "比特、帧",
+        "explanation": "物理层传比特，链路层传帧。",
+        "tags": [
+          {
+            "deck": 2,
+            "sec": "sec-ch2-src-pdu",
+            "text": "协议数据单元"
+          }
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-f2",
+        "kind": "fill",
+        "question": "OSI/RM的网络层提供的两种服务分别是虚电路服务和（____）。",
+        "answer": "数据报｜数据报服务",
+        "explanation": "数据报无需先建立虚电路。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-services",
+            "text": "IP 数据报服务"
+          }
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-f3",
+        "kind": "fill",
+        "question": "RIP协议是一种基于（____）的路由选择协议。",
+        "answer": "距离矢量算法｜距离向量算法",
+        "explanation": "RIP使用跳数作为度量。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-rip",
+            "text": "RIP"
+          }
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-f4",
+        "kind": "fill",
+        "question": "在TCP协议中，采用（____）来区分不同的应用进程。",
+        "answer": "IP+端口号｜IP地址和端口号｜端口号",
+        "explanation": "本机以端口分用，跨主机使用IP地址及端口定位；TCP连接由双方IP和端口组成四元组。",
+        "tags": [
+          {
+            "deck": 7,
+            "sec": "sec-ch7-src-overview",
+            "text": "运输层"
+          }
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-s1",
+        "kind": "single",
+        "question": "WINDOWS系统中，下列（　）命令用来显示主机当前的TCP/IP配置信息，包括IP地址与网卡硬件地址等信息。",
+        "answer": "D",
+        "explanation": "ipconfig /all可查看完整网络配置。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-address",
+            "text": "IP 地址"
+          }
+        ],
+        "options": [
+          "route",
+          "ping",
+          "arp",
+          "ipconfig"
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-s2",
+        "kind": "single",
+        "question": "以下（　）不是CSMA/CD协议的主要内容。",
+        "answer": "D",
+        "explanation": "CSMA/CD属于媒体访问控制。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-src-csma",
+            "text": "CSMA/CD"
+          }
+        ],
+        "options": [
+          "碰撞检测",
+          "多点接入",
+          "载波监听",
+          "流量控制"
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-s3",
+        "kind": "single",
+        "question": "用来组建VLAN的设备是（　）。",
+        "answer": "D",
+        "explanation": "二层交换机支持基于端口等方式划分VLAN。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-src-vlan",
+            "text": "VLAN"
+          }
+        ],
+        "options": [
+          "网关",
+          "路由器",
+          "集线器",
+          "交换机"
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-s4",
+        "kind": "single",
+        "question": "不同自治系统之间进行路由选择使用的路由协议是（　）。",
+        "answer": "C",
+        "explanation": "BGP用于AS间路由。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-routing",
+            "text": "路由选择"
+          }
+        ],
+        "options": [
+          "RIP",
+          "OSPF",
+          "BGP",
+          "ICMP"
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-s5",
+        "kind": "single",
+        "question": "网络层及其以上使用的地址是（　）。",
+        "answer": "B",
+        "explanation": "IP是网络层逻辑地址。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-address",
+            "text": "IP 地址"
+          }
+        ],
+        "options": [
+          "物理地址",
+          "逻辑地址",
+          "MAC地址",
+          "硬件地址"
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-s6",
+        "kind": "single",
+        "question": "使用CIDR技术把172.16.129.0/24、172.16.130.0/24、172.16.131.0/24、172.16.132.0/24汇聚成一个超网，汇聚后的网络地址和掩码是（　）。",
+        "answer": "A",
+        "explanation": "第三字节129～132的最长公共前缀为5位，总前缀21位；聚合还覆盖额外地址。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-cidr",
+            "text": "CIDR"
+          }
+        ],
+        "options": [
+          "172.16.128.0/21",
+          "172.16.128.0/22",
+          "172.16.129.0/22",
+          "172.16.129.0/21"
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-s7",
+        "kind": "single",
+        "question": "私有地址用于配置公司内部网络，下面选项中，（　）不属于私有地址。",
+        "answer": "C",
+        "explanation": "私有172段为172.16.0.0/12，即第二字节16～31。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-address",
+            "text": "IP 地址"
+          }
+        ],
+        "options": [
+          "172.16.2.3",
+          "192.168.3.2",
+          "172.32.10.2",
+          "10.11.1.2"
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-s8",
+        "kind": "single",
+        "question": "三次握手方法用于（　）。",
+        "answer": "B",
+        "explanation": "TCP建立连接通常三次握手。",
+        "tags": [
+          {
+            "deck": 7,
+            "sec": "sec-ch7-src-connect",
+            "text": "TCP 连接"
+          }
+        ],
+        "options": [
+          "传输层连接的释放",
+          "传输层连接的建立",
+          "传输层的拥塞控制",
+          "传输层的流量控制"
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-s9",
+        "kind": "single",
+        "question": "DNS的作用是（　）。",
+        "answer": "C",
+        "explanation": "DNS提供域名到地址等记录的查询。",
+        "tags": [
+          {
+            "deck": 8,
+            "sec": "sec-ch8-src-dns",
+            "text": "DNS"
+          }
+        ],
+        "options": [
+          "将物理地址翻译为逻辑地址",
+          "为主机分配IP地址",
+          "将主机域名翻译为IP地址",
+          "访问FTP的应用程序"
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-s10",
+        "kind": "single",
+        "question": "若信息码字为10111，生成多项式G(X)=X³+X+1，则计算出的CRC校验码为（　）。",
+        "answer": "A",
+        "explanation": "10111000除以1011，模2余数011。",
+        "tags": [
+          {
+            "deck": 4,
+            "sec": "sec-ch4-src-crc",
+            "text": "CRC"
+          }
+        ],
+        "options": [
+          "011",
+          "111",
+          "101",
+          "001"
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-e1-1",
+        "kind": "essay",
+        "question": "<p>假定网络中某路由器RA的路由表如图1所示，现在RA收到其邻居路由器RB发来的路由信息如图2所示。请根据RIP协议将RA更新后的路由表填写在图3中。</p><p>图1 RA的路由表</p><table class=\"tbl\"><thead><tr><th>目的网络</th><th>距离</th><th>下一跳</th></tr></thead><tbody><tr><td>Net1</td><td>3</td><td>RC</td></tr><tr><td>Net3</td><td>4</td><td>RF</td></tr><tr><td>Net4</td><td>3</td><td>RB</td></tr><tr><td>Net5</td><td>3</td><td>RE</td></tr></tbody></table><p>图2 RB发送的路由表（原文B标记保留）</p><table class=\"tbl\"><thead><tr><th>目的网络</th><th>距离</th></tr></thead><tbody><tr><td>Net1</td><td>3 B</td></tr><tr><td>Net2</td><td>4 B</td></tr><tr><td>Net3</td><td>6 B</td></tr><tr><td>Net4</td><td>4 B</td></tr></tbody></table><p>图3 RA更新后的路由表</p><table class=\"tbl\"><thead><tr><th>目的网络</th><th>距离</th><th>下一跳</th><th>理由</th></tr></thead><tbody><tr><td>Net1</td><td>____</td><td>____</td><td>____</td></tr><tr><td>Net2</td><td>____</td><td>____</td><td>____</td></tr><tr><td>Net3</td><td>____</td><td>____</td><td>____</td></tr><tr><td>Net4</td><td>____</td><td>____</td><td>____</td></tr><tr><td>Net5</td><td>____</td><td>____</td><td>____</td></tr></tbody></table>",
+        "answer": "<p>原资料参考答案把图2距离视为已经加1后的候选距离：</p><table class=\"tbl\"><thead><tr><th>目的网络</th><th>距离</th><th>下一跳</th><th>理由</th></tr></thead><tbody><tr><td>Net1</td><td>3</td><td>RC</td><td>同距离，保留</td></tr><tr><td>Net2</td><td>4</td><td>RB</td><td>新路由</td></tr><tr><td>Net3</td><td>4</td><td>RF</td><td>旧路由更短</td></tr><tr><td>Net4</td><td>4</td><td>RB</td><td>相同下一跳，更新</td></tr><tr><td>Net5</td><td>3</td><td>RE</td><td>无新信息</td></tr></tbody></table><p>若图2是RB实际发送的原始距离（按题干字面），RA须再加1，此时Net2与Net4距离均为5，其余相同。原资料的题干与答案存在这一口径歧义。</p>",
+        "explanation": "RIP收到邻居通告后加1；同下一跳更新，不同下一跳取更短。两种口径明确区分。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-rip",
+            "text": "RIP"
+          }
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-e2-1",
+        "kind": "essay",
+        "question": "<p>下图为TCP使用滑动窗口机制进行流量控制的一个实例。A向B单向发送数据，B通告rwnd=200字节，每个TCP报文段100字节，seq初始值为1。大写ACK是确认位，小写ack是确认号，请填写图中空缺内容。</p><figure class=\"fig\"><svg viewBox=\"0 0 820 465\" role=\"img\" aria-label=\"TCP 滑动窗口流量控制时序图\" style=\"width:100%;height:auto\"><text x=\"40\" y=\"22\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">A</text><text x=\"390\" y=\"22\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">B</text><path d=\"M40 35 V450 M390 35 V450\" stroke=\"var(--ink)\" stroke-dasharray=\"4 4\"/><text x=\"215\" y=\"52\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">Seq=1，DATA</text><line x1=\"40\" y1=\"60\" x2=\"390\" y2=\"60\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><path d=\"M381 55 L390 60 L381 65\" fill=\"none\" stroke=\"var(--ink)\"/><text x=\"604\" y=\"64\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">A发送1～100</text><text x=\"215\" y=\"96\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">Seq=（____），DATA</text><line x1=\"40\" y1=\"104\" x2=\"390\" y2=\"104\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><path d=\"M381 99 L390 104 L381 109\" fill=\"none\" stroke=\"var(--ink)\"/><text x=\"604\" y=\"108\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">发送101～200，还能发送（____）字节</text><text x=\"215\" y=\"140\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">ACK=（____），ack=（____），rwnd=300</text><line x1=\"390\" y1=\"148\" x2=\"40\" y2=\"148\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><path d=\"M49 143 L40 148 L49 153\" fill=\"none\" stroke=\"var(--ink)\"/><text x=\"604\" y=\"152\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">还能继续发送（____）字节</text><text x=\"215\" y=\"184\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">Seq=201，DATA</text><line x1=\"40\" y1=\"192\" x2=\"390\" y2=\"192\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><path d=\"M381 187 L390 192 L381 197\" fill=\"none\" stroke=\"var(--ink)\"/><text x=\"604\" y=\"196\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">发送201～300</text><text x=\"215\" y=\"228\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">Seq=（____），DATA</text><line x1=\"40\" y1=\"236\" x2=\"390\" y2=\"236\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><path d=\"M381 231 L390 236 L381 241\" fill=\"none\" stroke=\"var(--ink)\"/><text x=\"604\" y=\"240\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">发送301～400</text><text x=\"215\" y=\"272\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">Seq=401，DATA</text><line x1=\"40\" y1=\"280\" x2=\"390\" y2=\"280\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><path d=\"M381 275 L390 280 L381 285\" fill=\"none\" stroke=\"var(--ink)\"/><text x=\"604\" y=\"284\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">发送401～500，此报文丢失</text><text x=\"215\" y=\"316\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">ACK=1，ack=（____），rwnd=200</text><line x1=\"390\" y1=\"324\" x2=\"40\" y2=\"324\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><path d=\"M49 319 L40 324 L49 329\" fill=\"none\" stroke=\"var(--ink)\"/><text x=\"604\" y=\"328\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">还能继续发送（____）字节</text><text x=\"215\" y=\"360\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">Seq=501，DATA</text><line x1=\"40\" y1=\"368\" x2=\"390\" y2=\"368\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><path d=\"M381 363 L390 368 L381 373\" fill=\"none\" stroke=\"var(--ink)\"/><text x=\"604\" y=\"372\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">还能继续发送（____）字节</text><text x=\"215\" y=\"404\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">Seq=401，DATA</text><line x1=\"40\" y1=\"412\" x2=\"390\" y2=\"412\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><path d=\"M381 407 L390 412 L381 417\" fill=\"none\" stroke=\"var(--ink)\"/><text x=\"604\" y=\"416\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">重传序号（____）的数据</text></svg><p class=\"fig-cap\">TCP 滑动窗口流量控制时序图（根据参考答案文档重绘）</p></figure>",
+        "answer": "按图中空格自上而下：101、0、1、201、300、301、401、100、0、401～500。",
+        "explanation": "发送窗口上界为ack+rwnd（不包含上界），确认号为下一个期待字节。重传401～500不占用新序号。",
+        "tags": [
+          {
+            "deck": 7,
+            "sec": "sec-ch7-src-flow",
+            "text": "TCP 流量控制"
+          }
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-e3-1",
+        "kind": "essay",
+        "question": "<p>5个站分别连接在三个局域网上，并用网桥B1、B2连接。初始转发表均为空。各站依次发送下列帧，填写每次新增的转发表项与各网桥处理（转发、丢弃、登记）。</p><figure class=\"fig\"><svg viewBox=\"0 0 700 170\" role=\"img\" aria-label=\"三网段、B1/B2 网桥和五台主机\" style=\"width:100%;height:auto\"><line x1=\"30\" y1=\"68\" x2=\"670\" y2=\"68\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><rect x=\"201\" y=\"54\" width=\"58\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"230\" y=\"73\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">B1</text><rect x=\"426\" y=\"54\" width=\"58\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"455\" y=\"73\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">B2</text><text x=\"187\" y=\"52\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">端口1</text><text x=\"274\" y=\"52\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">2</text><text x=\"413\" y=\"52\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">1</text><text x=\"499\" y=\"52\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">2</text><line x1=\"70\" y1=\"68\" x2=\"70\" y2=\"108\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><rect x=\"46\" y=\"108\" width=\"48\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"70\" y=\"127\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">H1</text><text x=\"70\" y=\"152\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">MAC1</text><line x1=\"150\" y1=\"68\" x2=\"150\" y2=\"108\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><rect x=\"126\" y=\"108\" width=\"48\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"150\" y=\"127\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">H2</text><text x=\"150\" y=\"152\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">MAC2</text><line x1=\"345\" y1=\"68\" x2=\"345\" y2=\"108\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><rect x=\"321\" y=\"108\" width=\"48\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"345\" y=\"127\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">H3</text><text x=\"345\" y=\"152\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">MAC3</text><line x1=\"535\" y1=\"68\" x2=\"535\" y2=\"108\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><rect x=\"511\" y=\"108\" width=\"48\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"535\" y=\"127\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">H4</text><text x=\"535\" y=\"152\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">MAC4</text><line x1=\"625\" y1=\"68\" x2=\"625\" y2=\"108\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><rect x=\"601\" y=\"108\" width=\"48\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"625\" y=\"127\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">H5</text><text x=\"625\" y=\"152\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">MAC5</text></svg><p class=\"fig-cap\">三网段、B1/B2 网桥和五台主机（根据参考答案文档重绘）</p></figure><table class=\"tbl\"><thead><tr><th>发送帧</th><th>B1站地址/端口</th><th>B2站地址/端口</th><th>B1处理</th><th>B2处理</th></tr></thead><tbody><tr><td>H4→H3</td><td>____</td><td>____</td><td>____</td><td>____</td></tr><tr><td>H2→H5</td><td>____</td><td>____</td><td>____</td><td>____</td></tr><tr><td>H5→H4</td><td>____</td><td>____</td><td>____</td><td>____</td></tr><tr><td>H1→H5</td><td>____</td><td>____</td><td>____</td><td>____</td></tr><tr><td>H3→H2</td><td>____</td><td>____</td><td>____</td><td>____</td></tr></tbody></table>",
+        "answer": "<table class=\"tbl\"><thead><tr><th>发送帧</th><th>B1新增</th><th>B2新增</th><th>B1处理</th><th>B2处理</th></tr></thead><tbody><tr><td>H4→H3</td><td>MAC4/2</td><td>MAC4/2</td><td>登记、转发</td><td>登记、转发</td></tr><tr><td>H2→H5</td><td>MAC2/1</td><td>MAC2/1</td><td>登记、转发</td><td>登记、转发</td></tr><tr><td>H5→H4</td><td>—</td><td>MAC5/2</td><td>—</td><td>登记、丢弃</td></tr><tr><td>H1→H5</td><td>MAC1/1</td><td>MAC1/1</td><td>登记、转发</td><td>登记、转发</td></tr><tr><td>H3→H2</td><td>MAC3/2</td><td>MAC3/1</td><td>登记、转发</td><td>登记、丢弃</td></tr></tbody></table>",
+        "explanation": "学习源MAC与入端口；已知目的同入端口则过滤，未知目的泛洪。未收到帧的网桥不学习。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-src-extend",
+            "text": "网桥与交换机"
+          }
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-e4-1",
+        "kind": "essay",
+        "question": "<p>使用3台交换机连接4台计算机，配置基于端口的VLAN且确保同一VLAN通信正常，ARP缓存和交换机MAC表均为空。</p><figure class=\"fig\"><svg viewBox=\"0 0 780 255\" role=\"img\" aria-label=\"三台交换机及四台 PC 的 VLAN 拓扑\" style=\"width:100%;height:auto\"><line x1=\"155\" y1=\"60\" x2=\"390\" y2=\"60\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><line x1=\"390\" y1=\"60\" x2=\"625\" y2=\"60\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><rect x=\"109\" y=\"46\" width=\"92\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"155\" y=\"65\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">Switch2</text><rect x=\"344\" y=\"46\" width=\"92\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"390\" y=\"65\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">Switch1</text><rect x=\"579\" y=\"46\" width=\"92\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"625\" y=\"65\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">Switch3</text><text x=\"220\" y=\"46\" font-size=\"11\" text-anchor=\"middle\" fill=\"var(--ink)\">f0/11</text><text x=\"328\" y=\"46\" font-size=\"11\" text-anchor=\"middle\" fill=\"var(--ink)\">f0/11</text><text x=\"452\" y=\"46\" font-size=\"11\" text-anchor=\"middle\" fill=\"var(--ink)\">f0/12</text><text x=\"565\" y=\"46\" font-size=\"11\" text-anchor=\"middle\" fill=\"var(--ink)\">f0/12</text><line x1=\"155\" y1=\"74\" x2=\"70\" y2=\"144\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><text x=\"112.5\" y=\"111\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">f0/1 VLAN2</text><rect x=\"42.5\" y=\"144\" width=\"55\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"70\" y=\"163\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">PC1</text><text x=\"70\" y=\"189\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">192.168.0.1/24</text><text x=\"70\" y=\"207\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">00A0.1111.1111</text><line x1=\"155\" y1=\"74\" x2=\"240\" y2=\"144\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><text x=\"197.5\" y=\"111\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">f0/2 VLAN3</text><rect x=\"212.5\" y=\"144\" width=\"55\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"240\" y=\"163\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">PC2</text><text x=\"240\" y=\"189\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">192.168.0.2/24</text><text x=\"240\" y=\"207\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">00B0.2222.2222</text><line x1=\"625\" y1=\"74\" x2=\"540\" y2=\"144\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><text x=\"582.5\" y=\"111\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">f0/1 VLAN2</text><rect x=\"512.5\" y=\"144\" width=\"55\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"540\" y=\"163\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">PC3</text><text x=\"540\" y=\"189\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">192.168.0.3/24</text><text x=\"540\" y=\"207\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">00C0.3333.3333</text><line x1=\"625\" y1=\"74\" x2=\"710\" y2=\"144\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><text x=\"667.5\" y=\"111\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">f0/2 VLAN3</text><rect x=\"682.5\" y=\"144\" width=\"55\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"710\" y=\"163\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">PC4</text><text x=\"710\" y=\"189\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">192.168.0.4/24</text><text x=\"710\" y=\"207\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">00D0.4444.4444</text></svg><p class=\"fig-cap\">三台交换机及四台 PC 的 VLAN 拓扑（根据参考答案文档重绘）</p></figure><p>（1）补充Switch3配置命令。</p><pre class=\"code\">Switch3# ____\nSwitch3(config)#vlan 2\nSwitch3(config-vlan)#exit\nSwitch3(config)#vlan 3\nSwitch3(config-vlan)#exit\nSwitch3(config)#interface FastEthernet0/1\nSwitch3(config-if)# ____\nSwitch3(config-if)#exit\nSwitch3(config)#interface FastEthernet0/2\nSwitch3(config-if)# ____\n...\nSwitch3(config)# ____\nSwitch3(config-if)#switchport mode trunk</pre><p>（2）依次执行PC1 ping PC3、PC2 ping PC3、PC4 ping PC3，缓存不超时，给出Switch1、Switch2的MAC地址表。</p>",
+        "answer": "<pre class=\"code\">configure terminal\nswitchport access vlan 2\nswitchport access vlan 3\ninterface FastEthernet0/12</pre><p>MAC表如下（MAC仅列后四位，实际按VLAN分别学习）：</p><table class=\"tbl\"><thead><tr><th>MAC</th><th>VLAN</th><th>Switch1端口</th><th>Switch2端口</th></tr></thead><tbody><tr><td>1111</td><td>2</td><td>f0/11</td><td>f0/1</td></tr><tr><td>2222</td><td>3</td><td>f0/11</td><td>f0/2</td></tr><tr><td>3333</td><td>2</td><td>f0/12</td><td>f0/11</td></tr><tr><td>4444</td><td>3</td><td>f0/12</td><td>f0/11</td></tr></tbody></table>",
+        "explanation": "PC2和PC4属于VLAN3，无法直接ping VLAN2的PC3，但ARP广播仍可让交换机学习源MAC；PC1与PC3同VLAN可通信。",
+        "tags": [
+          {
+            "deck": 5,
+            "sec": "sec-ch5-src-vlan",
+            "text": "VLAN"
+          }
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-e5-1",
+        "kind": "essay",
+        "question": "<p>下图为捕获的以太网数据帧十六进制格式（不含前同步码和CRC码），左边为地址，阴影部分为TCP首部。</p><pre class=\"code\">0000  64 09 80 13 5d 4d 00 25 11 44 62 84 08 00 45 00\n0010  00 34 29 99 40 00 40 06 0c df c0 a8 01 75 68 19\n0020  da 15 <mark>10 42 01 bb f2 c2 46 3b 00 00 00 00 80 02</mark>\n0030  <mark>ff ff 1f d1 00 00 02 04 05 b4 01 03 03 00 01 01</mark>\n0040  <mark>04 02</mark></pre><p>阴影（从偏移 0x22 起）为 TCP 首部。</p><p>填写源MAC、目的MAC、帧总长（含CRC）、源IP和源端口、目的IP和目的端口、可能的应用层协议、SYN标志，以及报文用于连接建立还是释放。</p>",
+        "answer": "<p>目的MAC：64:09:80:13:5D:4D；源MAC：00:25:11:44:62:84；帧长度66+4=70字节。源IP：192.168.1.117；源端口0x1042=4162；目的IP：104.25.218.21；目的端口0x01BB=443。可能为HTTPS。标志字节0x02，SYN=1、ACK=0，是连接建立请求。</p>",
+        "explanation": "以太网首部14字节，IPv4首部0x45的IHL=5，即20字节，因此TCP从偏移34开始。IP总长度0x0034=52字节。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-header",
+            "text": "IP 首部"
+          }
+        ]
+      },
+      {
+        "id": "practice-net-2018-b-e6-1",
+        "kind": "essay",
+        "question": "<p>某校园网络拓扑如下，使用静态路由，未指明的掩码均为255.255.255.0。</p><figure class=\"fig\"><svg viewBox=\"0 0 780 270\" role=\"img\" aria-label=\"校园网 RA、RB、RC 静态路由拓扑\" style=\"width:100%;height:auto\"><line x1=\"100\" y1=\"56\" x2=\"390\" y2=\"56\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><line x1=\"390\" y1=\"56\" x2=\"680\" y2=\"56\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><rect x=\"68\" y=\"42\" width=\"64\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"100\" y=\"61\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">RA</text><rect x=\"358\" y=\"42\" width=\"64\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"390\" y=\"61\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">RB</text><rect x=\"648\" y=\"42\" width=\"64\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"680\" y=\"61\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">RC</text><text x=\"100\" y=\"21\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">192.168.1.1/24</text><text x=\"100\" y=\"36\" font-size=\"11\" text-anchor=\"middle\" fill=\"var(--ink)\">fa0/1</text><text x=\"390\" y=\"21\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">192.168.1.2/24</text><text x=\"390\" y=\"36\" font-size=\"11\" text-anchor=\"middle\" fill=\"var(--ink)\">fa0/1</text><text x=\"496\" y=\"42\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">10.1.1.2/24 fa1/0</text><text x=\"680\" y=\"21\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">10.1.1.1/24</text><text x=\"680\" y=\"36\" font-size=\"11\" text-anchor=\"middle\" fill=\"var(--ink)\">fa0/1</text><line x1=\"100\" y1=\"70\" x2=\"100\" y2=\"155\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><line x1=\"390\" y1=\"70\" x2=\"390\" y2=\"133\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><line x1=\"680\" y1=\"70\" x2=\"680\" y2=\"155\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><text x=\"100\" y=\"101\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">fa0/0:172.16.1.1/24</text><text x=\"390\" y=\"101\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">fa0/0:172.17.1.1/24</text><text x=\"680\" y=\"101\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">fa0/0:172.18.1.1/24</text><rect x=\"68\" y=\"156\" width=\"64\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"100\" y=\"175\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">PC1</text><rect x=\"350\" y=\"133\" width=\"80\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"390\" y=\"152\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">Switch0</text><rect x=\"648\" y=\"156\" width=\"64\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"680\" y=\"175\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">PC3</text><text x=\"100\" y=\"200\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">172.16.1.2/24</text><text x=\"680\" y=\"200\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">172.18.1.2/24</text><line x1=\"390\" y1=\"161\" x2=\"310\" y2=\"208\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><line x1=\"390\" y1=\"161\" x2=\"470\" y2=\"208\" stroke=\"var(--ink)\" stroke-width=\"1.5\"/><rect x=\"278\" y=\"208\" width=\"64\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"310\" y=\"227\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">PC2</text><rect x=\"438\" y=\"208\" width=\"64\" height=\"28\" rx=\"4\" stroke=\"var(--ink)\" fill=\"var(--panel-solid)\"/><text x=\"470\" y=\"227\" font-size=\"13\" text-anchor=\"middle\" fill=\"var(--ink)\">PC0</text><text x=\"470\" y=\"252\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--ink)\">172.17.1.2/24</text></svg><p class=\"fig-cap\">校园网 RA、RB、RC 静态路由拓扑（根据参考答案文档重绘）</p></figure><p>（1）PC0默认网关IP；（2）PC2可设置的IP范围；（3）给出RB路由表；（4）不能使用缺省路由时补充RC命令；（5）补充RA静态默认路由命令。</p><pre class=\"code\">RC(config)#interface FastEthernet0/1\nRC(config-if)#ip address 10.1.1.1 255.255.255.0\nRC(config-if)#exit\nRC(config)#interface FastEthernet0/0\nRC(config-if)#ip address ____\nRC(config-if)#exit\nRC(config)#ip route 172.17.1.0 255.255.255.0 10.1.1.2\nRC(config)#ip route ____\nRC(config)#ip route ____\nRA(config)# ____</pre>",
+        "answer": "<p>（1）172.17.1.1；（2）172.17.1.3～172.17.1.254（排除网关及PC0）。</p><table class=\"tbl\"><thead><tr><th>RB目的网络</th><th>下一跳</th></tr></thead><tbody><tr><td>192.168.1.0/24</td><td>直连</td></tr><tr><td>172.17.1.0/24</td><td>直连</td></tr><tr><td>10.1.1.0/24</td><td>直连</td></tr><tr><td>172.16.1.0/24</td><td>192.168.1.1</td></tr><tr><td>172.18.1.0/24</td><td>10.1.1.1</td></tr></tbody></table><p>（4）（5）填空：</p><pre class=\"code\">172.18.1.1 255.255.255.0\n192.168.1.0 255.255.255.0 10.1.1.2\n172.16.1.0 255.255.255.0 10.1.1.2\nip route 0.0.0.0 0.0.0.0 192.168.1.2</pre>",
+        "explanation": "直连网络由接口配置建立；非直连静态路由指向可达下一跳。",
+        "tags": [
+          {
+            "deck": 6,
+            "sec": "sec-ch6-src-forward",
+            "text": "IP 转发"
+          }
+        ]
+      }
+    ]
   }
 ];
 
