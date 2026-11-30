@@ -338,8 +338,8 @@ const questions: PracticeQuestion[] = [
           <text x="468" y="47">LISTEN</text>
           <text x="92" y="98" text-anchor="end">SYN-SENT</text>
           <text x="468" y="123">SYN-RCVD</text>
-          <text x="92" y="246" text-anchor="end">ESTABLISHED</text>
-          <text x="468" y="268">ESTABLISHED</text>
+          <text x="92" y="205" text-anchor="end">ESTABLISHED</text>
+          <text x="468" y="287">ESTABLISHED</text>
         </g>
         <g stroke="var(--ink)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <path d="M100 66 L460 106 M449 98 L460 106 L447 110"/>
@@ -348,10 +348,10 @@ const questions: PracticeQuestion[] = [
         </g>
         <g fill="var(--ink)" font-size="13" text-anchor="middle">
           <text x="280" y="64">① SYN=1, ACK=0, seq=x</text>
-          <text x="280" y="146">② SYN=1, ACK=1</text>
-          <text x="280" y="130">seq=y, ack=x+1</text>
-          <text x="280" y="229">③ SYN=0, ACK=1</text>
-          <text x="280" y="213">seq=x+1, ack=y+1</text>
+          <text x="280" y="130">② SYN=1, ACK=1</text>
+          <text x="280" y="146">seq=y, ack=x+1</text>
+          <text x="280" y="213">③ SYN=0, ACK=1</text>
+          <text x="280" y="229">seq=x+1, ack=y+1</text>
         </g>
       </svg>
       <p class="fig-cap">TCP 三次握手（时间自上而下；本站参考答案示意图，x、y 为双方初始序号，SYN 各消耗一个序号）</p>
