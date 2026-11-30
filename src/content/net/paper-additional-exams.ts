@@ -96,7 +96,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "以太网中用来解决碰撞检测问题的协议是____。",
         "answer": "CSMA/CD｜载波侦听多点接入碰撞检测",
-        "explanation": "适用于共享半双工以太网。",
+        "explanation": "传统半双工共享以太网采用CSMA/CD，发送站边发送边检测碰撞；现代全双工交换式以太网不需要碰撞检测。",
         "tags": [
           {
             "deck": 5,
@@ -110,7 +110,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "一主机的IP地址配置为192.168.1.129，子网掩码配置为255.255.255.128，则此主机所在网络的网络地址为____。",
         "answer": "192.168.1.128",
-        "explanation": "129按位与128得128。",
+        "explanation": "掩码为/25，末字节按位与：129（10000001）与128（10000000）得到128，故网络地址为192.168.1.128。",
         "tags": [
           {
             "deck": 6,
@@ -138,7 +138,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "IP地址就是给每个连接在因特网上的主机（或路由器）分配一个在全世界范围是唯一的____bit的标识符。",
         "answer": "32",
-        "explanation": "此处指IPv4；私有地址等并非全球唯一。",
+        "explanation": "IPv4地址由32个二进制位组成，通常写成四个十进制字节；私有地址并非全球唯一，IPv6则为128位。",
         "tags": [
           {
             "deck": 6,
@@ -152,7 +152,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "两个实体之间的通信不需要先建立好连接的通信方式为（　）的特点。",
         "answer": "B",
-        "explanation": "无连接服务无需先建立逻辑连接。",
+        "explanation": "无连接服务无需预先建立逻辑连接，每个数据单元可独立发送，例如IP数据报和UDP报文。",
         "tags": [
           {
             "deck": 1,
@@ -172,7 +172,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "总线式以太网所采用的传输方式为（　）。",
         "answer": "B",
-        "explanation": "共享总线上各站都能检测到发送信号。",
+        "explanation": "共享总线上的所有其他站点都能检测到发送信号，但只有目的地址匹配的站点才正常接收并交付该帧。",
         "tags": [
           {
             "deck": 5,
@@ -192,7 +192,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "（　）可用于流量控制。",
         "answer": "D",
-        "explanation": "滑动窗口限制未确认数据量。",
+        "explanation": "滑动窗口通过限制发送方可连续发送的未确认数据量进行流量控制，避免接收缓冲区被快速发送方压满。",
         "tags": [
           {
             "deck": 4,
@@ -212,7 +212,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "一个主机IP层使用IP数据报首部中的（　）域识别应把收到的IP数据报的数据部分交给哪个协议软件。",
         "answer": "D",
-        "explanation": "协议字段表示上层协议编号。",
+        "explanation": "IPv4首部的协议字段指明载荷应交给哪个上层协议，例如6代表TCP、17代表UDP、1代表ICMP。",
         "tags": [
           {
             "deck": 6,
@@ -352,7 +352,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "发送数据时，数据块从结点进入到传输媒体所需要的时间称为（　）。",
         "answer": "A",
-        "explanation": "发送时延=数据长度/发送速率。",
+        "explanation": "发送时延等于数据长度除以发送速率，是把所有比特推入链路的时间；传播时延则是信号在介质中传播所用时间。",
         "tags": [
           {
             "deck": 1,
@@ -372,7 +372,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "下列哪个设备扩展局域网后会导致冲突域的扩大（　）。",
         "answer": "C",
-        "explanation": "集线器重复信号，不隔离碰撞域。",
+        "explanation": "集线器是物理层中继设备，向其他端口重复信号，多个端口仍共享同一碰撞域；交换机和路由器可以隔离碰撞域。",
         "tags": [
           {
             "deck": 5,
@@ -412,7 +412,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "透明网桥转发表的建立是基于（　）。",
         "answer": "C",
-        "explanation": "从收到帧的源MAC和入端口学习。",
+        "explanation": "透明网桥每收到一个帧，便将源MAC地址与入端口建立映射；目的MAC地址用于查询转发表，而不是学习源站位置。",
         "tags": [
           {
             "deck": 5,
@@ -452,7 +452,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "指明接口所用接线器的形状和尺寸、引线数目和排列、固定和锁定装置等是物理层的（　）。",
         "answer": "A",
-        "explanation": "机械特性描述连接器物理形状和结构。",
+        "explanation": "机械特性规定接口连接器形状、尺寸、引脚排列及锁定结构；电气特性则规定电压等信号参数。",
         "tags": [
           {
             "deck": 3,
@@ -512,7 +512,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "下列属于面向连接的协议是（　）。",
         "answer": "C",
-        "explanation": "TCP建立逻辑连接；原卷A印为P。",
+        "explanation": "TCP在传输数据前建立逻辑连接，并维护连接状态；ARP和CSMA/CD不提供这种端到端连接服务。原卷A项印为P。",
         "tags": [
           {
             "deck": 7,
@@ -552,7 +552,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "数据链路层通过（　）可以使丢失或出错的帧能正确到达接收方。",
         "answer": "C",
-        "explanation": "ARQ通过确认与重传恢复丢失或损坏的帧。",
+        "explanation": "ARQ使用确认、序号和超时重传来恢复丢失或出错的帧；FCS只能检测差错，不能自行恢复原帧。",
         "tags": [
           {
             "deck": 4,
@@ -612,7 +612,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "下面关于计算机网络体系模型进行分层的作用说法错误的是（　）。",
         "answer": "D",
-        "explanation": "前三项均为分层优点，因此选择D。",
+        "explanation": "标准化、实现与维护便利以及模块化带来的灵活性都是分层体系的优点，因此前三项均正确，按原题选择D。",
         "tags": [
           {
             "deck": 2,
@@ -652,7 +652,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "能把主机域名地址解释为IP地址的协议是（　）。",
         "answer": "C",
-        "explanation": "DNS查询域名对应的地址记录。",
+        "explanation": "DNS查询域名对应的地址记录，例如A记录返回IPv4地址；ARP则解析本链路IP地址所对应的MAC地址。",
         "tags": [
           {
             "deck": 8,
@@ -712,7 +712,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "essay",
         "question": "设一主机A的IP地址为IP1、MAC地址为MAC1，其ARP cache为空，主机A欲访问同一网络上的IP地址为IP2、MAC地址为MAC2的另一主机B，则主机A发起的ARP进程的作用是什么？简要描述此ARP过程。",
         "answer": "A需要获得IP2对应的MAC2。A广播ARP请求（发送方IP1/MAC1，目标IP2），B收到后单播ARP应答（IP2/MAC2），A更新缓存，随后以MAC2为目的MAC发送数据帧。",
-        "explanation": "强调同网、广播请求、单播回复、缓存映射。",
+        "explanation": "A与B处于同一网络，因此应直接解析B的MAC地址，而非网关地址；广播请求、单播应答和更新ARP缓存是主要得分点。",
         "tags": [
           {
             "deck": 6,
@@ -799,7 +799,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "essay",
         "question": "计算机网络",
         "answer": "将地理位置不同、具有独立功能的计算机系统通过通信设备与介质互连，在协议支持下实现数据交换与资源共享。",
-        "explanation": "关键是独立系统、通信、协议、共享。",
+        "explanation": "计算机网络的定义应包含独立计算机系统、通信互连、共同遵守的协议以及资源共享和数据通信等功能。",
         "tags": [
           {
             "deck": 1,
@@ -827,7 +827,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "essay",
         "question": "LAN",
         "answer": "Local Area Network，局域网，覆盖较小地理范围的网络。",
-        "explanation": "通常具有较高数据率、较低时延。",
+        "explanation": "局域网按覆盖范围划分，通常由单一组织管理；相对于传统广域网，局域网一般具有较高数据率和较低传输时延。",
         "tags": [
           {
             "deck": 1,
@@ -841,7 +841,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "essay",
         "question": "IP地址",
         "answer": "网际层用于标识网络接口的逻辑地址，IPv4为32位，IPv6为128位。",
-        "explanation": "网络前缀与接口/主机部分支持分层寻址。",
+        "explanation": "IP地址是网络层逻辑标识，网络前缀用于路由聚合与转发，剩余位标识接口；不要将其与链路层MAC地址混淆。",
         "tags": [
           {
             "deck": 6,
@@ -855,7 +855,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "信号一般有两种表示方式，其中____是一种离散的信号，而____是一种连续变化的信号。",
         "answer": "数字信号、模拟信号",
-        "explanation": "数字信号取离散值，模拟信号连续变化。",
+        "explanation": "数字信号在表示信息时使用离散的取值；模拟信号的相应物理量可连续变化，两者并非按是否使用电信号来区分。",
         "tags": [
           {
             "deck": 3,
@@ -869,7 +869,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "在同一个系统内，相邻层之间交换信息的连接点称之为____，而低层模块向高层提供功能性的支持称之为____。",
         "answer": "接口、服务｜服务访问点、服务",
-        "explanation": "相邻层经接口使用服务。",
+        "explanation": "接口定义同一系统中相邻层的交互边界，服务是下层通过该接口向上层提供的功能，不等同于对等层之间的协议。",
         "tags": [
           {
             "deck": 2,
@@ -883,7 +883,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "信道能够传送电磁波的有效频率范围称为该信道的____，其单位为____。",
         "answer": "带宽、Hz｜带宽、赫兹",
-        "explanation": "模拟信道带宽为频率范围，单位Hz。",
+        "explanation": "模拟信道带宽为可通过的最高与最低有效频率之差，单位Hz；数据传输速率使用bit/s，两者不可直接等同。",
         "tags": [
           {
             "deck": 3,
@@ -925,7 +925,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "RSA是____密钥算法；而DES是____密钥算法。",
         "answer": "公开、对称｜非对称、对称｜公钥、私钥",
-        "explanation": "RSA属于公钥体系，DES属于对称密码。",
+        "explanation": "RSA使用相互关联的公钥和私钥，属于非对称密码体系；DES是使用共享秘密密钥的对称分组密码算法。",
         "tags": [
           {
             "deck": 1,
@@ -939,7 +939,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "使用ping命令ping另一台主机时使用____协议。",
         "answer": "ICMP",
-        "explanation": "使用ICMP回显请求与应答。",
+        "explanation": "ping发送ICMP回显请求并等待回显应答，以测试IP层可达性和往返时延；它并不建立TCP连接。",
         "tags": [
           {
             "deck": 6,
@@ -953,7 +953,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "组建网络时，在将计算机与100BASE-T集线器进行连接时，UTP电缆的长度不能大于____米。",
         "answer": "100",
-        "explanation": "经典双绞线以太网链路通常为100m。",
+        "explanation": "传统100BASE-T双绞线以太网单段链路通常不超过100米；长度过大可能超出信号衰减及链路时序要求。",
         "tags": [
           {
             "deck": 3,
@@ -987,7 +987,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "管理计算机通信的规则称为（　）。",
         "answer": "A",
-        "explanation": "协议规定通信双方交换信息的规则。",
+        "explanation": "网络协议规定通信双方交换信息时必须遵守的语法、语义和时序规则；服务描述下层向上层提供的功能。",
         "tags": [
           {
             "deck": 2,
@@ -1027,7 +1027,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "集线器是工作在（　）的设备。",
         "answer": "A",
-        "explanation": "集线器是物理层多端口中继器。",
+        "explanation": "集线器是物理层的多端口中继器，复制或再生信号，不根据MAC地址或IP地址选择转发路径。",
         "tags": [
           {
             "deck": 5,
@@ -1061,7 +1061,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "下面哪个协议运行在网络层（　）。",
         "answer": "D",
-        "explanation": "IP位于网络层。",
+        "explanation": "IP负责网络层逻辑寻址与跨网分组转发；TCP属于运输层，HTTP和SMTP属于应用层。",
         "tags": [
           {
             "deck": 6,
@@ -1081,7 +1081,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "指出下面的IP地址中，哪个是C类地址（　）。",
         "answer": "B",
-        "explanation": "193位于192～223。",
+        "explanation": "传统分类编址中C类地址首字节为192～223，193.0.25.37符合此范围；225属于D类多播地址。",
         "tags": [
           {
             "deck": 6,
@@ -1101,7 +1101,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "100Base-T使用（　）作为传输媒体。",
         "answer": "C",
-        "explanation": "T表示双绞线。",
+        "explanation": "100BASE-T中的100表示100 Mbit/s，BASE表示基带传输，T表示双绞线介质；光纤类型通常另有命名。",
         "tags": [
           {
             "deck": 5,
@@ -1121,7 +1121,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "IP协议是无连接的，其信息传输方式是（　）。",
         "answer": "A",
-        "explanation": "IP提供尽最大努力的数据报服务。",
+        "explanation": "IP提供无连接、尽最大努力的数据报服务，各分组可独立转发，不要求预先建立虚电路，也不保证可靠交付。",
         "tags": [
           {
             "deck": 6,
@@ -1141,7 +1141,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "发送电子邮件时使用（　）协议。",
         "answer": "A",
-        "explanation": "SMTP负责发送，POP3用于邮件获取。",
+        "explanation": "SMTP用于用户代理提交邮件及邮件服务器之间传送邮件；POP3用于从邮件服务器获取邮件。",
         "tags": [
           {
             "deck": 8,
@@ -1181,7 +1181,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "用来检查到一台主机的网络层是否连通命令是（　）。",
         "answer": "C",
-        "explanation": "ping通过ICMP回显测试连通。",
+        "explanation": "ping使用ICMP回显请求与应答测试网络层连通性；没有应答也可能是防火墙过滤，并非必然表示主机离线。",
         "tags": [
           {
             "deck": 6,
@@ -1221,7 +1221,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "防火墙系统采用主要技术是（　）。",
         "answer": "B",
-        "explanation": "防火墙按规则过滤或代理网络流量。",
+        "explanation": "包过滤防火墙按地址、端口、协议等规则决定允许或拒绝流量；其他防火墙还可能采用状态检查或代理技术。",
         "tags": [
           {
             "deck": 1,
@@ -1241,7 +1241,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "网络层的主要目的是（　）。",
         "answer": "C",
-        "explanation": "网络层支持跨网络传送，IP不保证可靠。",
+        "explanation": "网络层支持不同网络的主机之间传送分组，完成逻辑寻址、路由和转发；相邻结点间通信主要由数据链路层负责。",
         "tags": [
           {
             "deck": 6,
@@ -1275,7 +1275,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "essay",
         "question": "网络接口卡的基本功能有哪些？",
         "answer": "连接主机与传输介质；实现物理信号收发、串并转换、编码解码；实现MAC寻址、帧封装与识别、FCS检查及介质访问控制；进行缓冲及与主机交换数据。",
-        "explanation": "网卡主要涉及物理层和数据链路层。",
+        "explanation": "网卡主要实现物理层信号收发和数据链路层帧处理，包括MAC寻址、介质访问、差错检测以及缓冲等功能。",
         "tags": [
           {
             "deck": 5,
@@ -1289,7 +1289,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "essay",
         "question": "域名系统的主要功能是什么？简单叙述使用浏览器访问站点www.guet.edu.cn的过程中DNS的域名解析过程。（www.guet.edu.cn的IP地址为202.101.208.10，默认DNS地址202.101.208.3）",
         "answer": "DNS提供域名到IP地址等记录的分布式查询。客户端先查本地缓存，未命中向202.101.208.3发查询，递归服务器查缓存或向根、顶级域、权威服务器迭代查询，返回202.101.208.10；客户端再发起Web连接。",
-        "explanation": "区分本机查询与递归服务器的迭代查询。",
+        "explanation": "本机通常向递归解析器提交查询，递归解析器在缓存未命中时可逐级查询其他DNS服务器；解析完成才获得Web连接所需的IP地址。",
         "tags": [
           {
             "deck": 8,
@@ -1462,7 +1462,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "judge",
         "question": "IP地址148.250.168.1属于C类地址。",
         "answer": "错",
-        "explanation": "首字节148属于128～191，为B类。",
+        "explanation": "传统分类编址的B类首字节范围为128～191，C类为192～223，148落在B类范围，故判断错误。",
         "tags": [
           {
             "deck": 6,
@@ -1512,7 +1512,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "C类地址的缺省子网掩码是____。",
         "answer": "255.255.255.0｜/24",
-        "explanation": "C类默认24位网络号。",
+        "explanation": "传统C类地址默认网络号占24位、主机号占8位，掩码前24位全1，因此为255.255.255.0。",
         "tags": [
           {
             "deck": 6,
@@ -1526,7 +1526,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "在数据通信中，将数字信号变换为模拟信号的过程称为____。",
         "answer": "调制",
-        "explanation": "调制将数字信息映射到载波参数。",
+        "explanation": "调制把数字信息映射到模拟载波的幅度、频率或相位等参数上，接收端通过解调恢复相应的信息。",
         "tags": [
           {
             "deck": 3,
@@ -1540,7 +1540,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "ISO建议网络管理应包含以下基本功能：故障管理、计费管理、配置管理、____和____。",
         "answer": "性能管理、安全管理｜安全管理、性能管理",
-        "explanation": "五大功能为FCAPS。",
+        "explanation": "ISO网络管理五类功能简称FCAPS，即故障、配置、计费、性能和安全管理，缺少的两类为性能及安全。",
         "tags": [
           {
             "deck": 1,
@@ -1554,7 +1554,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "电子邮件需要依靠____协议，该协议的主要任务是负责服务器之间的邮件传送。",
         "answer": "SMTP",
-        "explanation": "SMTP负责邮件发送与服务器间传输。",
+        "explanation": "SMTP是简单邮件传送协议，负责邮件提交以及邮件服务器之间的传输；POP3或IMAP主要负责邮件读取。",
         "tags": [
           {
             "deck": 8,
@@ -1568,7 +1568,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "分组交换方式中，通信子网向端系统提供____和____两类不同性质的网络服务，其中____是无连接的网络服务。",
         "answer": "数据报、虚电路、数据报｜虚电路、数据报、数据报",
-        "explanation": "数据报不预先建立逻辑连接。",
+        "explanation": "虚电路服务在传送分组前建立逻辑路径，数据报服务则不建立连接，各分组独立携带目的地址并转发。",
         "tags": [
           {
             "deck": 1,
@@ -1624,7 +1624,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "若一个信道上传输的信号码元仅可取四种离散值，则该信道的数据传输率S(比特率)与信号传输率B(波特率)的关系是(　)。",
         "answer": "B",
-        "explanation": "每码元携带log₂4=2 bit。",
+        "explanation": "四种不同码元状态可表示log₂4=2个二进制位，数据率等于码元速率乘以每个码元的比特数，因此S=2B。",
         "tags": [
           {
             "deck": 3,
@@ -1664,7 +1664,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "Internet是一个建立在(　)协议上的国际互联网络，它是以各个子网以网状结构互联而成。",
         "answer": "A",
-        "explanation": "互联网建立在TCP/IP协议族基础上。",
+        "explanation": "互联网采用TCP/IP协议族组织异构网络互连，HTTP和FTP是其应用层协议，OSI/RM则是一种参考模型。",
         "tags": [
           {
             "deck": 2,
@@ -1684,7 +1684,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "局域网中，媒体访问控制功能属于(　)。",
         "answer": "A",
-        "explanation": "MAC即媒体访问控制。",
+        "explanation": "MAC是媒体访问控制子层，负责协调对共享传输介质的访问；LLC是逻辑链路控制子层，两者不可混淆。",
         "tags": [
           {
             "deck": 5,
@@ -1724,7 +1724,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "TCP协议属于TCP/IP模型的哪一层(　)。",
         "answer": "C",
-        "explanation": "TCP提供进程间可靠字节流。",
+        "explanation": "TCP属于运输层，通过端口和连接状态实现进程间可靠字节流传输；IP则位于网际层，负责寻址和转发。",
         "tags": [
           {
             "deck": 7,
@@ -1744,7 +1744,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "IP地址202.12.166.25属于(　)IP地址。",
         "answer": "D",
-        "explanation": "202在192～223之间。",
+        "explanation": "传统C类IPv4地址首字节范围为192～223，202在该范围内，故202.12.166.25属于C类。",
         "tags": [
           {
             "deck": 6,
@@ -1764,7 +1764,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "超文本传输协议HTTP是(　)上的协议。",
         "answer": "C",
-        "explanation": "HTTP属于应用层。",
+        "explanation": "HTTP规定客户端与服务器交换请求和响应的规则，属于应用层；经典HTTP由下层TCP提供运输服务。",
         "tags": [
           {
             "deck": 8,
@@ -1804,7 +1804,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "ATM信元及信头的字节数分别为(　)。",
         "answer": "D",
-        "explanation": "ATM信元53字节，首部5字节。",
+        "explanation": "ATM采用固定53字节信元，其中首部5字节用于控制及转发，剩余48字节为信息载荷。",
         "tags": [
           {
             "deck": 1,
@@ -1844,7 +1844,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "OSI/RM参考模型的七层协议中低三层是(　)。",
         "answer": "C",
-        "explanation": "由低到高前三层是物理、链路、网络。",
+        "explanation": "OSI七层模型由低到高为物理、数据链路、网络、运输、会话、表示、应用，故低三层为物理、链路、网络。",
         "tags": [
           {
             "deck": 2,
@@ -1884,7 +1884,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "IPv4地址的位数为(　)位二进制数字。",
         "answer": "A",
-        "explanation": "IPv4为32位，IPv6为128位。",
+        "explanation": "IPv4地址由32个二进制位组成，常以四个8位字节的点分十进制形式表示；IPv6地址则为128位。",
         "tags": [
           {
             "deck": 6,
@@ -1938,7 +1938,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "essay",
         "question": "简述地址解析的基本含义及地址解析的基本方法。",
         "answer": "地址解析是将网络层逻辑地址映射到链路层地址；可通过静态配置或动态查询。IPv4 ARP先查缓存，未命中则广播请求，目标单播应答后缓存映射。",
-        "explanation": "跨网时ARP解析下一跳而非远端主机。",
+        "explanation": "地址解析面向本地链路的下一跳；当目的主机位于其他网络时，ARP解析的是网关接口MAC而不是远端目的主机MAC。",
         "tags": [
           {
             "deck": 6,
@@ -1952,7 +1952,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "essay",
         "question": "简述B/S模式及其特点。",
         "answer": "Browser/Server模式：客户端通过浏览器访问服务器，服务器处理请求并返回资源。客户端部署简单、跨平台、维护集中，服务端负载和网络可用性较重要。",
-        "explanation": "与C/S相比通常无需专用客户端。",
+        "explanation": "B/S将通用浏览器作为客户端，应用处理及维护通常集中于服务器；与专用客户端的C/S方式相比，部署更新更方便。",
         "tags": [
           {
             "deck": 8,
@@ -1966,7 +1966,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "essay",
         "question": "简述CSMA/CD发送方的工作原理。",
         "answer": "先听后发，边听边发；检测到碰撞后停止正常发送、发送强化碰撞信号并按二进制指数退避重试。信道忙则等待，超过重试次数上限报告失败。",
-        "explanation": "适用于传统半双工共享以太网。",
+        "explanation": "CSMA/CD的核心是先侦听、发送时检测碰撞及随机退避重试，仅适用于传统共享式半双工以太网。",
         "tags": [
           {
             "deck": 5,
@@ -1980,7 +1980,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "essay",
         "question": "OSI/RM中传输层的具体功能是什么？传输层与网络层所研究问题的角度有何不同？",
         "answer": "运输层提供端到端进程通信、复用分用、按协议提供连接管理、可靠传输和流量控制等；网络层研究主机之间跨网络寻址、路由选择和分组转发。",
-        "explanation": "运输层面向进程，网络层面向主机/接口。",
+        "explanation": "网络层负责跨网寻址和分组转发，运输层基于网络层服务向不同主机上的应用进程提供端到端通信。",
         "tags": [
           {
             "deck": 7,
@@ -2093,7 +2093,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "采用全双工通信方式，数据传输的方向性结构为（　）。",
         "answer": "A",
-        "explanation": "全双工可同时双向传输。",
+        "explanation": "全双工允许两个方向同时传送数据；半双工允许双向但不能同时传送，单工则只能沿一个方向传送。",
         "tags": [
           {
             "deck": 3,
@@ -2113,7 +2113,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "采用异步传输方式，设数据位为7位，1位校验位，1位停止位，则其通信效率为（　）。",
         "answer": "B",
-        "explanation": "另有1位起始位，共10位，效率7/10。",
+        "explanation": "每个字符包含1个起始位、7个数据位、1个校验位和1个停止位，共10位，有效数据比例为7/10即70%。",
         "tags": [
           {
             "deck": 3,
@@ -2173,7 +2173,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "若网络形状是由站点和连接站点的链路组成的一个闭合环，则称这种拓扑结构为（　）。",
         "answer": "C",
-        "explanation": "闭合环对应环形拓扑。",
+        "explanation": "环形拓扑的站点和链路形成闭合环；总线拓扑共享一条不闭合的主干链路，星型拓扑则以中心结点连接各站。",
         "tags": [
           {
             "deck": 1,
@@ -2193,7 +2193,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "single",
         "question": "采用海明码纠正一位差错，若信息位为4位，则冗余位至少应为（　）。",
         "answer": "B",
-        "explanation": "2^r≥4+r+1，r=3满足8≥8。",
+        "explanation": "纠正一位差错要求2^r≥m+r+1，其中m=4；r=2时4不足7，r=3时8等于8，故至少需要3个冗余位。",
         "tags": [
           {
             "deck": 4,
@@ -2341,7 +2341,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "串行数据通信的方向性结构有三种，即单工、____和____。",
         "answer": "半双工、全双工｜全双工、半双工",
-        "explanation": "半双工交替双向，全双工同时双向。",
+        "explanation": "单工只能单向传输，半双工可以双向交替传输，全双工可同时双向传输，三者按通信方向与同时性划分。",
         "tags": [
           {
             "deck": 3,
@@ -2355,7 +2355,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "模拟信号传输的基础是载波，载波具有三个要素，即____、____和____。",
         "answer": "幅度、频率、相位｜振幅、频率、相位",
-        "explanation": "这三个参数对应基本调制方式。",
+        "explanation": "载波的振幅、频率和相位是三种基本参数；数字调制可分别改变这些参数或联合改变多个参数来表示数据。",
         "tags": [
           {
             "deck": 3,
@@ -2369,7 +2369,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "数字数据可以针对载波的不同要素或它们的组合进行调制，有三种基本的数字调制形式，即____、____和____。",
         "answer": "ASK、FSK、PSK｜幅移键控、频移键控、相移键控",
-        "explanation": "幅度、频率、相位三类键控。",
+        "explanation": "ASK通过振幅表示数据，FSK通过频率表示数据，PSK通过相位表示数据，分别称幅移、频移、相移键控。",
         "tags": [
           {
             "deck": 3,
@@ -2383,7 +2383,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "最常用的两种多路复用技术为____和____，其中前者是同一时间同时传送多路信号，而后者是将一条物理信道按时间分成若干个时间片轮流分配给多个信号使用。",
         "answer": "频分复用、时分复用｜FDM、TDM",
-        "explanation": "FDM分频带，TDM分时隙。",
+        "explanation": "频分复用在不同频带同时传送多路信号；时分复用把信道时间划分为时隙，让不同信号轮流占用。",
         "tags": [
           {
             "deck": 3,
@@ -2397,7 +2397,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "HDLC有三种不同类型的帧，分别为____、____和____。",
         "answer": "信息帧、监督帧、无编号帧｜I帧、S帧、U帧",
-        "explanation": "I帧传信息，S帧监督，U帧控制。",
+        "explanation": "信息帧I承载用户信息，监督帧S用于确认及流量控制等操作，无编号帧U用于链路管理等控制功能。",
         "tags": [
           {
             "deck": 4,
@@ -2411,7 +2411,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "X.25协议的分组级相当于OSI参考模型中的____层，其主要功能是向主机提供多信道的____服务。",
         "answer": "网络、虚电路｜网络层、虚电路",
-        "explanation": "X.25是传统面向连接分组交换协议。",
+        "explanation": "X.25分组级对应OSI网络层，可在同一物理接入连接上建立多个逻辑虚电路，提供面向连接的分组交换服务。",
         "tags": [
           {
             "deck": 1,
@@ -2439,7 +2439,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "fill",
         "question": "OSI的会话层处于____层提供的服务之上，为____层提供服务。其中后者用于在一个对话单元内部实现数据结构化。",
         "answer": "运输、表示｜传输、表示",
-        "explanation": "OSI层次为运输→会话→表示。",
+        "explanation": "OSI运输层向会话层提供端到端运输服务，会话层管理对话并向表示层提供服务，表示层负责数据表示转换。",
         "tags": [
           {
             "deck": 2,
@@ -2453,7 +2453,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "essay",
         "question": "信道容量",
         "answer": "在给定信道条件下能够可靠传输信息的最大速率，通常以bit/s表示。",
-        "explanation": "区别信道带宽Hz与容量bit/s。",
+        "explanation": "信道容量描述信道可可靠传送信息的最大速率，单位bit/s；频率带宽使用Hz，不能直接与容量混为一谈。",
         "tags": [
           {
             "deck": 3,
@@ -2467,7 +2467,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "essay",
         "question": "不归零码",
         "answer": "NRZ，用恒定电平表示码元，在一个码元期间信号不强制返回零电平。",
-        "explanation": "存在长连续相同比特时同步困难的问题。",
+        "explanation": "NRZ在码元期间保持相应电平，不强制回到零电平；连续相同码元缺少跳变时，接收端可能难以恢复时钟。",
         "tags": [
           {
             "deck": 3,
@@ -2481,7 +2481,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "essay",
         "question": "多路复用",
         "answer": "多个信号共享一条物理信道，通过频率、时间、波长或码等方式分离。",
-        "explanation": "提高共享传输资源的利用率。",
+        "explanation": "多路复用通过在频率、时间、波长或码等维度区分多路信号，让它们共享同一物理信道，提高资源利用率。",
         "tags": [
           {
             "deck": 3,
@@ -2509,7 +2509,7 @@ const additionalExamPapers: NetPaper[] = [
         "kind": "essay",
         "question": "简述CSMA技术的P坚持算法规则。",
         "answer": "信道空闲时以概率p发送，以1-p概率延迟一个时隙后重新判断；信道忙时等待至空闲，再按上述规则竞争。",
-        "explanation": "P坚持CSMA通常用于时隙化信道。",
+        "explanation": "P坚持CSMA通常用于时隙化信道，空闲时以概率p发送，否则推迟一时隙；这种概率竞争可降低同时发送造成的碰撞。",
         "tags": [
           {
             "deck": 5,
