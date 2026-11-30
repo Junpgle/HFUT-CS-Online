@@ -412,13 +412,13 @@ function remapQuestion(question: PracticeQuestion): PracticeQuestion {
   };
 }
 
-export const netPapers: NetPaper[] = [
-  ...[paper2021, paper2022, paper2024].map((paper) => ({
-    ...paper,
-    questions: paper.questions.map(remapQuestion),
-  })),
-  ...practicePapers,
-];
+/** 历年卷统计只使用原有历年试卷，非官方练习不计入历年考点频次。 */
+export const netExamPapers: NetPaper[] = [paper2021, paper2022, paper2024].map((paper) => ({
+  ...paper,
+  questions: paper.questions.map(remapQuestion),
+}));
+export const netUnofficialPapers: NetPaper[] = practicePapers;
+export const netPapers: NetPaper[] = [...netExamPapers, ...netUnofficialPapers];
 export const netAllQuestions: PracticeQuestion[] = netPapers.flatMap((p) => p.questions);
 export function findNetPaper(id: string): NetPaper | undefined {
   return netPapers.find((paper) => paper.id === id);
