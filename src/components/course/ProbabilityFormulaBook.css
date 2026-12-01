@@ -212,6 +212,10 @@
     display: none;
   }
 
+  .prob-formula-chapter {
+    scroll-margin-top: calc(var(--topbar-h, 64px) + 124px);
+  }
+
   .prob-formula-chapter + .prob-formula-chapter {
     margin-top: 26px;
     padding-top: 22px;
