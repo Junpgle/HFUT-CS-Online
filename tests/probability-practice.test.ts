@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import katex from 'katex';
+import sourceQuestions from '../src/content/prob/questions.json';
+import { chapters } from '../src/content/prob/formulas';
 import { probPapers } from '../src/content/prob/practice';
 import { probConfig } from '../src/content/prob/config';
+
+const mathPattern = /\$\$([\s\S]*?)\$\$|\\\[([\s\S]*?)\\\]|\\\(([\s\S]*?)\\\)|(?<!\\)\$([^$\n]+)(?<!\\)\$/g;
+
+function extractMath(value: string): string[] {
+  return [...value.matchAll(mathPattern)].map((match) =>
+    match.slice(1).find((part) => part !== undefined) ?? '',
+  );
+}
 
 describe('probability question bank migration', () => {
   it('keeps all ten exam papers and eight practice sets', () => {
@@ -25,6 +36,48 @@ describe('probability question bank migration', () => {
           expect(tag.deck).toBeLessThanOrEqual(6);
           expect(tag.sec).toMatch(/^sec-[1-6]-/);
           expect(probConfig.tagSections[tag.deck]?.[tag.sec]).toBeDefined();
+        }
+      }
+    }
+  });
+
+  it('preserves every source formula and all question/formula-book expressions parse with KaTeX', () => {
+    const sourceById = new Map(sourceQuestions.map((question) => [question.id, question]));
+    const migrated = probPapers.flatMap((paper) => paper.questions);
+
+    for (const question of migrated) {
+      const source = sourceById.get(question.id);
+      expect(source, question.id).toBeDefined();
+      const sourceMath = extractMath([
+        source!.content,
+        ...(source!.options ?? []),
+        source!.answer,
+      ].join('\\n'));
+      const migratedMath = extractMath([
+        question.question,
+        ...(question.options ?? []),
+        question.answer,
+        question.explanation,
+      ].join('\\n'));
+
+      expect(migratedMath, '公式迁移：' + question.id).toEqual(sourceMath);
+      for (const formula of migratedMath) {
+        expect(
+          () => katex.renderToString(formula, { throwOnError: true, strict: 'ignore' }),
+          '题目公式：' + question.id + ' / ' + formula,
+        ).not.toThrow();
+      }
+    }
+
+    expect(chapters).toHaveLength(8);
+    for (const chapter of chapters) {
+      expect(chapter.pages.length, chapter.title).toBeGreaterThan(0);
+      for (const page of chapter.pages) {
+        for (const formula of extractMath(page)) {
+          expect(
+            () => katex.renderToString(formula, { throwOnError: true, strict: 'ignore' }),
+            '公式手册：' + chapter.title + ' / ' + formula,
+          ).not.toThrow();
         }
       }
     }
