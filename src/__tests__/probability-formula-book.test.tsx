@@ -3,17 +3,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ProbabilityFormulaBook from '../components/course/ProbabilityFormulaBook';
 import { chapters } from '../content/prob/formulas';
 
-const scrollIntoView = vi.fn();
+const scrollTo = vi.fn();
 
 beforeEach(() => {
-  scrollIntoView.mockClear();
-  Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+  scrollTo.mockClear();
+  Object.defineProperty(window, 'scrollTo', {
     configurable: true,
-    value: scrollIntoView,
+    value: scrollTo,
+  });
+  Object.defineProperty(window, 'innerWidth', {
+    configurable: true,
+    value: 390,
   });
 });
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('ProbabilityFormulaBook', () => {
   it('shows every topic and every formula page in one expanded document', () => {
@@ -28,16 +35,31 @@ describe('ProbabilityFormulaBook', () => {
     expect(screen.queryByText('下一页')).toBeNull();
   });
 
-  it('provides a left-side topic directory that scrolls to the selected chapter', () => {
+  it('scrolls the selected chapter below both the mobile top bar and sticky topic directory', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains('topbar')) {
+        return { x: 0, y: 0, top: 0, right: 390, bottom: 70, left: 0, width: 390, height: 70, toJSON: () => ({}) };
+      }
+      if (this.classList.contains('prob-formula-sidebar')) {
+        return { x: 0, y: 76, top: 76, right: 390, bottom: 180, left: 0, width: 390, height: 104, toJSON: () => ({}) };
+      }
+      if (this.classList.contains('prob-formula-chapter')) {
+        const index = Number(this.getAttribute('data-chapter-index') ?? 0);
+        const top = 500 + index * 100;
+        return { x: 0, y: top, top, right: 390, bottom: top + 80, left: 0, width: 390, height: 80, toJSON: () => ({}) };
+      }
+      return { x: 0, y: 0, top: 0, right: 0, bottom: 0, left: 0, width: 0, height: 0, toJSON: () => ({}) };
+    });
+
     render(<ProbabilityFormulaBook />);
     const navigation = screen.getByRole('navigation', { name: '公式手册目录' });
     expect(within(navigation).getAllByRole('button')).toHaveLength(chapters.length);
 
     fireEvent.click(within(navigation).getByRole('button', { name: /八、假设检验/ }));
 
-    expect(scrollIntoView).toHaveBeenCalledWith({
+    expect(scrollTo).toHaveBeenCalledWith({
+      top: 500 + (chapters.length - 1) * 100 - 200,
       behavior: 'smooth',
-      block: 'start',
     });
   });
 });
