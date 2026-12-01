@@ -56,6 +56,22 @@ export default function CoursePracticeIndex({ config }: { config: CourseConfig }
         progress={progress}
       />
       <BookCards base={config.base} course={config.base.replace(/^\/+/, '')} />
+      {config.practiceResources?.length ? (
+        <nav className="ext-cards" aria-label="练习辅助资料">
+          {config.practiceResources.map((resource) => (
+            <Link key={resource.to} className="ext-card" to={resource.to}>
+              <span className="ext-card-icon">
+                <IconFileText size={18} />
+              </span>
+              <span className="ext-card-body">
+                <span className="ext-card-title">{resource.title}</span>
+                <span className="ext-card-desc">{resource.description}</span>
+              </span>
+              <IconArrowRight size={15} className="ext-card-arrow" />
+            </Link>
+          ))}
+        </nav>
+      ) : null}
       <nav className="ext-cards" aria-label="试卷列表">
         {cards.map(({ paper: p, done, right, kinds }) => (
           <Link key={p.id} className="ext-card" to={`${config.base}/practice/${p.id}`}>

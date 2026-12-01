@@ -62,6 +62,10 @@ export interface CourseConfig {
   source: string;
   chapters: CourseChapter[];
   papers: CoursePaper[];
+  /** 对题干、选项、答案和解析启用 LaTeX 渲染。 */
+  mathRendering?: boolean;
+  /** 在线练习页中的辅助资料入口；对应路由由课程外壳注册。 */
+  practiceResources?: { title: string; description: string; to: string }[];
   /** 作答进度 localStorage 键（须在 lib/sync/keys.ts 登记） */
   storeKey: string;
   /** 题型短标签 */

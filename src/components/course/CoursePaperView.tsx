@@ -62,7 +62,7 @@ export default function CoursePaperView({
     for (const q of paper.questions) {
       const n = (counters.get(q.kind) ?? 0) + 1;
       counters.set(q.kind, n);
-      map.set(q.id, `${config.kindLabel[q.kind]} ${n}`);
+      map.set(q.id, q.label ?? `${config.kindLabel[q.kind]} ${n}`);
     }
     return map;
   }, [paper, config]);
@@ -300,6 +300,8 @@ export default function CoursePaperView({
                     onResult={onResult}
                     tagNav={tagNav}
                     tagDeckKey={() => config.deckKey}
+                    math={config.mathRendering}
+                    revealOnly={q.revealOnly}
                     favorite={{ on: books.favorited(q.id), onToggle: () => books.toggleFavorite(q.id) }}
                   />
                 </Fragment>

@@ -1,0 +1,51 @@
+.prob-formula-heading h1 { margin-bottom: 4px; }
+.prob-formula-heading .lede { margin-top: 0; }
+.prob-formula-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  margin: 18px 0;
+  border-radius: 18px;
+}
+.prob-formula-controls label,
+.prob-formula-pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.prob-formula-controls label { color: var(--ink-2); font-size: 14px; }
+.prob-formula-controls select {
+  min-width: 220px;
+  max-width: 100%;
+  padding: 8px 34px 8px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--panel-solid);
+  color: var(--ink);
+  font: inherit;
+}
+.prob-formula-pagination { color: var(--ink-2); font-size: 13px; white-space: nowrap; }
+.prob-formula-page {
+  overflow-x: auto;
+  padding: clamp(18px, 3vw, 34px);
+  border-radius: 20px;
+  line-height: 1.85;
+}
+.prob-formula-page h3 { margin: 0 0 14px; color: var(--ink); }
+.prob-formula-page h3:not(:first-child) { margin-top: 28px; }
+.prob-formula-page table { width: 100%; border-collapse: collapse; margin: 14px 0 22px; }
+.prob-formula-page th,
+.prob-formula-page td { padding: 9px 12px; border: 1px solid var(--hairline); text-align: left; vertical-align: top; }
+.prob-formula-page th { background: var(--panel-2); font-weight: 650; }
+.prob-formula-page .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.prob-formula-page .formula-page { min-width: 0; }
+@media (max-width: 680px) {
+  .prob-formula-controls { align-items: stretch; flex-direction: column; }
+  .prob-formula-controls label { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .prob-formula-controls select { width: 100%; min-width: 0; }
+  .prob-formula-pagination { justify-content: space-between; }
+  .prob-formula-page { padding: 16px; }
+  .prob-formula-page table { font-size: 13px; min-width: 560px; }
+}

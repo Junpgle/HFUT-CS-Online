@@ -99,6 +99,8 @@ interface BookPageProps {
   /** 知识点标签跳转（与各课答题页一致）；缺省为算法课 */
   tagNav?: (t: PracticeTag) => { href: string; tip: string };
   tagDeckKey?: (deck: number) => string;
+  /** 题干、选项、答案与解析使用 LaTeX 渲染。 */
+  math?: boolean;
 }
 
 /** 错题本 / 收藏本页：按题集分组列出在册题目，可移出 / 取消收藏，也可就地重做 */
@@ -109,6 +111,7 @@ export default function QuestionBookPage({
   entries,
   tagNav,
   tagDeckKey,
+  math = false,
 }: BookPageProps) {
   const books = useQuestionBooks(course);
   const [results, setResults] = useProgressStore<BookResult>(storeKey);
@@ -172,6 +175,7 @@ export default function QuestionBookPage({
                   onResult={onResult}
                   tagNav={tagNav}
                   tagDeckKey={tagDeckKey}
+                  math={math}
                   favorite={{ on: books.favorited(e.qid), onToggle: () => books.toggleFavorite(e.qid) }}
                   cornerAction={
                     isWrong ? { label: '移出', onClick: () => books.removeFromWrong(e.qid) } : undefined
