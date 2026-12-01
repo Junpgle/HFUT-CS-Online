@@ -64,7 +64,7 @@ describe('ProbabilityFormulaBook', () => {
     const navigation = screen.getByRole('navigation', { name: '公式手册目录' });
     expect(within(navigation).getAllByRole('button')).toHaveLength(chapters.length);
 
-    fireEvent.click(within(navigation).getByRole('button', { name: /八、假设检验/ }));
+    fireEvent.click(within(navigation).getByRole('button', { name: /假设检验/ }));
 
     expect(scrollTo).toHaveBeenCalledWith({
       top: 500 + (chapters.length - 1) * 100 - 200,
