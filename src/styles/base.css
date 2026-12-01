@@ -5711,36 +5711,29 @@ pre.code .cl-code:empty + .cl-com {
 .account-book-empty { margin: 5px 0; }
 
 
-/* --------------------------------------------- 全站全屏控制 */
+/* --------------------------------------------- 全站全屏顶栏控件 */
 .global-fullscreen-toggle {
-  position: fixed;
-  right: max(32px, calc((100vw - 1440px) / 2 + 32px));
-  bottom: 72px;
-  z-index: 47;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-width: 42px;
-  height: 42px;
-  padding: 0 11px;
-  border: 1px solid var(--hairline-soft);
-  border-radius: 999px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
   color: var(--ink);
-  background: var(--panel-strong);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  backdrop-filter: blur(16px) saturate(180%);
-  box-shadow: var(--shadow-2);
+  background: transparent;
+  cursor: pointer;
   transition: transform 120ms var(--press-ease), color 140ms, background 140ms;
 }
 .global-fullscreen-toggle:hover:not(:disabled) {
   color: var(--accent);
-  transform: translateY(-2px);
+  background: var(--pressed);
 }
-.global-fullscreen-toggle:active:not(:disabled) { transform: scale(.94); }
+.global-fullscreen-toggle:active:not(:disabled) { transform: scale(.92); }
 .global-fullscreen-toggle:focus-visible {
   outline: 2px solid var(--deck-accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 .global-fullscreen-toggle:disabled {
   opacity: .45;
@@ -5757,29 +5750,5 @@ pre.code .cl-code:empty + .cl-com {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
-}
-.global-fullscreen-toggle-label {
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-html:fullscreen { background: var(--bg); }
-html:fullscreen body { min-height: 100%; background: var(--bg); }
-@media (max-width: 680px) {
-  .global-fullscreen-toggle {
-    right: max(14px, env(safe-area-inset-right));
-    bottom: calc(72px + env(safe-area-inset-bottom));
-    width: 42px;
-    min-width: 42px;
-    padding: 0;
-  }
-  .global-fullscreen-toggle-label { display: none; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .global-fullscreen-toggle {
-    background: var(--panel-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 @media print { .global-fullscreen-toggle { display: none !important; } }
