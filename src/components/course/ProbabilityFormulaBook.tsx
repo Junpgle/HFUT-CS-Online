@@ -6,7 +6,7 @@ import './ProbabilityFormulaBook.css';
 const chapterId = (index: number) => `prob-formula-chapter-${index}`;
 
 /** 目录已单独显示两位数字序号，标题中只保留专题名称，避免「01 一、」重复编号。 */
-const chapterDisplayTitle = (title: string) => title.replace(/^[一二三四五六七八九十]+[、.．]\\s*/, '');
+const chapterDisplayTitle = (title: string) => title.replace(/^[一二三四五六七八九十]+[、.．]\s*/, '');
 
 /** 计算内容区实际可见的顶部边界，手机端还要避开吸顶的专题目录。 */
 function getStickyContentOffset() {
