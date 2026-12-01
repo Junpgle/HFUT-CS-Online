@@ -39,8 +39,8 @@ describe('ProbabilityFormulaBook', () => {
     render(<ProbabilityFormulaBook />);
     const navigation = screen.getByRole('navigation', { name: '公式手册目录' });
 
-    expect(within(navigation).getByRole('button', { name: '01 随机事件' })).toBeTruthy();
-    expect(within(navigation).getByRole('button', { name: '08 假设检验' })).toBeTruthy();
+    expect(within(navigation).getByRole('button', { name: /^01\\s*随机事件$/ })).toBeTruthy();
+    expect(within(navigation).getByRole('button', { name: /^08\\s*假设检验$/ })).toBeTruthy();
     expect(within(navigation).queryByRole('button', { name: /一、随机事件/ })).toBeNull();
   });
 
