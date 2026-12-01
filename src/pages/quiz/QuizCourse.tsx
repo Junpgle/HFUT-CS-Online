@@ -3,6 +3,7 @@ import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } fr
 import { IconArrowLeft } from '../../components/icons';
 import ThemeToggle from '../../components/ThemeToggle';
 import AccountButton from '../../components/AccountButton';
+import GlobalFullscreenToggle from '../../components/GlobalFullscreenToggle';
 import { recordCourseView } from '../../lib/recentCourses';
 import { findQuizCourse } from '../../content/quizbank';
 
@@ -52,6 +53,9 @@ export default function QuizCourse() {
           </Link>
         </div>
         <div className="hub-topbar-right">
+          <div className="topbar-ctl nav-pill">
+            <GlobalFullscreenToggle />
+          </div>
           <div className="topbar-ctl nav-pill">
             <ThemeToggle />
           </div>

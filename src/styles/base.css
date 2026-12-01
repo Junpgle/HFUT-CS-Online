@@ -5703,3 +5703,46 @@ pre.code .cl-code:empty + .cl-com {
 .account-book-picker button > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .account-book-picker small, .account-book-empty { color: var(--ink-3); font-size: 11px; }
 .account-book-empty { margin: 5px 0; }
+
+
+/* --------------------------------------------- 全站全屏顶栏控件 */
+.global-fullscreen-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+  transition: transform 120ms var(--press-ease), color 140ms, background 140ms;
+}
+.global-fullscreen-toggle:hover:not(:disabled) {
+  color: var(--accent);
+  background: var(--pressed);
+}
+.global-fullscreen-toggle:active:not(:disabled) { transform: scale(.92); }
+.global-fullscreen-toggle:focus-visible {
+  outline: 2px solid var(--deck-accent);
+  outline-offset: 2px;
+}
+.global-fullscreen-toggle:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+.global-fullscreen-toggle svg { flex: 0 0 auto; }
+.global-fullscreen-toggle .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media print { .global-fullscreen-toggle { display: none !important; } }

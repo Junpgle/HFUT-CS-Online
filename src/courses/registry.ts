@@ -294,7 +294,7 @@ export const courses: readonly CourseEntry[] = [
     semester: '大二上',
     base: '/prob',
     ready: true,
-    source: '六章课件精讲 · 期末试卷为公式图片版，未设在线练习',
+    source: '六章课件精讲 · 10 套历年试卷 + 8 组练习，共 181 题 · 公式手册',
   },
   {
     id: 'assembly-language',

@@ -148,6 +148,12 @@ export const IconExpand = (p: P) => (
   </svg>
 );
 
+export const IconShrink = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5" />
+  </svg>
+);
+
 export const IconChevronUp = (p: P) => (
   <svg {...base(p)}>
     <path d="m5 14 7-7 7 7" />
