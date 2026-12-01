@@ -72,7 +72,6 @@ export default function GlobalFullscreenToggle() {
       onClick={() => void toggle()}
     >
       {active ? <IconShrink size={18} /> : <IconExpand size={18} />}
-      <span className="global-fullscreen-toggle-label">{active ? '退出全屏' : '全屏'}</span>
       {error && <span className="sr-only" role="status">{error}</span>}
     </button>
   );

@@ -41,6 +41,7 @@ describe('全站全屏控制', () => {
     render(<GlobalFullscreenToggle />);
     fireEvent.click(screen.getByRole('button', { name: '进入全屏' }));
     expect(requestFullscreen).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: '进入全屏' }).textContent).toBe('');
     await waitFor(() => {
       expect(screen.getByRole('button', { name: '退出全屏' })).toBeTruthy();
     });
