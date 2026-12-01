@@ -13,6 +13,7 @@ export const probConfig: CourseConfig = {
   storeKey: 'prob-practice-progress-v1',
   kindLabel: { single: '单选题', multi: '多选题', judge: '判断题', fill: '填空题', essay: '解答题' },
   mathRendering: true,
+  privateNotes: true,
   practiceResources: [
     { title: '公式手册', description: '六章核心公式、常见分布与抽样分布速查', to: '/prob/practice/formulas' },
   ],

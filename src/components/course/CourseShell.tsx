@@ -326,6 +326,7 @@ export default function CourseShell({ config, extras = [] }: { config: CourseCon
                           }}
                           tagDeckKey={() => config.deckKey}
                           math={config.mathRendering}
+                          notesCourse={config.privateNotes ? courseSlug : undefined}
                         />
                       }
                     />

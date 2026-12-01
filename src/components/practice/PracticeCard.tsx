@@ -5,6 +5,7 @@ import { ALGO_BASE } from '../../courses/registry';
 import type { PracticeQuestion, PracticeTag } from '../../content/practice';
 import { decodeEntities } from '../../lib/text';
 import { MathBlock, MathInline } from './MathContent';
+import ProbabilityQuestionNotes from './ProbabilityQuestionNotes';
 import { IconArrowRight, IconCheck, IconChevronDown, IconReset, IconStar, IconX } from '../icons';
 
 interface EssayOptions {
@@ -44,6 +45,8 @@ interface Props {
   cornerAction?: { label: string; onClick: () => void };
   /** 为概率论题目启用 KaTeX 渲染。 */
   math?: boolean;
+  /** 仅概率论题卡启用私人笔记。 */
+  notesCourse?: string;
   /** 填空题只展示原题库的完整推导，不进行字符串判分。 */
   revealOnly?: boolean;
 }
@@ -71,6 +74,7 @@ export default function PracticeCard({
   favorite,
   cornerAction,
   math = false,
+  notesCourse,
   revealOnly: revealOnlyOverride,
 }: Props) {
   const revealOnly = revealOnlyOverride ?? quiz.revealOnly ?? false;
@@ -466,6 +470,7 @@ export default function PracticeCard({
           diagram: essayOptions?.diagram,
         })} />
       </div>
+      {notesCourse === 'prob' && <ProbabilityQuestionNotes questionId={quiz.id} />}
     </div>
   );
 }
