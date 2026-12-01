@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { getSearchOrigin, rememberSearchOrigin, type SearchOrigin } from '../lib/searchNavigation';
@@ -46,6 +46,8 @@ interface Props {
   searchIndex: SearchIndexItem[];
   searchLinkTo: (item: SearchIndexItem) => string;
   onOpenSidebar: () => void;
+  /** 课程专属的阅读工具（如概率论阅读设置）。 */
+  utilityActions?: ReactNode;
 }
 
 /** 指示器：全场只有一枚，靠 layoutId 在页签之间滑动 */
@@ -235,6 +237,7 @@ export default function TopBar({
   searchIndex,
   searchLinkTo,
   onOpenSidebar,
+  utilityActions,
 }: Props) {
   // 深层练习页（试卷页 / 错题本 / 收藏本）：左箭头回上一级「在线练习」；其余页面回站点首页
   const location = useLocation();
@@ -300,6 +303,7 @@ export default function TopBar({
         <div className="topbar-ctl nav-pill">
           <ThemeToggle />
         </div>
+        {utilityActions}
         <AccountButton />
       </div>
     </header>
