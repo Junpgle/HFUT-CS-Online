@@ -170,6 +170,7 @@ export const chapters = [
         性质：$E(T) = 0 \ (n > 1)$</p>
         <p><strong>(3) $F$ 分布：</strong> $F(m, n) = \frac{X/m}{Y/n} \sim F(m, n)$<br>
         性质：若 $F \sim F(m, n)$，则 $1/F \sim F(n, m)$</p>
+        <p><strong>适用条件：</strong> $X \\sim \\chi^2(m)$、$Y \\sim \\chi^2(n)$，且 $X,Y$ 相互独立；$m,n$ 分别为分子、分母的自由度。</p>
       `,
     ],
   },
@@ -185,6 +186,7 @@ export const chapters = [
         步骤一：写出似然函数 $L(\theta) = \prod_{i=1}^{n} f(x_i, \theta)$<br>
         步骤二：取对数 $\ln L(\theta) = \sum_{i=1}^{n} \ln f(x_i, \theta)$<br>
         步骤三：求导并令其为0 $\frac{\partial \ln L}{\partial \theta_i} = 0$，解方程组。</p>
+        <p><strong>边界提醒：</strong> 若参数空间有边界，或概率密度的支持集随参数变化，求出驻点后还必须检查参数边界与支持集端点；不能只令导数为零就结束。</p>
         <h3>2. 估计量的评价标准</h3>
         <ul>
             <li><strong>无偏性：</strong> $E(\hat{\theta}) = \theta$</li>
