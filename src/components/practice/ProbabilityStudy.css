@@ -47,19 +47,52 @@
   .prob-import-dialog { max-height: 90vh; padding: 15px; border-radius: 14px; }
 }
 @media print {
-  @page { margin: 14mm; }
-  html, body { background: #fff !important; color: #111 !important; }
-  body * { visibility: hidden !important; }
-  .practice-print-root, .practice-print-root * { visibility: visible !important; }
-  .practice-print-root { display: block !important; position: fixed !important; inset: 0 !important; z-index: 99999 !important; width: 100% !important; overflow: visible !important; padding: 0 4mm !important; background: #fff !important; color: #111 !important; font: 10pt/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif !important; }
-  .practice-print-root h1 { margin: 0 0 8mm; font-size: 18pt; }
-  .practice-print-question { break-inside: avoid; page-break-inside: avoid; margin: 0 0 7mm; padding: 0 0 5mm; border-bottom: 1px solid #ddd; }
-  .practice-print-question h2 { margin: 0 0 3mm; font-size: 12pt; }
-  .practice-print-question h3 { margin: 3mm 0 1mm; font-size: 10pt; }
-  .practice-print-question p { margin: 1mm 0; }
-  .practice-print-meta { margin: 0 0 2mm; color: #555; font-size: 8.5pt; }
+  @page { margin: 14mm 15mm; }
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; color: #111 !important; }
+  body { margin: 0 !important; }
+  /* 打印文档通过 Portal 直接挂在 body 下，彻底移除应用页面布局，避免 fixed 容器逐页重复叠印。 */
+  body > *:not(.practice-print-root) { display: none !important; }
+  .practice-print-root {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    z-index: auto !important;
+    box-sizing: border-box !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    visibility: visible !important;
+    background: #fff !important;
+    color: #111 !important;
+    font: 10pt/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .practice-print-root h1 { margin: 0 0 8mm; font-size: 18pt; break-after: avoid-page; }
+  .practice-print-question {
+    box-sizing: border-box;
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+    margin: 0 0 7mm;
+    padding: 0 0 5mm;
+    border-bottom: 1px solid #ddd;
+  }
+  .practice-print-question h2 { margin: 0 0 3mm; font-size: 12pt; break-after: avoid-page; }
+  .practice-print-question h3 { margin: 3mm 0 1mm; font-size: 10pt; break-after: avoid-page; }
+  .practice-print-question p { margin: 1.5mm 0; orphans: 2; widows: 2; }
+  .practice-print-meta { margin: 0 0 2mm; color: #555; font-size: 8.5pt; break-after: avoid-page; }
   .practice-print-options { margin: 2mm 0; padding-left: 7mm; }
+  .practice-print-options li { margin: 1mm 0; break-inside: avoid; }
+  .practice-print-response { margin-top: 3mm; break-inside: avoid; }
+  .practice-print-response > strong { display: block; margin-bottom: 1mm; }
+  .practice-print-writing-lines { display: grid; gap: 2mm; }
+  .practice-print-writing-lines span { display: block; height: 7mm; border-bottom: 1px solid #bbb; }
+  .practice-print-response[data-kind='essay'] .practice-print-writing-lines span { height: 8mm; }
   .practice-print-root .katex { color: #111 !important; }
+  .practice-print-root .katex-display { max-width: 100%; margin: 2mm 0; break-inside: avoid; }
 }
 
 .prob-reading-tools { display: contents; }

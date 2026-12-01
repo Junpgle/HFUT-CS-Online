@@ -118,8 +118,17 @@ function protectMath(value: string) {
   return { protectedText, formulas };
 }
 
+function escapeMathFormula(formula: string): string {
+  return formula
+    .replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-f]+);)/gi, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 function restoreMath(value: string, formulas: string[]): string {
-  return value.replace(/@@PROB_MATH_(\d+)@@/g, (_match, index: string) => formulas[Number(index)] ?? '');
+  return value.replace(/@@PROB_MATH_(\d+)@@/g, (_match, index: string) =>
+    escapeMathFormula(formulas[Number(index)] ?? ''),
+  );
 }
 
 function toHtml(value: string): string {
