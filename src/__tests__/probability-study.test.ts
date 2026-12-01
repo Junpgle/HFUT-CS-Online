@@ -92,7 +92,7 @@ describe('概率论学习记录与原站备份兼容', () => {
 
     const plan = planProbabilityImport(incoming, KNOWN);
     expect(plan.merge.conflicts).toHaveLength(1);
-    const result = applyProbabilityImport(plan, new Map([[plan.merge.conflicts[0].key, 'incoming']]), KNOWN);
+    const result = applyProbabilityImport(plan, new Map([[plan.merge.conflicts[0].key, 'incoming' as const]]), KNOWN);
     expect(result.conflicts).toBe(1);
     expect(readProbabilityStudy().records).toContainEqual(expect.objectContaining({
       kind: 'note',
