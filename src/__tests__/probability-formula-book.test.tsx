@@ -35,6 +35,15 @@ describe('ProbabilityFormulaBook', () => {
     expect(screen.queryByText('下一页')).toBeNull();
   });
 
+  it('shows topic names without repeating the Chinese numbering already shown by the index', () => {
+    render(<ProbabilityFormulaBook />);
+    const navigation = screen.getByRole('navigation', { name: '公式手册目录' });
+
+    expect(within(navigation).getByRole('button', { name: '01 随机事件' })).toBeTruthy();
+    expect(within(navigation).getByRole('button', { name: '08 假设检验' })).toBeTruthy();
+    expect(within(navigation).queryByRole('button', { name: /一、随机事件/ })).toBeNull();
+  });
+
   it('scrolls the selected chapter below both the mobile top bar and sticky topic directory', () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
       if (this.classList.contains('topbar')) {
