@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
-import { getSearchOrigin, rememberSearchOrigin, type SearchOrigin } from '../lib/searchNavigation';
+import { Link, useLocation } from 'react-router-dom';
+import { getHierarchicalParentPath } from '../lib/routeHierarchy';
 import { IconArrowLeft, IconMenu } from './icons';
 import ThemeToggle from './ThemeToggle';
 import SearchBox, { type SearchIndexItem } from './SearchBox';
@@ -237,45 +237,21 @@ export default function TopBar({
   searchLinkTo,
   onOpenSidebar,
 }: Props) {
-  // 深层练习页（试卷页 / 错题本 / 收藏本）：左箭头回上一级「在线练习」；其余页面回站点首页
-  const location = useLocation();
-  const { pathname } = location;
-  const navigate = useNavigate();
-  const navType = useNavigationType();
-  // 章节内目录使用 replace 更新锚点；保留同一篇目的搜索来源，普通 PUSH 则清除。
-  const previous = useRef<{ pathname: string; origin: SearchOrigin | null } | null>(null);
-  const origin = getSearchOrigin(location.state) ??
-    (navType === 'REPLACE' && previous.current?.pathname === pathname ? previous.current.origin : null);
-  useEffect(() => {
-    previous.current = { pathname, origin };
-  }, [pathname, origin]);
-  const goBack = () => {
-    if (!origin) return;
-    rememberSearchOrigin(origin);
-    navigate(-1);
-  };
-  const practiceRoot = /^\/[^/]+\/practice\/./.test(pathname)
-    ? pathname.slice(0, pathname.indexOf('/practice/') + '/practice'.length)
-    : null;
+  // 左上角始终返回路由层级中的父页面；临时跳转的原页面由右下角上下文返回条负责。
+  const { pathname } = useLocation();
+  const parentPath = getHierarchicalParentPath(pathname) ?? '/';
   return (
     <header className="topbar">
       <div className="topbar-left">
-        {/* 独立返回胶囊（手机上收进抽屉，把顶栏宽度让给课程名） */}
-        {origin ? (
-          <button type="button" className="topbar-ctl nav-pill topbar-home search-return"
-            aria-label="返回搜索前的篇目" title="返回搜索前的篇目" onClick={goBack}>
-            <span className="icon-btn"><IconArrowLeft size={18} /></span>
-          </button>
-        ) : (
-          <Link
-            to={practiceRoot ?? '/'}
-            className="topbar-ctl nav-pill topbar-home"
-            aria-label={practiceRoot ? '返回在线练习' : '返回课程资料库首页'}
-            title={practiceRoot ? '返回在线练习' : '返回课程资料库首页'}
-          >
-            <span className="icon-btn"><IconArrowLeft size={18} /></span>
-          </Link>
-        )}
+        {/* 左上角固定执行层级返回；跨页面的临时返回入口放在右下角。 */}
+        <Link
+          to={parentPath}
+          className="topbar-ctl nav-pill topbar-home"
+          aria-label={parentPath === '/' ? '返回课程资料库首页' : '返回上一级'}
+          title={parentPath === '/' ? '返回课程资料库首页' : '返回上一级'}
+        >
+          <span className="icon-btn"><IconArrowLeft size={18} /></span>
+        </Link>
         <button
           className="topbar-ctl nav-pill drawer-trigger"
           aria-label="打开目录"

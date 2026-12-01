@@ -2761,13 +2761,6 @@ pre.code .cl-code:empty + .cl-com {
 }
 
 /* --------------------------------------------- 阅读进度指示标（上次读到） */
-/* 搜索返回是临时阅读导航，移动端也保留；普通首页返回仍收进抽屉。 */
-.topbar-left > .topbar-ctl.topbar-home.search-return {
-  display: inline-flex;
-  cursor: pointer;
-  color: inherit;
-}
-
 /* 总目录：继续阅读。独立卡片，不继承正文行内链接的边距、下划线或颜色。 */
 .page a.continue-reading {
   display: flex; align-items: center; gap: 14px;
@@ -5746,3 +5739,57 @@ pre.code .cl-code:empty + .cl-com {
   border: 0;
 }
 @media print { .global-fullscreen-toggle { display: none !important; } }
+
+
+/* --------------------------------------------- 跨页面上下文返回 */
+.contextual-return-mark {
+  position: fixed;
+  right: 18px;
+  bottom: 74px;
+  z-index: 57;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  width: clamp(220px, 34vw, 320px);
+  max-width: calc(100vw - 36px);
+  box-sizing: border-box;
+  padding: 7px 13px 7px 11px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: 18px;
+  background: var(--panel-strong);
+  box-shadow: var(--shadow-1);
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  animation: reading-mark-in 200ms var(--press-ease);
+  transition: transform 140ms var(--press-ease), box-shadow 140ms var(--press-ease);
+}
+.contextual-return-mark svg { flex: none; color: var(--deck-accent); }
+.contextual-return-mark span {
+  display: block;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.contextual-return-mark:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
+.contextual-return-mark:active { transform: scale(0.96); }
+/* 返回条支持多行，阅读记录始终额外上移，避免两者重叠。 */
+body:has(.contextual-return-mark) .reading-mark { bottom: 150px; }
+@media (prefers-reduced-transparency: reduce) {
+  .contextual-return-mark { background: var(--panel-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contextual-return-mark { animation: none; transition: none; }
+}
+@media (max-width: 640px) {
+  .contextual-return-mark { right: 10px; bottom: 62px; width: min(76vw, 320px); max-width: calc(100vw - 20px); }
+  body:has(.contextual-return-mark) .reading-mark { bottom: 138px; right: 10px; }
+}
+@media print { .contextual-return-mark { display: none !important; } }
