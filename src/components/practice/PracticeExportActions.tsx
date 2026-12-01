@@ -148,11 +148,15 @@ export default function PracticeExportActions({
     let cancelled = false;
     const finish = () => setPrintMode(null);
     const waitForFrame = () => new Promise<void>((resolve) => {
-      window.requestAnimationFrame(() => resolve());
+      if (typeof window.requestAnimationFrame === 'function') {
+        window.requestAnimationFrame(() => resolve());
+      } else {
+        window.setTimeout(resolve, 0);
+      }
     });
     const prepareAndPrint = async () => {
       try {
-        await document.fonts.ready;
+        if (document.fonts?.ready) await document.fonts.ready;
         await waitForFrame();
         const root = printRootRef.current;
         if (root) {

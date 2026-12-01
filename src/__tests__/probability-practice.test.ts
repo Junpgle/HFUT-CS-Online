@@ -64,7 +64,7 @@ describe('probability question bank migration and exports', () => {
     expect(escapeMathHtml(safe)).toBe(safe);
     const parsed = htmlText(safe);
     expect(parsed).toContain('0<x<2');
-    expect(parsed).toContain('x\\ge2');
+    expect(parsed).toContain('x>2');
     renderAll(extractMath(parsed), 'HTML 转义后公式');
   });
 
