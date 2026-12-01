@@ -5,6 +5,20 @@ import './ProbabilityFormulaBook.css';
 
 const chapterId = (index: number) => `prob-formula-chapter-${index}`;
 
+/** 计算内容区实际可见的顶部边界，手机端还要避开吸顶的专题目录。 */
+function getStickyContentOffset() {
+  const topbar = document.querySelector<HTMLElement>('.topbar');
+  const sidebar = document.querySelector<HTMLElement>('.prob-formula-sidebar');
+  const topbarRect = topbar?.getBoundingClientRect();
+  const topbarBottom = topbarRect?.bottom || Number.parseFloat(
+    window.getComputedStyle(document.documentElement).getPropertyValue('--topbar-h'),
+  ) || 64;
+  const isMobile = window.matchMedia?.('(max-width: 760px)').matches ?? window.innerWidth <= 760;
+  const sidebarBottom = isMobile ? sidebar?.getBoundingClientRect().bottom ?? 0 : 0;
+
+  return Math.max(topbarBottom, sidebarBottom) + 20;
+}
+
 export default function ProbabilityFormulaBook() {
   const [activeChapter, setActiveChapter] = useState(0);
 
@@ -14,19 +28,19 @@ export default function ProbabilityFormulaBook() {
 
     setActiveChapter(index);
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    section.scrollIntoView({
+    const top = window.scrollY + section.getBoundingClientRect().top - getStickyContentOffset();
+
+    // 使用实际吸顶目录的底边计算偏移，避免手机端标题滚到目录栏下面。
+    window.scrollTo({
+      top: Math.max(0, top),
       behavior: reduceMotion ? 'auto' : 'smooth',
-      block: 'start',
     });
   };
 
-  // 根据当前滚动位置同步目录高亮，不依赖额外的滚动容器。
+  // 根据当前滚动位置同步目录高亮，并以实际固定栏底边作为可见区域起点。
   useEffect(() => {
     const updateActiveChapter = () => {
-      const cssOffset = Number.parseFloat(
-        window.getComputedStyle(document.documentElement).getPropertyValue('--topbar-h'),
-      );
-      const offset = Number.isFinite(cssOffset) && cssOffset > 0 ? cssOffset + 24 : 96;
+      const offset = getStickyContentOffset() + 8;
       let current = 0;
 
       chapters.forEach((_, index) => {
