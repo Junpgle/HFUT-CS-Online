@@ -57,7 +57,7 @@ describe('probability question bank migration and exports', () => {
   });
 
   it('escapes formula markup idempotently while preserving the exact LaTeX text', () => {
-    const raw = '<p>分段函数：$$f(x)=\\begin{cases}x,&0<x<2\\\\0,&x\\ge2\\end{cases}$$</p>';
+    const raw = '<p>分段函数：$f(x)=\\begin{cases}x,&0<x<2\\\\1,&x>2\\end{cases}$</p>';
     const safe = escapeMathHtml(raw);
     expect(safe).toContain('&lt;');
     expect(safe).toContain('&gt;');
@@ -110,15 +110,22 @@ describe('probability question bank migration and exports', () => {
       label: quiz.label,
     })));
     const markdown = toMarkdown(items, '概率论与数理统计 · 全部题目');
-    const sourceMath = sourceQuestions.flatMap((question) => extractMath([
-      question.content,
-      ...(question.options ?? []),
-      question.answer,
-    ].join('\n')));
+    const sourceById = new Map(sourceQuestions.map((question) => [question.id, question]));
+    const markdownSections = markdown.split(/(?=^## 第 \d+ 题$)/m).slice(1);
     const markdownMath = extractMath(markdown);
 
+    expect(markdownSections).toHaveLength(181);
     expect((markdown.match(/^## 第 \d+ 题$/gm) ?? []).length).toBe(181);
-    expect(markdownMath).toEqual(sourceMath);
+    markdownSections.forEach((section, index) => {
+      const source = sourceById.get(items[index].quiz.id);
+      expect(source, items[index].quiz.id).toBeDefined();
+      const expected = extractMath([
+        source!.content,
+        ...(source!.options ?? []),
+        source!.answer,
+      ].join('\n'));
+      expect(extractMath(section), 'Markdown 题目公式：' + items[index].quiz.id).toEqual(expected);
+    });
     renderAll(markdownMath, 'Markdown 公式');
     expect(markdown).toContain('0<x<2');
     expect(markdown).toContain('\\begin{cases}');
