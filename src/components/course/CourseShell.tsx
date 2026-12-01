@@ -18,7 +18,6 @@ import CourseAttachmentsPage from '../../pages/CourseAttachmentsPage';
 import QuestionBookPage, { buildBookEntries } from '../practice/books';
 import { recordCourseView } from '../../lib/recentCourses';
 import { decodeEntities } from '../../lib/text';
-import ProbabilityReadingTools from '../practice/ProbabilityReadingTools';
 
 /** 课程内额外页面（如数据结构的可视化）：顶栏 tab 插在「在线练习」左侧 */
 export interface CourseExtraPage {
@@ -269,7 +268,6 @@ export default function CourseShell({ config, extras = [] }: { config: CourseCon
         searchIndex={fullIndex}
         searchLinkTo={searchLinkTo}
         onOpenSidebar={() => setDrawerOpen(true)}
-        utilityActions={config.privateNotes ? <ProbabilityReadingTools /> : undefined}
       />
 
       {/* 练习页/附件页不上报目录（无侧栏），让正文占满整个版心 */}

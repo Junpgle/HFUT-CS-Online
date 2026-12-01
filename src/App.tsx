@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import CourseHubPage from './pages/CourseHubPage';
+import GlobalFullscreenToggle from './components/GlobalFullscreenToggle';
 import CourseStubPage from './pages/CourseStubPage';
 import { recordSiteVisit } from './lib/visits';
 import { renameUserCourseNames } from './lib/sync/local';
@@ -147,6 +148,7 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </Suspense>
+      <GlobalFullscreenToggle />
     </>
   );
 }
