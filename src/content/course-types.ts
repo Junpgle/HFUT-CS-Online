@@ -48,6 +48,16 @@ export interface CourseIntroCard {
   body: string;
 }
 
+/** 课程首页的原作者 / 原始项目署名信息 */
+export interface CourseSourceCredit {
+  name: string;
+  handle: string;
+  avatarUrl: string;
+  profileUrl: string;
+  projectName: string;
+  projectUrl: string;
+}
+
 /** 一门课的静态配置：课程页组件只负责把它接到共享外壳上 */
 export interface CourseConfig {
   /** 课程名 */
@@ -60,6 +70,8 @@ export interface CourseConfig {
   tip: string;
   /** 数据来源一句话（首页卡片副标） */
   source: string;
+  /** 可选：在课程首页展示原作者头像与原始项目来源 */
+  sourceCredit?: CourseSourceCredit;
   chapters: CourseChapter[];
   papers: CoursePaper[];
   /** 对题干、选项、答案和解析启用 LaTeX 渲染。 */

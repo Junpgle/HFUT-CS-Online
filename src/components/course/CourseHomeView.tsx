@@ -1,4 +1,5 @@
 import ContinueReading from '../ContinueReading';
+import CourseSourceCredit from './CourseSourceCredit';
 import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { CourseConfig } from '../../content/course-types';
@@ -58,6 +59,7 @@ export default function CourseHomeView({ config }: { config: CourseConfig }) {
       <div className="lede">
         <HtmlContent html={config.lede} />
       </div>
+      {config.sourceCredit && <CourseSourceCredit credit={config.sourceCredit} />}
 
       <section>
         <h2 id={SEC_INTRO}>
