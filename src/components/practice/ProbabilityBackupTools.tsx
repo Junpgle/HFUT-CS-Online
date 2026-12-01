@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import './ProbabilityStudy.css';
 import { probPapers } from '../../content/prob/practice';
 import {
   applyProbabilityImport,

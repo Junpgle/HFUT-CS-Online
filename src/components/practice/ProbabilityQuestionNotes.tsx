@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MathBlock } from './MathContent';
+import './ProbabilityStudy.css';
 import {
   deleteProbabilityNote,
   saveProbabilityNote,

@@ -9,6 +9,8 @@ import { IconArrowRight, IconFileText } from '../icons';
 import { BookCards } from '../practice/books';
 import PracticeReport from '../practice/report/PracticeReport';
 import { shellDeckMeta } from '../practice/report/aggregates';
+import ProbabilityBackupTools from '../practice/ProbabilityBackupTools';
+import PracticeExportActions from '../practice/PracticeExportActions';
 
 const KINDS: CourseQuizKind[] = ['single', 'multi', 'judge', 'fill', 'essay'];
 
@@ -56,6 +58,16 @@ export default function CoursePracticeIndex({ config }: { config: CourseConfig }
         progress={progress}
       />
       <BookCards base={config.base} course={config.base.replace(/^\/+/, '')} />
+      {config.privateNotes && (
+        <>
+          <ProbabilityBackupTools />
+          <PracticeExportActions
+            title="概率论与数理统计 · 全部题目"
+            math={config.mathRendering}
+            items={config.papers.flatMap((paper) => paper.questions.map((quiz) => ({ quiz, paper: paper.title, label: quiz.label })))}
+          />
+        </>
+      )}
       {config.practiceResources?.length ? (
         <nav className="ext-cards" aria-label="练习辅助资料">
           {config.practiceResources.map((resource) => (
