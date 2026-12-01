@@ -39,9 +39,10 @@ describe('全站全屏控制', () => {
 
   it('从任意页面进入全屏，并根据浏览器状态切换为退出按钮', async () => {
     render(<GlobalFullscreenToggle />);
-    fireEvent.click(screen.getByRole('button', { name: '进入全屏' }));
+    const enterButton = screen.getByRole('button', { name: '进入全屏' });
+    expect(enterButton.textContent).toBe('');
+    fireEvent.click(enterButton);
     expect(requestFullscreen).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('button', { name: '进入全屏' }).textContent).toBe('');
     await waitFor(() => {
       expect(screen.getByRole('button', { name: '退出全屏' })).toBeTruthy();
     });
