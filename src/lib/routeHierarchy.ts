@@ -1,3 +1,5 @@
+import { findCourseByBase } from '../courses/registry';
+
 export interface NavigationLocation {
   pathname: string;
   search?: string;
@@ -13,6 +15,14 @@ export const OPEN_ACCOUNT_MENU_EVENT = 'hfut:open-account-menu';
  * 返回 null 表示站点首页没有父级。
  */
 export function getHierarchicalParentPath(pathname: string): string | null {
+  const parent = rawParentPath(pathname);
+  // 纯附件课 / 单讲课程 / 无课件练习课的课程根只会重定向回子页面（如 /dscd → /dscd/attachments），
+  // 指向它等于原地打转，因此这类课程的「上一级」直接落到站点首页。
+  if (parent && parent !== '/' && findCourseByBase(parent)?.redirectsTo) return '/';
+  return parent;
+}
+
+function rawParentPath(pathname: string): string | null {
   const path = pathname.split(/[?#]/, 1)[0] || '/';
   const segments = path.split('/').filter(Boolean);
   if (segments.length === 0) return null;

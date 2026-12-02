@@ -36,6 +36,19 @@ describe('课程路由的层级返回', () => {
   it('站点首页没有父级', () => {
     expect(getHierarchicalParentPath('/')).toBeNull();
   });
+
+  it.each([
+    // 课程根只会重定向回子页面：返回键必须直接回站点首页，否则点击后被 replace 回原页面
+    ['/dscd/attachments', '/'],
+    ['/ncd/attachments', '/'],
+    ['/java/attachments', '/'],
+    ['/ai/practice', '/'],
+    ['/nlu/deck/nlu1', '/'],
+    ['/bd/deck/bd1', '/'],
+    ['/dscd', '/'],
+  ])('课程根为重定向占位时 %s 的父级是站点首页 %s', (path, parent) => {
+    expect(getHierarchicalParentPath(path)).toBe(parent);
+  });
 });
 
 describe('上下文返回入口的显示规则', () => {
