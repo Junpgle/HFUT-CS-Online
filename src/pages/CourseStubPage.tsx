@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useNavigate } from 'react-router-dom';
 import { catalog, type CatalogCourse } from '../content/catalog';
 import { recordCourseView } from '../lib/recentCourses';
 import { useToc } from '../lib/toc';
@@ -11,7 +10,6 @@ import { IconArrowLeft } from '../components/icons';
 /** 未上线课程的统一落地页：自带简易导航栏（不继承首页导航），展示资料统计与建设状态 */
 export default function CourseStubPage() {
   const { name } = useParams();
-  const navigate = useNavigate();
   const toc = useToc();
 
   useEffect(() => {
@@ -27,16 +25,16 @@ export default function CourseStubPage() {
     <div className="hub-shell">
       <header className="hub-topbar">
         <div className="hub-nav-left">
-          <button
+                    <Link
+            to="/"
             className="topbar-ctl nav-pill"
-            onClick={() => navigate(-1)}
-            aria-label="返回上一页"
-            title="返回上一页"
+            aria-label="返回课程资料库首页"
+            title="返回课程资料库首页"
           >
             <span className="icon-btn">
               <IconArrowLeft size={18} />
             </span>
-          </button>
+          </Link>
           <span className="hub-brand">{course?.name ?? name}</span>
         </div>
         <div className="hub-topbar-right">
