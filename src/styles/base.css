@@ -5697,7 +5697,7 @@ pre.code .cl-code:empty + .cl-com {
 .account-resume:focus-visible { outline: 2px solid var(--deck-accent); outline-offset: 2px; }
 .account-resume:disabled { opacity: .5; cursor: default; }
 .account-sync-error { color: var(--hot); font-size: 11px; line-height: 1.5; margin: 5px 0 0; }
-.account-header-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 4px 12px; }
+.account-header-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 4px 8px; }
 .account-header-actions .account-menu-item { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--hairline-soft); border-radius: 9px; background: var(--panel-solid); text-align: center; }
 .account-header-actions .account-menu-item:hover:not(:disabled) { background: var(--panel-2); }
 .account-header-actions .account-menu-item:disabled { opacity: .55; cursor: default; }
@@ -5708,6 +5708,71 @@ pre.code .cl-code:empty + .cl-com {
 .account-menu-item.danger { color: var(--hot); }
 @media (max-width: 420px) {
   .account-menu { width: min(308px, calc(100vw - 20px)); padding: 9px; }
+}
+
+/* 退出登录：与上排两枚操作按钮间距收紧成一排，与下方「最近阅读」拉开，避免贴边 */
+.account-signout { display: flex; align-items: center; justify-content: center; width: calc(100% - 8px); margin: 0 4px 14px; padding: 8px 10px; border: 1px solid var(--hairline-soft); border-radius: 9px; background: var(--panel-solid); font-size: 12.5px; }
+
+/* 注册密保分组：只是把三段字段收进一组，不加底色，与上方字段同语言 */
+.auth-security { margin: 2px 0 4px; padding: 12px 0 0; border: 0; border-top: 1px solid var(--hairline-soft); }
+.auth-security legend { padding: 0 0 8px; color: var(--ink-2); font-size: 12px; font-weight: 600; }
+.auth-select { position: relative; display: flex; align-items: center; }
+.auth-select select {
+  width: 100%;
+  height: 38px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  appearance: none;
+  cursor: pointer;
+}
+.auth-select select:focus-visible { outline: 2px solid color-mix(in srgb, var(--deck-accent) 45%, transparent); outline-offset: 1px; }
+.auth-select svg { position: absolute; right: 12px; color: var(--ink-3); pointer-events: none; }
+.auth-switch-secondary { margin-left: 10px; }
+
+/* ---------------------------------------------------------- 账号页
+   设置页与找回密码页共用：顶栏一条（返回 + 标题）+ 居中窄版心。
+   分组卡片沿用 .material 材质，不与首页卡片网格共用悬停规则。 */
+.acct-shell { min-height: 100vh; display: flex; flex-direction: column; }
+/* 顶栏复用首页的 .hub-topbar 与 .topbar-ctl.nav-pill.topbar-title；
+   标题胶囊里「返回箭头 + 页面名」同处一枚胶囊，右侧是全屏与主题切换。 */
+.acct-shell .topbar-title { gap: 8px; }
+.acct-shell .topbar-title:focus-visible { outline: 2px solid var(--deck-accent); outline-offset: 2px; }
+.acct-main { flex: 1; width: min(620px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 72px; display: grid; gap: 26px; align-content: start; }
+.acct-card { padding: 18px 20px; border-radius: var(--r-xl); border: 1px solid var(--hairline-soft); }
+.acct-group { display: grid; gap: 10px; }
+.acct-group-title { margin: 0; padding: 0 4px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.acct-group-title.danger { color: var(--hot); }
+.acct-actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 6px; }
+.acct-meta { margin: 0; color: var(--ink-3); font-size: 12px; }
+.acct-empty { margin: 0; color: var(--ink-2); font-size: 13px; }
+.acct-strength { margin: -4px 0 10px; font-size: 12px; }
+.acct-strength.weak { color: var(--hot); }
+.acct-strength.ok { color: var(--warn); }
+.acct-strength.strong { color: var(--ok); }
+.acct-danger-tip { margin: 0 0 4px; color: var(--ink-2); font-size: 12.5px; line-height: 1.55; }
+.acct-danger-btn { height: 38px; padding: 0 16px; border: 1px solid color-mix(in srgb, var(--hot) 45%, transparent); border-radius: 999px; background: transparent; color: var(--hot); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.acct-danger-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--hot) 8%, transparent); }
+.acct-danger-btn:disabled { opacity: .55; cursor: default; }
+
+/* 找回密码：三步指示 */
+.acct-steps { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.acct-steps li { flex: 1; display: flex; align-items: center; gap: 7px; padding: 9px 12px; border-radius: 10px; background: var(--panel-2); color: var(--ink-3); font-size: 12px; }
+.acct-steps li span { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--panel-solid); font-size: 11px; font-weight: 650; }
+.acct-steps li.active { color: var(--ink); font-weight: 600; }
+.acct-steps li.active span { background: var(--deck-accent, var(--accent)); color: var(--on-accent, #fff); }
+.acct-steps li.done { color: var(--ink-2); }
+.acct-steps li.done span { color: var(--ok); }
+.acct-question { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.acct-done { margin: 4px 0 14px; color: var(--ok); font-size: 14px; font-weight: 600; }
+.acct-foot { margin: 0; text-align: center; color: var(--ink-3); font-size: 12px; }
+@media (max-width: 640px) {
+  .acct-main { width: calc(100% - 28px); padding-top: 16px; }
+  .acct-steps li { padding: 8px 9px; gap: 5px; }
 }
 
 /* 账户统计中的书本入口沿用统计卡片样式，首页可在卡片下选择课程。 */
