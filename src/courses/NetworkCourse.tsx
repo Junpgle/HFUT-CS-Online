@@ -210,11 +210,11 @@ export default function NetworkCourse() {
       />
 
       {/* 练习页不上报目录（无侧栏），让正文占满整个版心 */}
-      <div className={`shell-body${practiceActive || onAtt ? ' no-sidebar' : ''}`}>
+      <div ref={contentRef} className={`shell-body${practiceActive || onAtt ? ' no-sidebar' : ''}`}>
         <Sidebar />
         <AnimatePresence mode="wait" initial={false} custom={dir}>
           <motion.div
-            ref={contentRef}
+            data-history-path={location.pathname}
             key={location.pathname}
             custom={dir}
             variants={{
