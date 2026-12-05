@@ -127,7 +127,7 @@ function NetPaperInner({ paper }: { paper: NetPaper }) {
 
   const historyQuestion = deepLink ? paper.questions.find((question) => question.id === deepLink) : undefined;
   const historyQuestionLabel = historyQuestion
-    ? (seqOf.get(historyQuestion.id)?.replace(/^(\\S+)\\s+(.+)$/, '$1第 $2 题') ?? `题目 ${historyQuestion.id}`)
+    ? (seqOf.get(historyQuestion.id)?.replace(/^(\S+)\s+(.+)$/, '$1第 $2 题') ?? `题目 ${historyQuestion.id}`)
     : null;
   const historyTitle = historyQuestionLabel
     ? `${paper.title} · ${historyQuestionLabel}`
