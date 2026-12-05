@@ -3,7 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { useScrollMemory } from '../lib/scrollMemory';
 import { netChapters, netPapers, netHome } from '../content/net';
-import { netHomework } from '../content/net/homework';
 import { buildSlideReview } from '../content/net/slide-review';
 import { buildNetSupplement } from '../content/net/supplement';
 import TopBar, { type CourseTab } from '../components/TopBar';
@@ -22,6 +21,7 @@ import { NET_BASE, findCourseByBase } from './registry';
 import { recordCourseView } from '../lib/recentCourses';
 import { decodeEntities } from '../lib/text';
 import { refreshHistoryTitles, useReportHistoryTitle } from '../lib/navigationHistory';
+import { resolveNetworkHistoryTitle } from '../content/net/history';
 
 /** 计网课搜索索引：各章目录 + 试卷 + 全部试题 + 总目录 */
 function buildNetIndex(): SearchIndexItem[] {
@@ -68,49 +68,6 @@ const NET_BOOK_ENTRIES: BookEntry[] = netPapers.flatMap((paper) =>
   ),
 );
 
-function resolveNetworkHistoryTitle(path: string): string | null {
-  const [pathname, rawSearch = ''] = path.split('?');
-  const match = pathname.match(/^\/net\/deck\/(ch[1-8])$/);
-  if (!match) return null;
-  const chapter = netChapters.find((item) => item.id === match[1]);
-  if (!chapter) return null;
-
-  const params = new URLSearchParams(rawSearch.split('#', 1)[0]);
-  const view = params.get('view');
-  const entries = view === 'supplement'
-    ? buildNetSupplement(chapter).toc
-    : view === 'extra'
-      ? chapter.toc
-      : buildSlideReview(chapter).chapter.toc;
-  const chapterNo = Number(match[1].slice(2));
-  const anchorId = params.get('s');
-  let topicId = anchorId;
-  let questionNo: number | null = null;
-  const homeworkMatch = anchorId?.match(/^sec-ch[1-8]-hw-(\d+)$/);
-  if (homeworkMatch) {
-    questionNo = Number(homeworkMatch[1]);
-    const question = (netHomework[chapterNo] ?? []).find((item) => item.no === questionNo);
-    if (question) topicId = question.related;
-  }
-
-  let topicTitle = '';
-  if (topicId) {
-    const index = entries.findIndex((entry) => entry.id === topicId);
-    if (index >= 0) {
-      const entry = entries[index];
-      const parent = entry.level === 3
-        ? [...entries.slice(0, index)].reverse().find((item) => item.level === 2)
-        : undefined;
-      const childTitle = decodeEntities(entry.text);
-      topicTitle = parent
-        ? `${decodeEntities(parent.text)} - ${childTitle}`
-        : childTitle;
-    }
-  }
-
-  const chapterTitle = decodeEntities(chapter.title);
-  return `计算机网络 · ${chapterTitle}${topicTitle ? ` · ${topicTitle}` : ''}${questionNo !== null ? ` · 作业第 ${questionNo} 题` : ''}`;
-}
 export default function NetworkCourse() {
   /** 后退键长按的最近记录里显示「课程名 · 页面主标题」 */
   const contentRef = useRef<HTMLDivElement>(null);
