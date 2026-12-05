@@ -456,6 +456,7 @@ export default function PracticeCard({
               type="button"
               className="ptag"
               data-deck={tagDeckKey ? tagDeckKey(t.deck) : `deck${t.deck}`}
+              data-section-id={t.sec}
               data-tip={nav.tip}
               title={nav.tip}
               onClick={() => {
