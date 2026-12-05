@@ -245,7 +245,13 @@ function anchorHistoryLabel(root: Element | null | undefined, anchorId: string):
       .replace(questionKind, '')
       .replace(/\s+/g, ' ')
       .trim();
-    return questionText ? `${label} · ${questionText.slice(0, 52)}` : label;
+    const card = target.closest<HTMLElement>('.practice-q') ?? target;
+    const relatedId = card.querySelector<HTMLElement>('.ptag[data-section-id]')?.dataset.sectionId;
+    const relatedTitle = relatedId && relatedId !== anchorId
+      ? anchorHistoryLabel(root, relatedId)
+      : null;
+    const questionLabel = questionText ? `${label} · ${questionText.slice(0, 52)}` : label;
+    return relatedTitle ? `${relatedTitle} · ${questionLabel}` : questionLabel;
   }
 
   const heading = target.matches('h1, h2, h3')
@@ -256,7 +262,25 @@ function anchorHistoryLabel(root: Element | null | undefined, anchorId: string):
   const title = (heading.querySelector<HTMLElement>('.h2-title')?.textContent
     ?? heading.textContent ?? '').replace(/\s+/g, ' ').trim();
   if (!title) return null;
-  return number ? `${number} ${title}` : title;
+  const headingLabel = number ? `${number} ${title}` : title;
+
+  // H3 是 H2 大标题下的小标题；历史记录保留完整的「大标题 - 小标题」层级。
+  if (heading.tagName === 'H3') {
+    const section = heading.closest('section');
+    const parentHeading = section
+      ? Array.from(section.children).find((element) => element.tagName === 'H2')
+      : null;
+    if (parentHeading) {
+      const parentNumber = parentHeading.querySelector<HTMLElement>('.h2-no')?.textContent?.trim();
+      const parentTitle = (parentHeading.querySelector<HTMLElement>('.h2-title')?.textContent
+        ?? parentHeading.textContent ?? '').replace(/\s+/g, ' ').trim();
+      if (parentTitle) {
+        const parentLabel = parentNumber ? `${parentNumber} ${parentTitle}` : parentTitle;
+        return `${parentLabel} - ${headingLabel}`;
+      }
+    }
+  }
+  return headingLabel;
 }
 
 function questionHistoryLabel(root: Element | null | undefined, questionId: string): string {
@@ -324,9 +348,9 @@ export function describeHistoryPath(path: string, contentRoot?: Element | null, 
   }
 
   if (section === 'deck' || section === 'unit' || section === 'chapter') {
-    const pageTitle = fromContent && !fromContent.startsWith(name)
-      ? fromContent
-      : segmentLabel(segments.slice(1), path);
+    // 优先读取章节自身明确提供的 H1，避免页面刚切换时把内部路由 ID（如 ch2）当标题。
+    const pageTitle = explicitHistoryTitle(contentRoot)
+      ?? (fromContent && !fromContent.startsWith(name) ? fromContent : segmentLabel(segments.slice(1), path));
     const anchorLabel = targetAnchorId ? anchorHistoryLabel(contentRoot, targetAnchorId) : null;
     return anchorLabel ? `${name} · ${pageTitle} · ${anchorLabel}` : `${name} · ${pageTitle}`;
   }
