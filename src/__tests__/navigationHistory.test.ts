@@ -128,6 +128,20 @@ describe('历史记录里的页面标题', () => {
     expect(describeHistoryPath('/net/practice/paper-2024', page(''))).toBe('计算机网络 · 在线练习 · 试卷');
   });
 
+
+  it('区分在线练习首页、整份试卷与定位到具体题目', () => {
+    const paperTitle = '2022-2023 学年第一学期';
+    expect(describeHistoryPath('/os/practice', page('<h1>在线练习</h1>'))).toBe('操作系统 · 在线练习首页');
+    expect(describeHistoryPath('/os/practice/paper-ac2022', page(`<h1>${paperTitle}</h1>`)))
+      .toBe(`操作系统 · 在线练习 · 试卷：${paperTitle}`);
+
+    const questionPage = page(`<h1>${paperTitle}</h1><div class="practice-q" data-qid="p1-s5"><span class="pq-kind">单选 5</span></div>`);
+    expect(describeHistoryPath('/os/practice/paper-ac2022?s=p1-s5', questionPage))
+      .toBe(`操作系统 · 在线练习 · 定位题目（单选 5） · ${paperTitle}`);
+    expect(describeHistoryPath('/os/practice/paper-ac2022?s=p1-s5', page(`<h1>${paperTitle}</h1>`)))
+      .toBe(`操作系统 · 在线练习 · 定位题目 · ${paperTitle}`);
+  });
+
   it('站点首页、账号页都有可读标题', () => {
     expect(describeHistoryPath('/', page(''))).toBe('首页');
     expect(describeHistoryPath('/account', page(''))).toBe('账号设置');
