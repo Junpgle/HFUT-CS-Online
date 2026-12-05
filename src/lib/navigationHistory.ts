@@ -233,8 +233,8 @@ function explicitHistoryTitle(root?: Element | null): string | null {
 
 function anchorHistoryLabel(root: Element | null | undefined, anchorId: string): string | null {
   if (!root) return null;
-  const target = root.ownerDocument.getElementById(anchorId);
-  if (!target || !root.contains(target)) return null;
+  const target = Array.from(root.querySelectorAll<HTMLElement>('[id]')).find((element) => element.id === anchorId);
+  if (!target) return null;
 
   const questionKind = target.querySelector<HTMLElement>('.pq-kind')?.textContent
     ?.replace(/\\s+/g, ' ').trim();
