@@ -8,6 +8,7 @@ import {
   recentHistoryEntries,
   recordHistoryEntry,
   resetHistoryPathMemory,
+  setHistoryEntryTitle,
 } from '../lib/navigationHistory';
 
 /** 造一条浏览器历史状态：react-router 把条目序号写在 history.state.idx */
@@ -85,6 +86,24 @@ describe('历史路径记忆', () => {
 });
 
 describe('后退键长按的最近记录', () => {
+  it('从试卷题目跳转知识点时，更新上一条历史记录的来源题号', () => {
+    setHistoryIndex(0);
+    recordHistoryEntry({
+      ...at('/os/practice/ac2022'),
+      state: '操作系统 · 2022-2023 学年第一学期 · 试卷 A',
+    });
+
+    setHistoryEntryTitle('操作系统 · 2022-2023 学年第一学期 · 试卷 A · 单选第 5 题');
+
+    setHistoryIndex(1);
+    recordHistoryEntry(at('/os/chapter/ch3'));
+    expect(recentHistoryEntries()[0]).toMatchObject({
+      idx: 0,
+      path: '/os/practice/ac2022',
+      title: '操作系统 · 2022-2023 学年第一学期 · 试卷 A · 单选第 5 题',
+    });
+  });
+
   it('由近及远列出已访问的页面，带标题；最多 8 条', () => {
     for (let i = 0; i <= 10; i += 1) {
       setHistoryIndex(i);
