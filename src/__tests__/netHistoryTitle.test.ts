@@ -19,7 +19,7 @@ describe('计算机网络历史记录标题', () => {
   it('作业第 6 题显示关联的大标题和小标题', () => {
     const title = networkHomeworkHistoryTitle(2, 6);
     expect(title).toContain('5. 实体、协议、服务和服务访问点');
-    expect(title).toContain('实体、协议、服务和 SAP');
+    expect(title).toContain('层、实体、协议、接口与服务访问点的辨析');
     expect(title).toContain('作业第 6 题');
   });
 
