@@ -12,20 +12,20 @@ describe('计算机网络历史记录标题', () => {
 
   it('旧讲义锚点先映射到课件主线，再显示 H2 - H3 层级', () => {
     const title = resolveNetworkHistoryTitle('/net/deck/ch2?s=sec-ch2-arch-h2');
-    expect(title).toContain('2. 计算机网络体系结构 -');
-    expect(title).toContain('实体、协议、服务和 SAP');
+    expect(title).toContain('5. 实体、协议、服务和服务访问点');
+    expect(title).toContain('层、实体、协议、接口与服务访问点的辨析');
   });
 
   it('作业第 6 题显示关联的大标题和小标题', () => {
     const title = networkHomeworkHistoryTitle(2, 6);
-    expect(title).toContain('2. 计算机网络体系结构 -');
+    expect(title).toContain('5. 实体、协议、服务和服务访问点');
     expect(title).toContain('实体、协议、服务和 SAP');
     expect(title).toContain('作业第 6 题');
   });
 
   it('作业第 8 题显示其关联的 OSI 大标题', () => {
     const title = networkHomeworkHistoryTitle(2, 8);
-    expect(title).toContain('4. OSI 参考模型');
+    expect(title).toContain('6. OSI/RM 基本概念、结构及七层功能');
     expect(title).toContain('作业第 8 题');
   });
 
