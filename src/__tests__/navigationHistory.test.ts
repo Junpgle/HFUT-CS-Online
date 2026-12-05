@@ -7,6 +7,7 @@ import {
   previousHistoryPath,
   recentHistoryEntries,
   recordHistoryEntry,
+  refreshHistoryTitles,
   resetHistoryPathMemory,
   setHistoryEntryTitle,
 } from '../lib/navigationHistory';
@@ -116,6 +117,26 @@ describe('后退键长按的最近记录', () => {
     expect(entries[7].idx).toBe(2);
   });
 
+  it('按课程目录修复旧版本保存的 ch2 和作业题标题', () => {
+    setHistoryIndex(0);
+    recordHistoryEntry({ ...at('/net/deck/ch2'), state: '计算机网络 · ch2' });
+    setHistoryIndex(1);
+    recordHistoryEntry({ ...at('/net/deck/ch2', '?s=sec-ch2-hw-6'), state: '计算机网络 · ch2' });
+    setHistoryIndex(2);
+
+    refreshHistoryTitles((path) => {
+      if (path === '/net/deck/ch2') return '计算机网络 · 计算机网络体系结构';
+      if (path === '/net/deck/ch2?s=sec-ch2-hw-6') {
+        return '计算机网络 · 计算机网络体系结构 · 2. 计算机网络体系结构 - 实体、协议、服务和 SAP · 作业第 6 题';
+      }
+      return null;
+    });
+
+    expect(recentHistoryEntries()).toEqual([
+      { idx: 1, path: '/net/deck/ch2?s=sec-ch2-hw-6', title: '计算机网络 · 计算机网络体系结构 · 2. 计算机网络体系结构 - 实体、协议、服务和 SAP · 作业第 6 题' },
+      { idx: 0, path: '/net/deck/ch2', title: '计算机网络 · 计算机网络体系结构' },
+    ]);
+  });
   it('退回历史后前进分支作废，最近记录只留当前条目之前的页', () => {
     for (const [i, path] of [[0, '/'], [1, '/net'], [2, '/net/deck/ch1']] as const) {
       setHistoryIndex(i);
