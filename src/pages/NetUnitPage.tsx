@@ -25,7 +25,8 @@ export default function NetUnitPage() {
 
 function NetUnitInner({ chapter: original }: { chapter: (typeof netChapters)[number] }) {
   const navigate = useNavigate();
-  const { state } = useLocation();
+  const location = useLocation();
+  const { state } = location;
   const toc = useToc();
   const [params] = useSearchParams();
   const requested = params.get('s');
@@ -52,7 +53,9 @@ function NetUnitInner({ chapter: original }: { chapter: (typeof netChapters)[num
   const jump = (id: string) => {
     scrollToId(id);
     toc.setActive(id);
-    navigate(`${NET_BASE}/deck/${chapter.id}?${mode === 'main' ? '' : 'view='+mode+'&'}s=${encodeURIComponent(id)}`, { replace: true, state });
+    const target = `${NET_BASE}/deck/${chapter.id}?${mode === 'main' ? '' : 'view='+mode+'&'}s=${encodeURIComponent(id)}`;
+    // 用户主动在本页切换知识点时保留独立历史条目；重复点击当前锚点不制造空记录。
+    if (`${location.pathname}${location.search}` !== target) navigate(target, { state });
   };
 
   useEffect(() => {
@@ -142,7 +145,7 @@ function NetUnitInner({ chapter: original }: { chapter: (typeof netChapters)[num
           )}
         </Fragment>
       ))}
-      {!isSupplement && <NetHomework chapterNo={chapterNo} questions={questions} />}
+      {!isSupplement && <NetHomework chapterNo={chapterNo} questions={questions} onJumpToQuestion={jump} />}
       <SectionCapsule />
     </div>
   );
