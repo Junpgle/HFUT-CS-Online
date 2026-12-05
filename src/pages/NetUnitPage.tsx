@@ -13,6 +13,7 @@ import Sections from '../components/Sections';
 import SectionCapsule from '../components/SectionCapsule';
 import { scrollToId } from '../lib/scroll';
 import { useScrollSpy } from '../lib/scrollspy';
+import { describeHistoryPath } from '../lib/navigationHistory';
 
 
 /** 「计算机网络」章节页：/net/deck/chN */
@@ -58,7 +59,7 @@ function NetUnitInner({ chapter: original }: { chapter: (typeof netChapters)[num
     const target = `${NET_BASE}/deck/${chapter.id}?${mode === 'main' ? '' : 'view='+mode+'&'}s=${encodeURIComponent(id)}`;
     // 用户主动在本页切换知识点时保留独立历史条目；重复点击当前锚点不制造空记录。
     const current = locationRef.current;
-    if (`${current.pathname}${current.search}` !== target) navigate(target, { state: current.state });
+    if (`${current.pathname}${current.search}` !== target) navigate(target, { state: describeHistoryPath(target, pageRef.current, '计算机网络') });
   };
 
   useEffect(() => {
@@ -94,7 +95,7 @@ function NetUnitInner({ chapter: original }: { chapter: (typeof netChapters)[num
   }
 
   return (
-    <div className="page" ref={pageRef} data-deck={chapter.id}>
+    <div className="page" ref={pageRef} data-deck={chapter.id} data-history-title={decodeEntities(chapter.title)}>
       <h1>{decodeEntities(chapter.title)}</h1>
       <div className="lede">
         <HtmlContent html={chapter.lede} />
