@@ -26,6 +26,8 @@ export default function NetUnitPage() {
 function NetUnitInner({ chapter: original }: { chapter: (typeof netChapters)[number] }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const locationRef = useRef(location);
+  locationRef.current = location;
   const { state } = location;
   const toc = useToc();
   const [params] = useSearchParams();
@@ -55,7 +57,8 @@ function NetUnitInner({ chapter: original }: { chapter: (typeof netChapters)[num
     toc.setActive(id);
     const target = `${NET_BASE}/deck/${chapter.id}?${mode === 'main' ? '' : 'view='+mode+'&'}s=${encodeURIComponent(id)}`;
     // 用户主动在本页切换知识点时保留独立历史条目；重复点击当前锚点不制造空记录。
-    if (`${location.pathname}${location.search}` !== target) navigate(target, { state });
+    const current = locationRef.current;
+    if (`${current.pathname}${current.search}` !== target) navigate(target, { state: current.state });
   };
 
   useEffect(() => {
