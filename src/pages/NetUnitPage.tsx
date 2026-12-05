@@ -100,19 +100,18 @@ function NetUnitInner({ chapter: original }: { chapter: (typeof netChapters)[num
       <div className="lede">
         <HtmlContent html={chapter.lede} />
       </div>
-      <nav className="review-mode-switch" aria-label="复习模式">
-        <span className="review-mode-switch-label">复习模式</span>
-        <div className="review-mode-options" role="group" aria-label="切换讲义内容">
-          {([['main','课件主线'],['supplement','历年考点与拓展'],['extra','历史原讲义']] as const).map(([value,label]) => (
-            <button key={value} className="review-mode-option" type="button" aria-pressed={mode === value}
-              onClick={() => {
-                if (mode !== value) {
-                  navigate(`${NET_BASE}/deck/${chapter.id}${value === 'main' ? '' : '?view='+value}`, {replace:true, state});
-                  window.scrollTo({top:0,behavior:'auto'});
-                }
-              }}>{label}</button>
-          ))}
-        </div>
+      <nav className="topic-map" aria-label="复习模式">
+        <span className="topic-map-label">复习模式</span>
+        {([['main','课件主线'],['supplement','历年考点与拓展'],['extra','历史原讲义']] as const).map(([value,label]) => (
+          <button key={value} className="topic-chip" type="button" aria-pressed={mode === value}
+            style={{ fontWeight: mode === value ? 700 : 400 }} onClick={() => {
+              if (mode !== value) {
+                // 使用 PUSH：浏览器后退和顶栏后退都能返回切换前的讲义模式。
+                navigate(`${NET_BASE}/deck/${chapter.id}${value === 'main' ? '' : '?view='+value}`, { state });
+                window.scrollTo({top:0,behavior:'auto'});
+              }
+            }}>{label}</button>
+        ))}
       </nav>
       <div className="callout tip">
         <p className="callout-h">{isSupplement ? '历年考点与课外拓展' : extra ? '历史原讲义（仅供对照）' : '学习范围'}</p>
