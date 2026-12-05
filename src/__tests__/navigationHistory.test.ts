@@ -139,6 +139,28 @@ describe('历史记录里的页面标题', () => {
     expect(describeHistoryPath('/os/chapter/ch5', page('<h1>设备管理</h1>'))).toBe('操作系统 · 设备管理');
   });
 
+  it('章节页的知识点和作业题锚点显示各自标题，而不是只显示章节大标题', () => {
+    const chapterPage = page(`
+      <h1>概论</h1>
+      <h2 id="sec-ch1-performance">
+        <span class="h2-no">1.</span>
+        <span class="h2-title">时延：四种时延及其区别</span>
+      </h2>
+      <h3 id="sec-ch1-hw-7">
+        <span class="pq-kind">简答 7</span>
+        <span>从差错控制、时延和资源共享 3 个方面分析分组交换。</span>
+      </h3>
+    `);
+
+    expect(describeHistoryPath('/net/deck/ch1?s=sec-ch1-performance', chapterPage))
+      .toBe('计算机网络 · 概论 · 1. 时延：四种时延及其区别');
+    expect(describeHistoryPath('/net/deck/ch1?s=sec-ch1-hw-7', chapterPage))
+      .toBe('计算机网络 · 概论 · 简答第 7 题 · 从差错控制、时延和资源共享 3 个方面分析分组交换。');
+    expect(describeHistoryPath('/os/chapter/ch3?s=sec-os-ch3-device', page(
+      '<h1>设备管理</h1><h2 id="sec-os-ch3-device"><span class="h2-title">设备分配</span></h2>',
+    ))).toBe('操作系统 · 设备管理 · 设备分配');
+  });
+
   it('课程首页标题就是课程名时显示「课程名 · 总目录」，不重复', () => {
     expect(describeHistoryPath('/os', page('<h1>操作系统</h1>'))).toBe('操作系统 · 总目录');
   });
