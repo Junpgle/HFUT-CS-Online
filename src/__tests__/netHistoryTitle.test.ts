@@ -5,6 +5,13 @@ import {
 } from '../content/net/history';
 
 describe('计算机网络历史记录标题', () => {
+  it('第1章使用2025版课件正式名称，而不是旧讲义的“概论”', () => {
+    expect(resolveNetworkHistoryTitle('/net/deck/ch1'))
+      .toBe('计算机网络 · 计算机网络概述');
+    expect(networkHomeworkHistoryTitle(1, 3))
+      .toBe('计算机网络 · 计算机网络概述 · 7. 按网络交换技术分类 ★ · 作业第 3 题');
+  });
+
   it('章节首页使用真实章节名称，不显示内部路由 ID', () => {
     expect(resolveNetworkHistoryTitle('/net/deck/ch2'))
       .toBe('计算机网络 · 计算机网络体系结构');
