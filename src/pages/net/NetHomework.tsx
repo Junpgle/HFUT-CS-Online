@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import ClearProgress from '../../components/practice/ClearProgress';
 import PracticeCard from '../../components/practice/PracticeCard';
 import { NET_BASE } from '../../courses/registry';
+import { netChapters } from '../../content/net';
 import type { PracticeQuestion } from '../../content/practice';
 import type { NetHomeworkQuestion } from '../../content/net/homework';
 import { scrollToId } from '../../lib/scroll';
