@@ -131,6 +131,25 @@ export function recordHistoryEntry(location: PathLocation) {
 }
 
 /**
+ * 按当前课程可用的权威内容索引，修复 sessionStorage 中旧版本遗留的历史标题。
+ * resolver 返回 null 表示该路径不属于当前课程或暂时无法准确识别。
+ */
+export function refreshHistoryTitles(resolver: (path: string, previousTitle: string) => string | null) {
+  const idx = currentIndex();
+  if (idx === null) return;
+  for (let i = 0; i <= idx; i += 1) {
+    const path = paths.get(i) ?? readStored(i);
+    if (!path) continue;
+    const previousTitle = titles.get(i) ?? readTitle(i) ?? '';
+    const nextTitle = resolver(path, previousTitle);
+    if (nextTitle && nextTitle !== previousTitle) {
+      titles.set(i, nextTitle);
+      writeTitle(i, nextTitle);
+    }
+  }
+}
+
+/**
  * 后退键长按弹出的最近记录：从「上一步」往前的若干条，由近及远，
  * 标题未知的条目（例如站外链接进来的那一条）不给标题，由界面按路径显示。
  */
