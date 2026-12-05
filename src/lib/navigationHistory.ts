@@ -231,6 +231,34 @@ function explicitHistoryTitle(root?: Element | null): string | null {
   return value?.replace(/\s+/g, ' ').trim() || null;
 }
 
+function anchorHistoryLabel(root: Element | null | undefined, anchorId: string): string | null {
+  if (!root) return null;
+  const target = root.ownerDocument.getElementById(anchorId);
+  if (!target || !root.contains(target)) return null;
+
+  const questionKind = target.querySelector<HTMLElement>('.pq-kind')?.textContent
+    ?.replace(/\\s+/g, ' ').trim();
+  if (questionKind) {
+    const match = questionKind.match(/^(.+?)\\s+(.+)$/);
+    const label = match ? `${match[1]}第 ${match[2]} 题` : questionKind;
+    const questionText = (target.textContent ?? '')
+      .replace(questionKind, '')
+      .replace(/\\s+/g, ' ')
+      .trim();
+    return questionText ? `${label} · ${questionText.slice(0, 52)}` : label;
+  }
+
+  const heading = target.matches('h1, h2, h3')
+    ? target
+    : target.querySelector<HTMLElement>('h1, h2, h3');
+  if (!heading) return null;
+  const number = heading.querySelector<HTMLElement>('.h2-no')?.textContent?.trim();
+  const title = (heading.querySelector<HTMLElement>('.h2-title')?.textContent
+    ?? heading.textContent ?? '').replace(/\\s+/g, ' ').trim();
+  if (!title) return null;
+  return number ? `${number} ${title}` : title;
+}
+
 function questionHistoryLabel(root: Element | null | undefined, questionId: string): string {
   const card = root
     ? Array.from(root.querySelectorAll<HTMLElement>('.practice-q[data-qid]'))
@@ -264,6 +292,7 @@ export function describeHistoryPath(path: string, contentRoot?: Element | null, 
   const queryIndex = path.indexOf('?');
   const query = queryIndex >= 0 ? path.slice(queryIndex + 1).split('#', 1)[0] : '';
   const targetQuestionId = new URLSearchParams(query).get('s');
+  const targetAnchorId = targetQuestionId;
   const name = findCourseByBase('/' + segments[0])?.name ?? courseName ?? null;
   const fromContent = contentRoot ? headingTitle(contentRoot) : null;
   if (segments.length === 0) return fromContent ?? '首页';
@@ -294,10 +323,16 @@ export function describeHistoryPath(path: string, contentRoot?: Element | null, 
       : `${name} · 在线练习 · 试卷`;
   }
 
+  if (section === 'deck' || section === 'unit' || section === 'chapter') {
+    const pageTitle = fromContent && !fromContent.startsWith(name)
+      ? fromContent
+      : segmentLabel(segments.slice(1), path);
+    const anchorLabel = targetAnchorId ? anchorHistoryLabel(contentRoot, targetAnchorId) : null;
+    return anchorLabel ? `${name} · ${pageTitle} · ${anchorLabel}` : `${name} · ${pageTitle}`;
+  }
   if (fromContent && !fromContent.startsWith(name)) return `${name} · ${fromContent}`;
   if (segments.length === 1) return fromContent && fromContent !== name ? `${name} · ${fromContent}` : `${name} · 总目录`;
   if (section === 'attachments') return `${name} · 附件`;
-  if (section === 'deck' || section === 'unit') return `${name} · ${fromContent ?? segmentLabel(segments.slice(1), path)}`;
   return fromContent ? `${name} · ${fromContent}` : `${name} · ${segmentLabel(segments.slice(1), path)}`;
 }
 
