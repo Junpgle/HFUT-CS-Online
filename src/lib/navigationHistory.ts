@@ -237,13 +237,13 @@ function anchorHistoryLabel(root: Element | null | undefined, anchorId: string):
   if (!target) return null;
 
   const questionKind = target.querySelector<HTMLElement>('.pq-kind')?.textContent
-    ?.replace(/\\s+/g, ' ').trim();
+    ?.replace(/\s+/g, ' ').trim();
   if (questionKind) {
-    const match = questionKind.match(/^(.+?)\\s+(.+)$/);
+    const match = questionKind.match(/^(.+?)\s+(.+)$/);
     const label = match ? `${match[1]}第 ${match[2]} 题` : questionKind;
     const questionText = (target.textContent ?? '')
       .replace(questionKind, '')
-      .replace(/\\s+/g, ' ')
+      .replace(/\s+/g, ' ')
       .trim();
     return questionText ? `${label} · ${questionText.slice(0, 52)}` : label;
   }
@@ -254,7 +254,7 @@ function anchorHistoryLabel(root: Element | null | undefined, anchorId: string):
   if (!heading) return null;
   const number = heading.querySelector<HTMLElement>('.h2-no')?.textContent?.trim();
   const title = (heading.querySelector<HTMLElement>('.h2-title')?.textContent
-    ?? heading.textContent ?? '').replace(/\\s+/g, ' ').trim();
+    ?? heading.textContent ?? '').replace(/\s+/g, ' ').trim();
   if (!title) return null;
   return number ? `${number} ${title}` : title;
 }
