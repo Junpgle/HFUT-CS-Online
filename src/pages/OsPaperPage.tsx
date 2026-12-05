@@ -147,6 +147,14 @@ function PaperInner({ paper }: { paper: OsPaper }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deepLink, paper.id]);
 
+  const historyQuestion = deepLink ? paper.questions.find((question) => question.id === deepLink) : undefined;
+  const historyQuestionLabel = historyQuestion
+    ? questionLabel(historyQuestion.id, historyQuestion.kind).replace(/^(\\S+)\\s+(.+)$/, '$1第 $2 题')
+    : null;
+  const historyTitle = historyQuestionLabel
+    ? `${paper.title} · ${historyQuestionLabel}`
+    : paper.title;
+
   // 滚动探测：视口顶部最近的题目序号 + 是否出现置顶按钮
   const [probe, setProbe] = useState({ idx: 0, showTop: false });
   useEffect(() => {
@@ -208,7 +216,7 @@ function PaperInner({ paper }: { paper: OsPaper }) {
   });
 
   return (
-    <div className="page practice-page">
+    <div className="page practice-page" data-history-title={historyTitle}>
       <h1>{paper.title}</h1>
       <div className="lede">
         <p>
