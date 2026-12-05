@@ -30,6 +30,16 @@ function questionLabel(qid: string, kind: OsQuizKind): string {
   return `${OS_KIND_LABEL[kind]} ${no}${sub}`;
 }
 
+
+function questionHistoryTitle(paperTitle: string, qid: string, kind: OsQuizKind): string {
+  const rawLabel = questionLabel(qid, kind);
+  const separator = rawLabel.indexOf(' ');
+  const label = separator < 0
+    ? rawLabel
+    : `${rawLabel.slice(0, separator)}第 ${rawLabel.slice(separator + 1)} 题`;
+  return `操作系统 · ${paperTitle} · ${label}`;
+}
+
 export default function OsPaperPage() {
   const { paperId } = useParams();
   const paper = osPapers.find((p) => p.id === paperId);
@@ -318,6 +328,7 @@ function PaperInner({ paper }: { paper: OsPaper }) {
                   <PracticeCard
                     quiz={q}
                     label={questionLabel(q.id, q.kind)}
+                    historyTitle={questionHistoryTitle(paper.title, q.id, q.kind)}
                     result={results[q.id]}
                     onResult={onResult}
                     tagNav={tagNav}
