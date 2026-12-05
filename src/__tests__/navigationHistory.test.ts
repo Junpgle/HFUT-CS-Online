@@ -124,23 +124,35 @@ describe('历史记录里的页面标题', () => {
     expect(describeHistoryPath('/os', page('<h1>操作系统</h1>'))).toBe('操作系统 · 总目录');
   });
 
-  it('练习页没有主标题时按路径推出', () => {
-    expect(describeHistoryPath('/net/practice/paper-2024', page(''))).toBe('计算机网络 · 在线练习 · 试卷');
+  it('练习首页、整份试卷与具体题目使用不同且准确的标题', () => {
+    const paperTitle = '2022-2023 学年第一学期 · 试卷 A';
+    expect(describeHistoryPath('/os/practice', page('<h1>在线练习</h1>')))
+      .toBe('操作系统 · 在线练习首页');
+
+    // 试卷页显式提供标题；即使动画残留节点里有「在线练习」标题，也不应覆盖试卷名。
+    expect(describeHistoryPath('/os/practice/ac2022', page(
+      '<div data-history-title="2022-2023 学年第一学期 · 试卷 A"><h1>在线练习</h1></div>',
+    ))).toBe(`操作系统 · ${paperTitle}`);
+
+    const questionPage = page(
+      `<div data-history-title="${paperTitle} · 单选第 5 题"><h1>${paperTitle}</h1></div>`,
+    );
+    expect(describeHistoryPath('/os/practice/ac2022?s=p1-s5', questionPage))
+      .toBe(`操作系统 · ${paperTitle} · 单选第 5 题`);
+
+    // 没有显式标题时，仍能从题卡题型标签或题目 ID 得到具体题号。
+    const visibleCard = page(
+      `<h1>${paperTitle}</h1><div class="practice-q" data-qid="p1-f3"><span class="pq-kind">填空 3</span></div>`,
+    );
+    expect(describeHistoryPath('/os/practice/ac2022?s=p1-f3', visibleCard))
+      .toBe(`操作系统 · ${paperTitle} · 填空第 3 题`);
+    expect(describeHistoryPath('/os/practice/ac2022?s=p1-s5', page(`<h1>${paperTitle}</h1>`)))
+      .toBe(`操作系统 · ${paperTitle} · 单选第 5 题`);
+
+    expect(describeHistoryPath('/os/practice/ac2022', page('')))
+      .toBe('操作系统 · 在线练习 · 试卷');
   });
 
-
-  it('区分在线练习首页、整份试卷与定位到具体题目', () => {
-    const paperTitle = '2022-2023 学年第一学期';
-    expect(describeHistoryPath('/os/practice', page('<h1>在线练习</h1>'))).toBe('操作系统 · 在线练习首页');
-    expect(describeHistoryPath('/os/practice/paper-ac2022', page(`<h1>${paperTitle}</h1>`)))
-      .toBe(`操作系统 · 在线练习 · 试卷：${paperTitle}`);
-
-    const questionPage = page(`<h1>${paperTitle}</h1><div class="practice-q" data-qid="p1-s5"><span class="pq-kind">单选 5</span></div>`);
-    expect(describeHistoryPath('/os/practice/paper-ac2022?s=p1-s5', questionPage))
-      .toBe(`操作系统 · 在线练习 · 定位题目（单选 5） · ${paperTitle}`);
-    expect(describeHistoryPath('/os/practice/paper-ac2022?s=p1-s5', page(`<h1>${paperTitle}</h1>`)))
-      .toBe(`操作系统 · 在线练习 · 定位题目 · ${paperTitle}`);
-  });
 
   it('站点首页、账号页都有可读标题', () => {
     expect(describeHistoryPath('/', page(''))).toBe('首页');
