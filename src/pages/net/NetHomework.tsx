@@ -3,11 +3,10 @@ import { Link } from 'react-router-dom';
 import ClearProgress from '../../components/practice/ClearProgress';
 import PracticeCard from '../../components/practice/PracticeCard';
 import { NET_BASE } from '../../courses/registry';
-import { netChapters } from '../../content/net';
 import type { PracticeQuestion } from '../../content/practice';
 import type { NetHomeworkQuestion } from '../../content/net/homework';
 import { scrollToId } from '../../lib/scroll';
-import { decodeEntities } from '../../lib/text';
+import { networkHomeworkHistoryTitle } from '../../content/net/history';
 import {
   homeworkId, loadHomeworkResults, NET_HOMEWORK_STORE_KEY,
   type HomeworkResult, type HomeworkResults,
@@ -141,22 +140,7 @@ export default function NetHomework({
             key={id}
             quiz={toPracticeQuestion(chapterNo, question)}
             label={`简答 ${question.no}`}
-            historyTitle={(() => {
-              const chapter = netChapters.find((item) => item.id === `ch${chapterNo}`);
-              let parentTitle = '';
-              let topicTitle = '';
-              for (const entry of chapter?.toc ?? []) {
-                if (entry.level === 2) parentTitle = entry.text;
-                if (entry.id === question.related) {
-                  topicTitle = entry.level === 3 && parentTitle
-                    ? `${parentTitle} - ${entry.text}`
-                    : entry.text;
-                  break;
-                }
-              }
-              const chapterTitle = chapter?.title ?? `第 ${chapterNo} 章`;
-              return `计算机网络 · ${decodeEntities(chapterTitle)}${topicTitle ? ` · ${decodeEntities(topicTitle)}` : ''} · 作业第 ${question.no} 题`;
-            })()}
+            historyTitle={networkHomeworkHistoryTitle(chapterNo, question.no)}
             result={result}
             onResult={onResult}
             tagNav={tagNav}
