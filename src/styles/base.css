@@ -2146,6 +2146,91 @@ pre.code .cl-code:empty + .cl-com {
 }
 
 /* 页脚 */
+/* 复习模式切换：独立于知识点导航，避免窄屏复用单行横滑布局 */
+.review-mode-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-width: 0;
+  margin: 0 0 26px;
+}
+.review-mode-switch-label {
+  flex: none;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.review-mode-options {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.review-mode-option {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 13px;
+  border: 1px solid color-mix(in srgb, var(--deck-accent) 18%, transparent);
+  border-radius: 999px;
+  color: var(--ink-2);
+  background: color-mix(in srgb, var(--deck-accent) 5%, transparent);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  transition: background 140ms var(--press-ease), color 140ms, transform 100ms var(--press-ease),
+    border-color 140ms;
+}
+.review-mode-option:hover {
+  color: var(--deck-accent);
+  border-color: color-mix(in srgb, var(--deck-accent) 42%, transparent);
+  box-shadow: var(--shadow-1);
+  transform: translateY(-1px);
+}
+.review-mode-option[aria-pressed="true"] {
+  color: var(--deck-accent);
+  border-color: color-mix(in srgb, var(--deck-accent) 42%, transparent);
+  background: color-mix(in srgb, var(--deck-accent) 12%, transparent);
+  font-weight: 700;
+}
+.review-mode-option:focus-visible {
+  outline: 2px solid var(--deck-accent);
+  outline-offset: 3px;
+}
+.review-mode-option:active {
+  transform: scale(0.97);
+}
+@media (max-width: 640px) {
+  .review-mode-switch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .review-mode-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .review-mode-option {
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    padding: 7px 8px;
+    white-space: normal;
+    text-align: center;
+  }
+  .review-mode-option:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(100%, 190px);
+  }
+}
+
 /* 本讲知识点导航卡：由目录 level-2 生成的可点标签，进页先给一张全讲地图 */
 .topic-map {
   display: flex;
