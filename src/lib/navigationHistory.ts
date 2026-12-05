@@ -223,6 +223,41 @@ function segmentLabel(segments: string[], path: string): string {
  * 保证每条记录都有标题（站外链接进来的旧条目也能认出来）。
  * courseName 是调用方已知的课程名：按路径查不到课程（如课程只挂在别的前缀下）时用它拼标题。
  */
+function explicitHistoryTitle(root?: Element | null): string | null {
+  if (!root) return null;
+  const own = root.getAttribute('data-history-title');
+  const nested = root.querySelector<HTMLElement>('[data-history-title]')?.dataset.historyTitle;
+  const value = own || nested;
+  return value?.replace(/\\s+/g, ' ').trim() || null;
+}
+
+function questionHistoryLabel(root: Element | null | undefined, questionId: string): string {
+  const card = root
+    ? Array.from(root.querySelectorAll<HTMLElement>('.practice-q[data-qid]'))
+        .find((item) => item.dataset.qid === questionId)
+    : undefined;
+  const visibleLabel = card?.querySelector('.pq-kind')?.textContent?.replace(/\\s+/g, ' ').trim();
+  if (visibleLabel) {
+    const match = visibleLabel.match(/^(.+?)\\s+(.+)$/);
+    return match ? `${match[1]}第 ${match[2]} 题` : visibleLabel;
+  }
+
+  // 题卡尚未渲染时，按各课程共用的原卷题号格式直接解出题型与序号。
+  const idMatch = questionId.match(/^[a-z]\\d+-([a-z])(\\d+)(?:-(\\d+))?$/);
+  const simpleMatch = questionId.match(/^([smjfe])(\\d+)$/);
+  const kindCode = idMatch?.[1] ?? simpleMatch?.[1];
+  const number = idMatch ? `${idMatch[2]}${idMatch[3] ? `-${idMatch[3]}` : ''}` : simpleMatch?.[2];
+  const kindNames: Record<string, string> = { s: '单选', m: '多选', j: '判断', f: '填空', e: '解答' };
+  return kindCode && number && kindNames[kindCode]
+    ? `${kindNames[kindCode]}第 ${number} 题`
+    : `题目 ${questionId}`;
+}
+
+/**
+ * 按路径推出一个能看懂的页面标题，供后退键长按菜单使用。
+ * contentRoot 是当前路由对应的内容区；有明确标题时优先使用，否则读取主标题或按路径推断。
+ * courseName 是调用方已知的课程名：按路径查不到课程时用它拼标题。
+ */
 export function describeHistoryPath(path: string, contentRoot?: Element | null, courseName?: string): string {
   const pathOnly = path.split(/[?#]/, 1)[0];
   const segments = pathOnly.split('/').filter(Boolean);
@@ -230,7 +265,6 @@ export function describeHistoryPath(path: string, contentRoot?: Element | null, 
   const query = queryIndex >= 0 ? path.slice(queryIndex + 1).split('#', 1)[0] : '';
   const targetQuestionId = new URLSearchParams(query).get('s');
   const name = findCourseByBase('/' + segments[0])?.name ?? courseName ?? null;
-  // 内容区的主标题：章节页是本章标题，试卷页是试卷名称。
   const fromContent = contentRoot ? headingTitle(contentRoot) : null;
   if (segments.length === 0) return fromContent ?? '首页';
   if (segments[0] === 'account') return segments.length === 1 ? '账号设置' : '找回密码';
@@ -238,24 +272,25 @@ export function describeHistoryPath(path: string, contentRoot?: Element | null, 
 
   const section = segments[1];
   if (section === 'practice') {
-    // 练习首页、整份试卷、从搜索结果定位到具体题目是三种不同的历史位置。
     if (segments.length === 2) return `${name} · 在线练习首页`;
     if (segments[2] === 'wrongbook') return `${name} · 错题本`;
     if (segments[2] === 'favorites') return `${name} · 收藏本`;
 
-    const paperTitle = fromContent && !fromContent.startsWith(name) ? fromContent : '';
+    // 试卷页由页面本身提供准确标题，避免把旧页面残留的「在线练习」误认成试卷名。
+    const explicitTitle = explicitHistoryTitle(contentRoot);
+    if (explicitTitle) return `${name} · ${explicitTitle}`;
+
+    const paperTitle = fromContent && fromContent !== '在线练习' && !fromContent.startsWith(name)
+      ? fromContent
+      : '';
     if (targetQuestionId) {
-      // 深链题目可能在首次上报标题时尚未渲染；MutationObserver 会在题卡出现后补上具体题号。
-      const targetCard = contentRoot
-        ? Array.from(contentRoot.querySelectorAll<HTMLElement>('.practice-q[data-qid]'))
-            .find((card) => card.dataset.qid === targetQuestionId)
-        : undefined;
-      const targetLabel = targetCard?.querySelector('.pq-kind')?.textContent?.replace(/\s+/g, ' ').trim();
-      const targetContext = targetLabel ? `（${targetLabel}）` : '';
-      return `${name} · 在线练习 · 定位题目${targetContext}${paperTitle ? ` · ${paperTitle}` : ''}`;
+      const questionLabel = questionHistoryLabel(contentRoot, targetQuestionId);
+      return paperTitle
+        ? `${name} · ${paperTitle} · ${questionLabel}`
+        : `${name} · 在线练习 · ${questionLabel}`;
     }
     return paperTitle
-      ? `${name} · 在线练习 · 试卷：${paperTitle}`
+      ? `${name} · ${paperTitle}`
       : `${name} · 在线练习 · 试卷`;
   }
 
@@ -287,18 +322,27 @@ export function useReportHistoryTitle(ref: React.RefObject<HTMLElement | null>, 
     if (!root) return;
     let current = '';
     const report = () => {
-      // 页面没标题元素时（数据未加载 / 占满版心）按路径推出
-      const content = root.querySelector('h1, h2, h3') ? root : null;
-      const title = describeHistoryPath(pathname + search + hash, content, nameRef.current);
+      // 只读取与当前 pathname 对应的路由节点。AnimatePresence mode="wait" 切页时，
+      // 旧页面可能还在退出动画中，不能把它的标题写进新页面的历史记录。
+      const pageRoot = Array.from(root.querySelectorAll<HTMLElement>('[data-history-path]'))
+        .find((page) => page.dataset.historyPath === pathname);
+      if (!pageRoot) return;
+      const title = describeHistoryPath(pathname + search + hash, pageRoot, nameRef.current);
       if (!title || title === current) return;
       current = title;
       setHistoryEntryTitle(title);
       recordHistoryEntry({ pathname, search, hash, state: title });
     };
     report();
-    // 挂在根节点上而不是标题上：数据到了标题才出现、转场时新旧两页短暂并存，都要能收到
+    // 稳定容器跨路由保留；等待新路由节点挂载，并监听题目深链标题的变化。
     const observer = new MutationObserver(report);
-    observer.observe(root, { childList: true, characterData: true, subtree: true });
+    observer.observe(root, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-history-title'],
+    });
     return () => observer.disconnect();
   }, [ref, pathname, search, hash]);
 }
