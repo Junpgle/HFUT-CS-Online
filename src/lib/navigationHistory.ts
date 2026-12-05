@@ -303,9 +303,18 @@ export function describeHistoryPath(path: string, contentRoot?: Element | null, 
 
 /** 路由 state 里记下当前条目的页面标题（history.replaceState 写进当前条目） */
 export function setHistoryEntryTitle(title: string) {
+  const normalized = title.trim();
+  if (!normalized) return;
   const state = window.history.state;
-  if (!state || typeof state !== 'object') return;
-  window.history.replaceState({ ...state, histTitle: title }, '');
+  if (state && typeof state === 'object') {
+    window.history.replaceState({ ...state, histTitle: normalized }, '');
+  }
+  // 进入知识点页后，最近记录列表展示的是刚离开的试卷条目；必须同步更新持久化标题。
+  const idx = currentIndex();
+  if (idx !== null) {
+    titles.set(idx, normalized);
+    writeTitle(idx, normalized);
+  }
 }
 
 /**
