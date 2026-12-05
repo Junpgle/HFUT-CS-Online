@@ -228,7 +228,7 @@ function explicitHistoryTitle(root?: Element | null): string | null {
   const own = root.getAttribute('data-history-title');
   const nested = root.querySelector<HTMLElement>('[data-history-title]')?.dataset.historyTitle;
   const value = own || nested;
-  return value?.replace(/\\s+/g, ' ').trim() || null;
+  return value?.replace(/\s+/g, ' ').trim() || null;
 }
 
 function questionHistoryLabel(root: Element | null | undefined, questionId: string): string {
@@ -236,15 +236,15 @@ function questionHistoryLabel(root: Element | null | undefined, questionId: stri
     ? Array.from(root.querySelectorAll<HTMLElement>('.practice-q[data-qid]'))
         .find((item) => item.dataset.qid === questionId)
     : undefined;
-  const visibleLabel = card?.querySelector('.pq-kind')?.textContent?.replace(/\\s+/g, ' ').trim();
+  const visibleLabel = card?.querySelector('.pq-kind')?.textContent?.replace(/\s+/g, ' ').trim();
   if (visibleLabel) {
-    const match = visibleLabel.match(/^(.+?)\\s+(.+)$/);
+    const match = visibleLabel.match(/^(.+?)\s+(.+)$/);
     return match ? `${match[1]}第 ${match[2]} 题` : visibleLabel;
   }
 
   // 题卡尚未渲染时，按各课程共用的原卷题号格式直接解出题型与序号。
-  const idMatch = questionId.match(/^[a-z]\\d+-([a-z])(\\d+)(?:-(\\d+))?$/);
-  const simpleMatch = questionId.match(/^([smjfe])(\\d+)$/);
+  const idMatch = questionId.match(/^[a-z]\d+-([a-z])(\d+)(?:-(\d+))?$/);
+  const simpleMatch = questionId.match(/^([smjfe])(\d+)$/);
   const kindCode = idMatch?.[1] ?? simpleMatch?.[1];
   const number = idMatch ? `${idMatch[2]}${idMatch[3] ? `-${idMatch[3]}` : ''}` : simpleMatch?.[2];
   const kindNames: Record<string, string> = { s: '单选', m: '多选', j: '判断', f: '填空', e: '解答' };
