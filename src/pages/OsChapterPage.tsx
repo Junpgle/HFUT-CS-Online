@@ -29,7 +29,7 @@ function ChapterInner({ chapter }: { chapter: OsChapter }) {
   const jump = (id: string) => {
     scrollToId(id);
     toc.setActive(id); // 立即高亮，不等滚动事件
-    navigate(`${OS_BASE}/chapter/${chapter.id}?s=${id}`, { replace: true });
+    if (section !== id) navigate(`${OS_BASE}/chapter/${chapter.id}?s=${encodeURIComponent(id)}`);
   };
 
   // 上报目录到外壳侧栏
