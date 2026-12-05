@@ -161,6 +161,36 @@ describe('历史记录里的页面标题', () => {
     ))).toBe('操作系统 · 设备管理 · 设备分配');
   });
 
+  it('章节历史标题按大标题 - 小标题显示，作业题同时保留关联知识点', () => {
+    const chapterPage = page(`
+      <div data-history-title="计算机网络体系结构">
+        <h1>计算机网络体系结构</h1>
+        <section>
+          <h2 id="sec-ch2-arch">
+            <span class="h2-no">2.</span>
+            <span class="h2-title">计算机网络体系结构</span>
+          </h2>
+          <h3 id="sec-ch2-arch-h2">实体、协议、服务和 SAP</h3>
+          <div class="practice-q">
+            <h3 id="sec-ch2-hw-6">
+              <span class="pq-kind">简答 6</span>
+              协议与服务有何区别？有何关系？
+            </h3>
+            <div class="pq-tags">
+              <button class="ptag" data-section-id="sec-ch2-arch-h2">实体、协议、服务和 SAP</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    `);
+
+    expect(describeHistoryPath('/net/deck/ch2', chapterPage))
+      .toBe('计算机网络 · 计算机网络体系结构');
+    expect(describeHistoryPath('/net/deck/ch2?s=sec-ch2-arch-h2', chapterPage))
+      .toBe('计算机网络 · 计算机网络体系结构 · 2. 计算机网络体系结构 - 实体、协议、服务和 SAP');
+    expect(describeHistoryPath('/net/deck/ch2?s=sec-ch2-hw-6', chapterPage))
+      .toBe('计算机网络 · 计算机网络体系结构 · 2. 计算机网络体系结构 - 实体、协议、服务和 SAP · 简答第 6 题 · 协议与服务有何区别？有何关系？');
+  });
   it('课程首页标题就是课程名时显示「课程名 · 总目录」，不重复', () => {
     expect(describeHistoryPath('/os', page('<h1>操作系统</h1>'))).toBe('操作系统 · 总目录');
   });
