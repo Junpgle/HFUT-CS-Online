@@ -149,7 +149,7 @@ function PaperInner({ paper }: { paper: OsPaper }) {
 
   const historyQuestion = deepLink ? paper.questions.find((question) => question.id === deepLink) : undefined;
   const historyQuestionLabel = historyQuestion
-    ? questionLabel(historyQuestion.id, historyQuestion.kind).replace(/^(\\S+)\\s+(.+)$/, '$1第 $2 题')
+    ? questionLabel(historyQuestion.id, historyQuestion.kind).replace(/^(\S+)\s+(.+)$/, '$1第 $2 题')
     : null;
   const historyTitle = historyQuestionLabel
     ? `${paper.title} · ${historyQuestionLabel}`
