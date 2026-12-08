@@ -6,6 +6,7 @@ import { syncManager, useSync } from '../lib/sync';
 import type { SyncStatus } from '../lib/sync';
 import { buildSecuritySetup, SECURITY_QUESTIONS, validateSecurityInput } from '../lib/account/security';
 import { IconChevronDown, IconUser, IconX } from './icons';
+import { GlassInput, GlassButton } from './liquid-glass';
 import AccountSyncPanel from './AccountSyncPanel';
 
 type AuthMode = 'signin' | 'signup';
@@ -150,10 +151,12 @@ export default function AccountButton() {
 
   return (
     <>
-      <div className="topbar-ctl nav-pill account-wrap" ref={wrapRef}>
-        <button
-          type="button"
-          className="account-btn"
+      {/* 外壳只负责定位（下拉菜单相对它展开）。不要再带 nav-pill/topbar-ctl：
+          那层胶囊自带 32px 高、12px 内距和圆角，会在玻璃按钮下面露出第二重轮廓 */}
+      <div className="account-wrap" ref={wrapRef}>
+        <GlassButton
+          size="sm"
+          className="account-btn account-glass"
           aria-haspopup="dialog"
           aria-expanded={user ? menuOpen : undefined}
           aria-label={user ? `${accountName}，${syncStatusText || '已登录'}` : '登录账号'}
@@ -163,7 +166,7 @@ export default function AccountButton() {
           <IconUser size={17} />
           {!user && <span className="account-label">登录</span>}
           {user && <span className={`account-dot ${dotStatus}`} aria-hidden="true" />}
-        </button>
+        </GlassButton>
 
         <AnimatePresence>
           {menuOpen && user && (
@@ -228,7 +231,7 @@ export default function AccountButton() {
                 <form className="auth-form" onSubmit={submit}>
                   <label className="auth-field">
                     <span>邮箱</span>
-                    <input
+                    <GlassInput
                       type="email"
                       name="email"
                       autoComplete="email"
@@ -237,11 +240,14 @@ export default function AccountButton() {
                       onChange={(e) => setEmail(e.target.value)}
                       required
                       autoFocus
+                      size="md"
+                      className="auth-glass-input"
+                      clearLabel="清空邮箱"
                     />
                   </label>
                   <label className="auth-field">
                     <span>密码</span>
-                    <input
+                    <GlassInput
                       type="password"
                       name="password"
                       autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
@@ -249,6 +255,9 @@ export default function AccountButton() {
                       onChange={(e) => setPassword(e.target.value)}
                       minLength={6}
                       required
+                      size="md"
+                      className="auth-glass-input"
+                      clearable={false}
                     />
                   </label>
 
@@ -304,9 +313,9 @@ export default function AccountButton() {
                         忘记密码？
                       </button>
                     )}
-                    <button type="submit" className="btn" disabled={busy}>
+                    <GlassButton size="sm" type="submit" disabled={busy} material="tinted" className="auth-submit">
                       {busy ? '请稍候…' : mode === 'signin' ? '登录' : '创建账号'}
-                    </button>
+                    </GlassButton>
                   </div>
                 </form>
               </motion.div>
