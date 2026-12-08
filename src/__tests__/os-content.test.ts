@@ -56,6 +56,16 @@ describe('操作系统课件内容', () => {
     }
   });
 
+  it('多消费者广播式消费题解保证每个消费者恰好收到每条消息一次', () => {
+    const section = osChapters[1].sections.find((s) => s.id === 'sec-ch2-classic');
+    const content = JSON.stringify(section);
+    expect(content).toContain('items[i]');
+    expect(content).toContain('remaining[slot] := M');
+    expect(content).toContain('out[i]');
+    expect(content).toContain('remaining[slot] = 0');
+    expect(content).not.toContain('留给大家课后解决');
+  });
+
   it('纯文本渲染字段（标题 / 目录 / heading）不残留 HTML 实体', () => {
     const plain: string[] = [];
     for (const c of osChapters) {
