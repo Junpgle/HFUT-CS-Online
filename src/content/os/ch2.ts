@@ -617,7 +617,7 @@ Producer:
           </div>
           <div class="callout key">
             <p class="callout-h">要点</p>
-            <p>对资源信号量（empty/full）的 wait 必须放在对互斥信号量（mutex）的 wait <strong>之前</strong>——先申请资源、后加锁；顺序颠倒会在资源不足时持有锁等待，造成死锁。</p>
+            <p>对资源信号量的 wait 必须放在对互斥信号量（mutex）的 wait <strong>之前</strong>——标准生产者-消费者模型中是 <code>empty/full</code>，本题的广播式消费模型中是 <code>empty/items[i]</code>。先申请资源、后加锁；顺序颠倒会在资源不足时持有锁等待，造成死锁。</p>
           </div>
           <h3 id="sec-ch2-classic-h2">读者-写者问题</h3>
           <p>多个读者、多个写者共享资源（例如文件、数据等）：允许多个读者同时访问资源，写者写时不允许其他进程读或写（互斥访问资源）。</p>
