@@ -125,25 +125,8 @@ function NetPaperInner({ paper }: { paper: NetPaper }) {
     return m;
   }, [paper]);
 
-  const questionHistoryTitle = (qid: string) => {
-    const rawLabel = seqOf.get(qid) ?? `题目 ${qid}`;
-    const separator = rawLabel.indexOf(' ');
-    const label = separator < 0
-      ? rawLabel
-      : `${rawLabel.slice(0, separator)}第 ${rawLabel.slice(separator + 1)} 题`;
-    return `计算机网络 · ${paper.title} · ${label}`;
-  };
-
-  const historyQuestion = deepLink ? paper.questions.find((question) => question.id === deepLink) : undefined;
-  const historyQuestionLabel = historyQuestion
-    ? (seqOf.get(historyQuestion.id)?.replace(/^(\S+)\s+(.+)$/, '$1第 $2 题') ?? `题目 ${historyQuestion.id}`)
-    : null;
-  const historyTitle = historyQuestionLabel
-    ? `${paper.title} · ${historyQuestionLabel}`
-    : paper.title;
-
   return (
-    <div className="page practice-page" data-history-title={historyTitle}>
+    <div className="page practice-page">
       <div className="net-paper-head">
         <h1>{paper.title}</h1>
         <p className="net-paper-sub">
@@ -238,7 +221,6 @@ function NetPaperInner({ paper }: { paper: NetPaper }) {
                       key={qid}
                       quiz={q}
                       label={seqOf.get(qid) ?? qid}
-                      historyTitle={questionHistoryTitle(qid)}
                       result={results[`${paper.id}:${qid}`]}
                       onResult={onResult}
                       tagNav={tagNav}

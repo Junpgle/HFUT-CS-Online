@@ -310,11 +310,8 @@ button {
   position: absolute;
   top: calc(100% + 10px);
   z-index: 95;
-  width: 320px;
+  width: 288px;
   max-width: calc(100vw - 24px);
-  max-height: min(36vh, 320px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
   padding: 6px;
   display: flex;
   flex-direction: column;
@@ -349,9 +346,9 @@ button {
 }
 .history-item-title {
   display: block;
-  line-height: 1.45;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
   .back-nav > .topbar-up::after,

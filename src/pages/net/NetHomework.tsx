@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import ClearProgress from '../../components/practice/ClearProgress';
 import PracticeCard from '../../components/practice/PracticeCard';
@@ -6,8 +7,6 @@ import { NET_BASE } from '../../courses/registry';
 import { netChapters } from '../../content/net';
 import type { PracticeQuestion } from '../../content/practice';
 import type { NetHomeworkQuestion } from '../../content/net/homework';
-import { scrollToId } from '../../lib/scroll';
-import { networkHomeworkHistoryTitle } from '../../content/net/history';
 import {
   homeworkId, loadHomeworkResults, NET_HOMEWORK_STORE_KEY,
   type HomeworkResult, type HomeworkResults,
@@ -37,12 +36,11 @@ function toPracticeQuestion(chapterNo: number, q: NetHomeworkQuestion): Practice
 export default function NetHomework({
   chapterNo,
   questions,
-  onJumpToQuestion,
 }: {
   chapterNo: number;
   questions: NetHomeworkQuestion[];
-  onJumpToQuestion?: (id: string) => void;
 }) {
+  const reducedMotion = useReducedMotion();
   const [results, setResults] = useState<HomeworkResults>(() => loadHomeworkResults());
 
   useEffect(() => {
@@ -73,11 +71,11 @@ export default function NetHomework({
     });
   };
 
-  const jumpToQuestion = (no: number) => {
-    const id = `sec-ch${chapterNo}-hw-${no}`;
-    if (onJumpToQuestion) onJumpToQuestion(id);
-    else scrollToId(id);
-  };
+  const jumpToQuestion = (no: number) =>
+    document.getElementById(`sec-ch${chapterNo}-hw-${no}`)?.scrollIntoView({
+      behavior: reducedMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
 
   const tagNav = (tag: { deck: number; sec: string; text: string }) => ({
     href: `${NET_BASE}/deck/ch${tag.deck}?s=${tag.sec}`,
@@ -141,7 +139,6 @@ export default function NetHomework({
             key={id}
             quiz={toPracticeQuestion(chapterNo, question)}
             label={`简答 ${question.no}`}
-            historyTitle={networkHomeworkHistoryTitle(chapterNo, question.no)}
             result={result}
             onResult={onResult}
             tagNav={tagNav}

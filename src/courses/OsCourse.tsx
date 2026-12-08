@@ -182,11 +182,11 @@ export default function OsCourse() {
       />
 
       {/* 练习页不上报目录（无侧栏），让正文占满整个版心 */}
-      <div ref={contentRef} className={`shell-body${onPractice || onAtt ? ' no-sidebar' : ''}`}>
+      <div className={`shell-body${onPractice || onAtt ? ' no-sidebar' : ''}`}>
         <Sidebar />
         <AnimatePresence mode="wait" initial={false} custom={dir}>
           <motion.div
-            data-history-path={location.pathname}
+            ref={contentRef}
             key={location.pathname}
             custom={dir}
             variants={{
