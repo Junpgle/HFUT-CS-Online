@@ -548,8 +548,71 @@ Parend</code></pre>
               <li><strong>调整生产者 wait 顺序</strong>（先 wait(mutex) 后 wait(empty)）：若缓冲池已满，生产者持有 mutex 再等待 empty，消费者因拿不到 mutex 而无法消费——<strong>死锁</strong>；</li>
               <li><strong>调整消费者 wait 顺序</strong>（先 wait(mutex) 后 wait(full)）：同理，缓冲池空时消费者持有 mutex 等待 full，生产者无法进入——死锁；</li>
               <li><strong>调整 signal 顺序</strong>：signal 的先后次序只影响等待队列的次序，不影响正确性（signal(mutex) 与 signal(empty/full) 交换无碍）；</li>
-              <li><strong>每个消费者消费每个消息 1 次</strong>：留给大家课后解决。</li>
+              <li><strong>每个消费者消费每个消息 1 次</strong>：这是「广播式消费」，不是多个消费者竞争取走一条消息；需要为每个消费者分别发送消息通知，并等所有消费者完成消费后才能复用缓冲槽，详见下方课后题解。</li>
             </ul>
+          </div>
+          <div class="callout key">
+            <p class="callout-h">课后题解：广播式消费（每条消息送达每个消费者一次）</p>
+            <p><strong>题意辨析</strong>：这里不是「多个消费者竞争同一批消息」——一条消息被其中一个消费者取走即可；而是<strong>每条消息都必须分别交给所有消费者，每个消费者恰好处理一次</strong>。因此，不能继续让所有消费者共用一个 <code>full</code> 和一个 <code>out</code>：一次 <code>wait(full)</code> 只会消耗一个满缓冲区计数，共享 <code>out</code> 也只会把该消息分配给一个消费者。</p>
+            <p><strong>设计思路</strong>：为每个消费者设置独立的消息计数信号量 <code>items[i]</code>，每生产一条消息，就分别向所有消费者各发送一次通知；每个消费者使用自己的读取指针 <code>out[i]</code>，按顺序读取每条消息。再用 <code>remaining[j]</code> 记录缓冲槽 <code>j</code> 还有多少个消费者尚未完成这条消息的消费，只有计数降为 0，才能把该槽归还给生产者。</p>
+            <table class="tbl">
+              <thead><tr><th>变量 / 信号量</th><th>初值</th><th>作用</th></tr></thead>
+              <tbody>
+                <tr><td><code>empty</code></td><td><code>N</code></td><td>当前空闲缓冲槽数量</td></tr>
+                <tr><td><code>mutex</code></td><td><code>1</code></td><td>保护缓冲区、写入指针和各槽的剩余消费人数</td></tr>
+                <tr><td><code>items[i]</code></td><td><code>0</code></td><td>只属于消费者 <code>i</code>，表示它还有多少条消息待消费</td></tr>
+                <tr><td><code>remaining[j]</code></td><td>写入时设为 <code>M</code></td><td>缓冲槽 <code>j</code> 尚未完成消费的消费者数量</td></tr>
+                <tr><td><code>out[i]</code></td><td><code>0</code></td><td>消费者 <code>i</code> 自己的读取指针；每个消费者各自维护</td></tr>
+              </tbody>
+            </table>
+            <p>设缓冲池容量为 <code>N</code>，消费者数量为 <code>M</code>；<code>Buffer[0..N-1]</code> 是循环缓冲区，<code>in</code> 是生产者写入指针，<code>out[i]</code> 是消费者 <code>i</code> 的私有读取指针。</p>
+            <pre class="code"><code>VAR empty, mutex : semaphore := N, 1;
+    items : array[0..M-1] of semaphore := 0, ..., 0;
+    in : integer := 0;
+    remaining : array[0..N-1] of integer;
+    Buffer : array[0..N-1] of item;
+
+Producer:
+  repeat
+      produce an item in nextp;
+      wait(empty);                       // 至少有一个空槽
+      wait(mutex);
+      slot := in;
+      Buffer[slot] := nextp;
+      remaining[slot] := M;              // M 个消费者都尚未完成此消息
+      in := (in + 1) mod N;
+      for i := 0 to M-1 do
+          signal(items[i]);              // 给每个消费者各发一份通知
+      signal(mutex);
+  until false</code></pre>
+            <pre class="code"><code>Consumer_i:
+  out[i] := 0;
+  repeat
+      wait(items[i]);                    // 只等待发给自己的消息
+      wait(mutex);
+      slot := out[i];
+      nextc := Buffer[slot];             // 先复制到本消费者的局部变量
+      out[i] := (out[i] + 1) mod N;
+      signal(mutex);
+
+      consume(nextc);                    // 在互斥区外处理，不阻塞其他消费者
+
+      wait(mutex);
+      remaining[slot] := remaining[slot] - 1;
+      if (remaining[slot] = 0)
+          signal(empty);                 // 所有消费者都完成后才释放槽位
+      signal(mutex);
+  until false</code></pre>
+            <p><strong>为什么能保证「每个消费者、每条消息，恰好一次」？</strong></p>
+            <ol>
+              <li><strong>不会漏掉消费者</strong>：每生产一条消息，生产者对每个 <code>items[i]</code> 恰好执行一次 <code>signal</code>，所以每个消费者都会得到一个对应的通知。</li>
+              <li><strong>不会重复读取</strong>：每个消费者只消费自己的 <code>items[i]</code>，并且只推进自己的 <code>out[i]</code>；每个通知对应读取队列中的下一条消息，不会和其他消费者争抢同一个读取位置。</li>
+              <li><strong>不会提前覆盖</strong>：消息写入时 <code>remaining[slot] = M</code>；每个消费者完成处理后只将它减 1。只有最后一个消费者把它减到 0 时，才执行 <code>signal(empty)</code>，生产者才能重新使用该槽。</li>
+              <li><strong>并发访问安全</strong>：<code>mutex</code> 保护写入、读取指针相关状态及 <code>remaining</code> 的修改；<code>wait(empty)</code> 和 <code>wait(items[i])</code> 均在申请 <code>mutex</code> 之前，避免持锁等待资源造成死锁。</li>
+            </ol>
+            <p><strong>举例</strong>：有 3 个消费者 C1、C2、C3，生产者写入消息 A 后令 <code>remaining[A] = 3</code>，并分别通知 C1、C2、C3。C1 完成后计数变为 2，C2 完成后变为 1，C3 完成后变为 0，此时 A 对应的缓冲槽才重新计入 <code>empty</code>。无论三个消费者执行快慢如何，A 都会被三者各处理一次。</p>
+            <p><strong>有限消息流的结束</strong>：如果总消息数 <code>K</code> 已知，每个消费者循环恰好 <code>K</code> 次即可；如果消息数未知，则在生产结束时再写入一条结束标记 <code>END</code>，并像普通消息一样令 <code>remaining[slot] = M</code>、分别通知所有消费者。每个消费者收到并确认该标记后退出。</p>
+            <p><strong>适用前提</strong>：消费者集合固定，所有消费者都会持续运行并最终完成收到的消息；若允许消费者中途崩溃、动态加入或退出，还需要额外的注册、超时与重试机制，不能只靠上述计数器解决。</p>
           </div>
           <div class="callout key">
             <p class="callout-h">要点</p>
