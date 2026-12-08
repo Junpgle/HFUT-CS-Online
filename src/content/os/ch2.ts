@@ -569,6 +569,7 @@ Parend</code></pre>
             <pre class="code"><code>VAR empty, mutex : semaphore := N, 1;
     items : array[0..M-1] of semaphore := 0, ..., 0;
     in : integer := 0;
+    out : array[0..M-1] of integer := 0, ..., 0; // 每个消费者只使用自己的 out[i]
     remaining : array[0..N-1] of integer;
     Buffer : array[0..N-1] of item;
 
