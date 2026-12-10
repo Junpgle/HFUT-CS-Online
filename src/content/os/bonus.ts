@@ -212,14 +212,32 @@ const ch: OsChapter = {
             </table>
             <p>(1) T0 时刻的安全性；(2) P1 请求资源：P1 发出请求向量 Request1(1, 0, 2)，系统按银行家算法进行检查。</p>
           </div>
+          <p><strong>(1) T0 时刻安全性</strong>：初始化 Work=(3,3,2)，依次选取 Need ≤ Work 的未完成进程。每次模拟完成后，Work 增加该进程的 Allocation，而非 Max。</p>
+          <table class="tbl">
+            <thead><tr><th>进程</th><th>Work</th><th>Need</th><th>Allocation</th><th>新 Work</th></tr></thead>
+            <tbody>
+              <tr><td>P1</td><td>3 3 2</td><td>1 2 2</td><td>2 0 0</td><td>5 3 2</td></tr>
+              <tr><td>P3</td><td>5 3 2</td><td>0 1 1</td><td>2 1 1</td><td>7 4 3</td></tr>
+              <tr><td>P4</td><td>7 4 3</td><td>4 3 1</td><td>0 0 2</td><td>7 4 5</td></tr>
+              <tr><td>P0</td><td>7 4 5</td><td>7 4 3</td><td>0 1 0</td><td>7 5 5</td></tr>
+              <tr><td>P2</td><td>7 5 5</td><td>6 0 0</td><td>3 0 2</td><td>10 5 7</td></tr>
+            </tbody>
+          </table>
+          <p>所有进程均能模拟完成，故 T0 安全，安全序列之一为 ⟨P1, P3, P4, P0, P2⟩。</p>
           <p><strong>(2) 的检查过程</strong>：</p>
           <ol>
             <li>① Request1(1, 0, 2) ≤ Need1(1, 2, 2)；</li>
             <li>② Request1(1, 0, 2) ≤ Available(3, 3, 2)；</li>
-            <li>③ 系统先假定可为 P1 分配资源，并修改 Available、Allocation1 和 Need1 向量，由此形成的资源变化情况如图中的圆括号所示；</li>
+            <li>③ 系统先假定可为 P1 分配资源，并修改 Available、Allocation1 和 Need1 向量，具体变化见下文；</li>
             <li>④ 再利用安全性算法检查此时系统是否安全。</li>
           </ol>
           <p>预分配后 Available = (2, 3, 0)、Allocation1 = (3, 0, 2)、Need1 = (0, 2, 0)，按安全性算法逐个找 Need ≤ Work 的进程推进（P1 → P3 → P4 → P0 → P2），Finish 全为 true，系统仍处于安全状态，可以正式分配。</p>
+          <p><strong>课件延伸请求：</strong>若 P1 获批后 P4 请求 (3,3,0)，因 Available=(2,3,0) 中 A 不足而等待；随后 P0 请求 (0,2,0)，虽满足 Need 与 Available 检查，但试分配后 Work=(2,1,0)，没有任何进程可率先完成，因此必须回滚。若两问独立基于 T0，P4 试分配后不安全，P0 则存在安全序列 ⟨P3, P1, P0, P2, P4⟩，允许分配。</p>
+          <div class="callout key">
+            <p class="callout-h">完整演算与易错点</p>
+            <p>第 3 章原课件例题已补全四问安全性分析表、试分配与回滚过程，以及独立请求的变式。安全性检查中的 Work 变化不代表真实 Available 变化。</p>
+            <p><a class="btn primary" href="#/os/chapter/ch3?s=sec-ch3-avoid-h2">查看第 3 章银行家算法完整讲解 <span aria-hidden="true">→</span></a></p>
+          </div>
           `,
         },
       ],

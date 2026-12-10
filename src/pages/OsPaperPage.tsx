@@ -24,6 +24,13 @@ const KINDS: OsQuizKind[] = ['single', 'multi', 'judge', 'fill', 'essay'];
 
 /** 题卡序号文案：从题目 id 解出原卷编号（p2-f14-1 → 填空 14-1） */
 function questionLabel(qid: string, kind: OsQuizKind): string {
+  // 精品课程习题资料的题号在不同习题组中重复，额外显示习题组编号。
+  const collection = qid.match(/^p5-(\d+)-[a-z](\d+)(?:-(\d+))?$/);
+  if (collection) {
+    const section = ['一', '二', '三', '四', '五'][Number(collection[1]) - 1] ?? collection[1];
+    const sub = collection[3] ? `-${collection[3]}` : '';
+    return `${OS_KIND_LABEL[kind]} ${collection[2]}${sub} · 习题${section}`;
+  }
   const m = qid.match(/^[a-z]\d+-[a-z](\d+)(?:-(\d+))?$/);
   const no = m ? m[1] : '';
   const sub = m && m[2] ? `-${m[2]}` : '';

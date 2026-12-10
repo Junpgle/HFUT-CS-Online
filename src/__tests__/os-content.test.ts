@@ -13,7 +13,7 @@ const ENTITY_RE = /&(#x?[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/;
 
 /** 章节结构契约：8 个章（第 1～7 章 + 大题精讲），各章 section 数 */
 const EXPECT_SECTIONS: Record<string, number> = {
-  ch1: 7,
+  ch1: 8, // 新增独立的本章作业与解析 section
   ch2: 8,
   ch3: 9,
   ch4: 9,
@@ -23,12 +23,13 @@ const EXPECT_SECTIONS: Record<string, number> = {
   ch8: 7,
 };
 
-/** 试卷题量契约（与原始卷对齐；填空按空拆分计） */
+/** 试卷题量契约（与原始卷对齐；填空按空拆分计；精品课程习题卷已去重） */
 const EXPECT_PAPER_COUNT: Record<string, number> = {
   'ac-2022a': 33,
   'b-2022': 50,
   'xc-2022a': 52,
   'b-2021': 33,
+  'course-exercise-collection': 75,
 };
 
 describe('操作系统课件内容', () => {
@@ -56,6 +57,16 @@ describe('操作系统课件内容', () => {
     }
   });
 
+  it('多消费者广播式消费题解保证每个消费者恰好收到每条消息一次', () => {
+    const section = osChapters[1].sections.find((s) => s.id === 'sec-ch2-classic');
+    const content = JSON.stringify(section);
+    expect(content).toContain('items[i]');
+    expect(content).toContain('remaining[slot] := M');
+    expect(content).toContain('out[i]');
+    expect(content).toContain('remaining[slot] = 0');
+    expect(content).not.toContain('留给大家课后解决');
+  });
+
   it('纯文本渲染字段（标题 / 目录 / heading）不残留 HTML 实体', () => {
     const plain: string[] = [];
     for (const c of osChapters) {
@@ -77,8 +88,8 @@ describe('操作系统课件内容', () => {
 });
 
 describe('操作系统试卷题库', () => {
-  it('共 4 份试卷，各卷题量与原始卷对齐', () => {
-    expect(osPapers.length).toBe(4);
+  it('共 5 份试卷，各卷题量与原始卷对齐', () => {
+    expect(osPapers.length).toBe(5);
     for (const p of osPapers) {
       expect(p.questions.length, p.id).toBe(EXPECT_PAPER_COUNT[p.id]);
       // 分组清单必须覆盖全部题目且不重复
@@ -88,11 +99,22 @@ describe('操作系统试卷题库', () => {
     }
   });
 
-  it('题目 id 全库唯一且形如 p{卷}-{题型}{原卷号}', () => {
+  it('精品课程习题卷已与历年试卷及卷内重复题合并', () => {
+    const course = osPapers.find((p) => p.id === 'course-exercise-collection');
+    const ids = new Set(course?.questions.map((q) => q.id));
+    // 与历年期末卷重复的 5 题，以及本卷内与习题一第 2 题重复的习题二第 7 题。
+    for (const id of ['p5-2-s8', 'p5-2-s12', 'p5-2-s14', 'p5-3-s10', 'p5-4-s4', 'p5-2-s7']) {
+      expect(ids.has(id), id).toBe(false);
+    }
+    expect(ids.has('p5-1-s2')).toBe(true);
+    expect(course?.questions.length).toBe(75);
+  });
+
+  it('题目 id 全库唯一；新习题资料卷的编号包含习题组序号', () => {
     const ids = osAllQuestions.map((q) => q.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const q of osAllQuestions) {
-      expect(q.id, q.id).toMatch(/^p[1-4]-[smjfe]\d+(-\d+)?$/);
+      expect(q.id, q.id).toMatch(/^p(?:[1-4]-[smjfe]\d+(?:-\d+)?|5-[1-5]-[smjfe]\d+(?:-\d+)?)$/);
     }
   });
 
@@ -166,5 +188,6 @@ describe('操作系统试卷题库', () => {
     expect(byId.get('b-2021')?.answerSource).toBe('本站整理');
     expect(byId.get('b-2022')?.answerSource).toBe('原卷附答案');
     expect(byId.get('xc-2022a')?.answerSource).toBe('原卷附答案');
+    expect(byId.get('course-exercise-collection')?.answerSource).toBe('本站整理');
   });
 });

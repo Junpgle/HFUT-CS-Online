@@ -2,12 +2,14 @@ import { useEffect, useRef } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { OS_BASE } from '../courses/registry';
 import { osChapters } from '../content/os';
-import type { OsChapter } from '../content/os';
+import { osChapterExerciseLinks } from '../content/os/homework';
+import type { OsChapter, Section } from '../content/os';
 import { useToc } from '../lib/toc';
 import { decodeEntities } from '../lib/text';
 import HtmlContent from '../components/HtmlContent';
 import Sections from '../components/Sections';
 import SectionCapsule from '../components/SectionCapsule';
+import OsChapterHomework from '../components/practice/OsChapterHomework';
 import { scrollToId } from '../lib/scroll';
 import { useScrollSpy } from '../lib/scrollspy';
 import { GlassButton } from '../components/liquid-glass';
@@ -28,6 +30,15 @@ function ChapterInner({ chapter }: { chapter: OsChapter }) {
   sectionRef.current = section;
   const pageRef = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
+  const exerciseConfig = osChapterExerciseLinks[chapter.id];
+
+  const transformHtml = (currentSection: Section, html: string) =>
+    currentSection.id === exerciseConfig?.sectionId ? '' : html;
+
+  const renderAfterSection = (currentSection: Section) =>
+    currentSection.id === exerciseConfig?.sectionId && exerciseConfig
+      ? <OsChapterHomework chapter={chapter} config={exerciseConfig} />
+      : null;
 
   const jump = (id: string) => {
     scrollToId(id);
@@ -72,7 +83,11 @@ function ChapterInner({ chapter }: { chapter: OsChapter }) {
           ))}
         </nav>
       )}
-      <Sections sections={chapter.sections} />
+      <Sections
+        sections={chapter.sections}
+        transformHtml={transformHtml}
+        renderAfterSection={renderAfterSection}
+      />
       <SectionCapsule />
     </div>
   );
