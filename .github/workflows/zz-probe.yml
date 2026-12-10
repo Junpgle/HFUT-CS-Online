@@ -1,6 +1,6 @@
 name: zz-probe
 
-# 临时探针：确认 workflow_dispatch 能拿到写权限。验证完删除。
+# Temporary probe: confirms workflow_dispatch gets a writable token. Delete after verification.
 on:
   workflow_dispatch:
 
@@ -14,11 +14,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Report token permissions
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RP: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          echo "dispatch ok"
-          gh api repos/$RP/actions/runs --jq .total_count}}
+      - name: Probe
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            try {
+              const created = await github.rest.issues.createLabel({ owner, repo, name: 'zz-probe', color: 'EDEDED', description: 'temp' });
+              core.info('createLabel OK ' + created.data.name);
+            } catch (e) {
+              core.info('createLabel ' + e.status + ' ' + e.message);
+            }
+            try {
+              await github.rest.issues.deleteLabel({ owner, repo, name: 'zz-probe' });
+              core.info('deleteLabel OK');
+            } catch (e) {
+              core.info('deleteLabel ' + e.status + ' ' + e.message);
+            }
