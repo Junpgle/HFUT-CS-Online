@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { Section } from '../content/types';
 import { decodeEntities } from '../lib/text';
@@ -13,13 +14,17 @@ interface Props {
   onQuizResult?: (key: string, right: boolean) => void;
   /** 仅在需要显示「1.」格式的页面保留序号末尾句点。 */
   keepNumberDot?: boolean;
+  /** 可选：按章节上下文增强 HTML（如操作系统习题与知识点的双向导航）。 */
+  transformHtml?: (section: Section, html: string) => string;
+  /** 可选：在一个章节 section 的正文末尾追加关联内容。 */
+  renderAfterSection?: (section: Section) => ReactNode;
 }
 
 /** 把 h2 标题里已有的编号（"1." / "2.1" / "一、"）拆出来单独渲染成主题色刻度 */
 const H2_NO_RE = /^((?:[0-9０-９一二三四五六七八九十]+)(?:[.\-]\d+)*[.、．]?)\s*(.+)$/u;
 
 /** 把 content 模块的 sections 渲染成正文（html / demo / quiz 三类 block） */
-export default function Sections({ sections, scores, onQuizResult, keepNumberDot = false }: Props) {
+export default function Sections({ sections, scores, onQuizResult, keepNumberDot = false, transformHtml, renderAfterSection }: Props) {
   const reduced = useReducedMotion();
   return (
     <>
@@ -60,7 +65,10 @@ export default function Sections({ sections, scores, onQuizResult, keepNumberDot
               </p>
             )}
             {sec.blocks.map((b, i) => {
-              if (b.type === 'html') return <HtmlContent key={i} html={b.html} />;
+              if (b.type === 'html') {
+                const html = transformHtml?.(sec, b.html) ?? b.html;
+                return html.trim() ? <HtmlContent key={i} html={html} /> : null;
+              }
               if (b.type === 'demo') return <DemoPlayer key={i} name={b.name} title={b.title} />;
               return (
                 <QuizCard
@@ -70,6 +78,7 @@ export default function Sections({ sections, scores, onQuizResult, keepNumberDot
                 />
               );
             })}
+            {renderAfterSection?.(sec)}
           </section>
         );
       })}
