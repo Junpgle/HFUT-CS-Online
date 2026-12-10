@@ -1,0 +1,24 @@
+name: zz-probe
+
+# 临时探针：确认 workflow_dispatch 能拿到写权限。验证完删除。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Report token permissions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RP: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          echo "dispatch ok"
+          gh api repos/$RP/actions/runs --jq .total_count}}
