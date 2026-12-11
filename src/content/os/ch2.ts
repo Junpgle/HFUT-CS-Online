@@ -639,7 +639,64 @@ end</code></pre>
        end while
    End
 Parend</code></pre>
-          <p>例 2：<strong>过独木桥问题</strong>——一次只能过 1 人。两岸方向分别为 S2N、N2S 的行人各自 <code>wait(mutex); go across the bridge; signal(mutex)</code>，mutex 初值 1。</p>
+          <h4>例 2：过独木桥问题——用互斥信号量保护双向通行</h4>
+          <p><strong>问题描述：</strong>一座独木桥连接南、北两岸，行人可能从南岸走向北岸（S2N），也可能从北岸走向南岸（N2S）。题目规定<strong>同一时刻整座桥只能有 1 人通过</strong>，因此无论行人来自哪一岸，只要有人正在桥上，其他行人都必须等待。</p>
+          <div class="callout note">
+            <p class="callout-h">先把问题翻译成操作系统语言</p>
+            <ul>
+              <li><strong>临界资源：</strong>整座独木桥。它是两个方向的行人共同争用的资源。</li>
+              <li><strong>临界区：</strong>从踏上桥面到完全走下桥面的整个过程。不能只把“走到桥中央”看作临界区。</li>
+              <li><strong>互斥要求：</strong>任一时刻最多只有一个行人处于桥面上；S2N 与 N2S 两个方向必须互相排斥。</li>
+            </ul>
+          </div>
+          <p><strong>信号量设置：</strong>设置一个所有行人共同使用的互斥信号量 <code>mutex</code>，初值为 <code>1</code>。它表示桥当前有一个可用通行名额。两个方向不能各自设置独立的互斥信号量，否则南向北和北向南的进程可能分别获得自己的锁，仍然同时上桥。</p>
+          <pre class="code"><code>semaphore mutex := 1;   // 两个方向共同使用同一个互斥信号量
+
+Parbegin
+   Process S2N:          // 南岸 → 北岸
+   Begin
+       while (TRUE)
+           arrive_at_bridge();
+           wait(mutex);  // 申请独木桥；拿到锁后才能踏上桥面
+           cross_bridge();
+           signal(mutex);// 完全离开桥面后，释放独木桥
+       end while
+   End
+
+   Process N2S:          // 北岸 → 南岸
+   Begin
+       while (TRUE)
+           arrive_at_bridge();
+           wait(mutex);  // 与 S2N 竞争同一个 mutex
+           cross_bridge();
+           signal(mutex);// 过桥后释放同一个 mutex
+       end while
+   End
+Parend</code></pre>
+          <p><strong>执行过程：</strong>假设南岸的行人 P1 先到，北岸的行人 P2 随后到达。按本章记录型信号量的定义，信号量值和进程状态变化如下：</p>
+          <table class="tbl">
+            <thead><tr><th>时刻</th><th>执行操作</th><th>mutex.value</th><th>进程状态与原因</th></tr></thead>
+            <tbody>
+              <tr><td>初始</td><td>尚无人申请</td><td>1</td><td>桥空闲，没有等待者。</td></tr>
+              <tr><td>①</td><td>P1 执行 <code>wait(mutex)</code></td><td>1 → 0</td><td>P1 成功申请资源，进入桥面；此时桥被占用。</td></tr>
+              <tr><td>②</td><td>P2 执行 <code>wait(mutex)</code></td><td>0 → -1</td><td>资源已被 P1 占用，P2 进入信号量等待队列，不能上桥。</td></tr>
+              <tr><td>③</td><td>P1 完全离桥，执行 <code>signal(mutex)</code></td><td>-1 → 0</td><td>释放资源并唤醒等待队列中的 P2；P2 转为就绪态。</td></tr>
+              <tr><td>④</td><td>P2 从 <code>wait</code> 返回并过桥</td><td>0</td><td>锁的使用权交给被唤醒的 P2；其他新到行人仍不能进入。</td></tr>
+              <tr><td>⑤</td><td>P2 完全离桥，执行 <code>signal(mutex)</code></td><td>0 → 1</td><td>没有其他等待者时，信号量恢复为 1，桥重新空闲。</td></tr>
+            </tbody>
+          </table>
+          <p class="callout key"><strong>为什么能保证互斥？</strong> <code>wait</code> 和 <code>signal</code> 都是原子操作。初值为 1 时，只有第一个执行 <code>wait</code> 的行人能把信号量从 1 减为 0 并进入桥面；其他行人执行 <code>wait</code> 时发现资源已被占用，只能阻塞。持有者必须等到完全离桥后才执行 <code>signal</code>，因此下一个行人才能获得通行权。两个方向使用的是同一个信号量，所以方向不同也无法绕过互斥约束。</p>
+          <div class="callout warn">
+            <p class="callout-h">易错点与适用边界</p>
+            <ul>
+              <li><strong>不能给两个方向各配一个 mutex：</strong>必须共用同一个信号量，否则两个方向可能同时获得各自的锁。</li>
+              <li><strong>signal 不能提前：</strong>必须等行人完全离开桥面后再释放，否则后一个行人可能在前一个人还在桥上时进入。</li>
+              <li><strong>忘记 signal 会造成阻塞：</strong>如果行人过桥后不释放信号量，后续行人将一直无法通过。</li>
+              <li><strong>互斥不等于公平：</strong>该方案保证同一时刻只有一人过桥，但是否严格按到达顺序通行，还取决于信号量等待队列的调度策略。</li>
+              <li><strong>注意题目条件：</strong>这里是“整座桥一次只能过 1 人”。如果改成“允许同方向多人同时通过，但禁止两个方向同时通行”，就需要按通行方向进行更复杂的同步，不能直接把本题的 <code>mutex = 1</code> 方案当成完整答案。</li>
+            </ul>
+          </div>
+          <p><strong>本题归类：</strong>这是<strong>互斥问题</strong>，不是生产者—消费者那样的同步问题。它没有“某个进程必须等待另一个进程先完成某项工作”的数据依赖，核心要求只是保护同一个临界资源，避免多个进程同时进入临界区。</p>
           <p><strong>(2) 信号量用于同步</strong>——例 3：PI、PO 两进程共享缓冲区 B，PI 负责读入数据并保存在 B 中，PO 负责打印 B 中数据，要求每个数据必须且只打印一次，不许漏打或重复打印：</p>
           <pre class="code"><code>Parbegin
    VAR S1, S2 : semaphore = 1, 0;   // S1 缓冲区空，S2 缓冲区有数
