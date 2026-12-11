@@ -67,6 +67,23 @@ describe('操作系统课件内容', () => {
     expect(content).not.toContain('留给大家课后解决');
   });
 
+  it('过独木桥例题说明共享互斥信号量与双向竞争过程', () => {
+    const chapter = osChapters.find((item) => item.id === 'ch2');
+    const content = chapter?.sections
+      .flatMap((section) => section.blocks.map((block) => block.type === 'html' ? block.html : ''))
+      .join('\\n') ?? '';
+
+    expect(content).toContain('过独木桥问题');
+    expect(content).toContain('S2N');
+    expect(content).toContain('N2S');
+    expect(content).toContain('两个方向共同使用同一个互斥信号量');
+    expect(content).toContain('1 → 0');
+    expect(content).toContain('0 → -1');
+    expect(content).toContain('-1 → 0');
+    expect(content).toContain('0 → 1');
+    expect(content).toContain('互斥不等于公平');
+  });
+
   it('纯文本渲染字段（标题 / 目录 / heading）不残留 HTML 实体', () => {
     const plain: string[] = [];
     for (const c of osChapters) {
