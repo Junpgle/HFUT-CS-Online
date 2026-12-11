@@ -8,6 +8,7 @@ import { useReportHistoryTitle } from '../lib/navigationHistory';
 import GlobalFullscreenToggle from '../components/GlobalFullscreenToggle';
 import ThemeToggle from '../components/ThemeToggle';
 import AccountButton from '../components/AccountButton';
+import { GlassButton } from '../components/liquid-glass';
 
 const CUSTOM = '__custom__';
 const STRENGTH_TEXT = { weak: '强度偏弱', ok: '强度一般', strong: '强度良好' } as const;
@@ -96,7 +97,7 @@ export default function AccountPage() {
           <Fields>
             <p className="acct-empty">登录后可管理账号</p>
             <div className="acct-actions">
-              <Link to="/" className="btn">回到首页登录</Link>
+              <GlassButton asChild size="sm"><Link to="/">回到首页登录</Link></GlassButton>
             </div>
           </Fields>
         </main>
@@ -202,7 +203,7 @@ export default function AccountPage() {
               </p>
               {nickNotice && <p className={nickNotice.kind === 'ok' ? 'auth-notice' : 'auth-error'} role="status">{nickNotice.text}</p>}
               <div className="acct-actions">
-                <button type="submit" className="btn" disabled={nickBusy}>{nickBusy ? '保存中…' : '保存昵称'}</button>
+                <GlassButton size="sm" type="submit" disabled={nickBusy}>{nickBusy ? '保存中…' : '保存昵称'}</GlassButton>
               </div>
             </form>
           </Fields>
@@ -235,7 +236,7 @@ export default function AccountPage() {
               </label>
               {pwdNotice && <p className={pwdNotice.kind === 'ok' ? 'auth-notice' : 'auth-error'} role="status">{pwdNotice.text}</p>}
               <div className="acct-actions">
-                <button type="submit" className="btn" disabled={pwdBusy}>{pwdBusy ? '保存中…' : '修改密码'}</button>
+                <GlassButton size="sm" type="submit" disabled={pwdBusy}>{pwdBusy ? '保存中…' : '修改密码'}</GlassButton>
               </div>
             </form>
           </Fields>
@@ -272,7 +273,7 @@ export default function AccountPage() {
               </label>
               {secNotice && <p className={secNotice.kind === 'ok' ? 'auth-notice' : 'auth-error'} role="status">{secNotice.text}</p>}
               <div className="acct-actions">
-                <button type="submit" className="btn" disabled={secBusy}>{secBusy ? '保存中…' : '更新密保'}</button>
+                <GlassButton size="sm" type="submit" disabled={secBusy}>{secBusy ? '保存中…' : '更新密保'}</GlassButton>
               </div>
             </form>
           </Fields>
@@ -307,19 +308,19 @@ function PageHead() {
   return (
     <header className="hub-topbar">
       <div className="hub-topbar-left">
-        {/* 与课程页一致：层级返回（↰）+ 历史后退（←）+ 页面名，三枚同款胶囊 */}
+        {/* 与课程页一致：层级返回（↰）+ 历史后退（←）+ 页面名，三枚同款玻璃胶囊 */}
         <BackNav />
-        <Link to="/" className="topbar-ctl nav-pill topbar-title" title="账号设置">
-          账号设置
-        </Link>
+        <div className="topbar-glass topbar-title">
+          <GlassButton asChild size="sm" material="tinted" title="账号设置">
+            <Link to="/" className="topbar-ctl">
+              账号设置
+            </Link>
+          </GlassButton>
+        </div>
       </div>
       <div className="hub-topbar-right">
-        <div className="topbar-ctl nav-pill">
-          <GlobalFullscreenToggle />
-        </div>
-        <div className="topbar-ctl nav-pill">
-          <ThemeToggle />
-        </div>
+        <GlobalFullscreenToggle />
+        <ThemeToggle />
         {/* 与课程页一致：已登录时这里是账户菜单，未登录时是登录入口 */}
         <AccountButton />
       </div>

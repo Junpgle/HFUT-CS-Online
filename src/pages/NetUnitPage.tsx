@@ -13,6 +13,8 @@ import Sections from '../components/Sections';
 import SectionCapsule from '../components/SectionCapsule';
 import { scrollToId } from '../lib/scroll';
 import { useScrollSpy } from '../lib/scrollspy';
+import { GlassButton, GlassTabs } from '../components/liquid-glass';
+import { describeHistoryPath } from '../lib/navigationHistory';
 
 
 /** 「计算机网络」章节页：/net/deck/chN */
@@ -25,7 +27,10 @@ export default function NetUnitPage() {
 
 function NetUnitInner({ chapter: original }: { chapter: (typeof netChapters)[number] }) {
   const navigate = useNavigate();
-  const { state } = useLocation();
+  const location = useLocation();
+  const locationRef = useRef(location);
+  locationRef.current = location;
+  const { state } = location;
   const toc = useToc();
   const [params] = useSearchParams();
   const requested = params.get('s');
@@ -52,7 +57,10 @@ function NetUnitInner({ chapter: original }: { chapter: (typeof netChapters)[num
   const jump = (id: string) => {
     scrollToId(id);
     toc.setActive(id);
-    navigate(`${NET_BASE}/deck/${chapter.id}?${mode === 'main' ? '' : 'view='+mode+'&'}s=${encodeURIComponent(id)}`, { replace: true, state });
+    const target = `${NET_BASE}/deck/${chapter.id}?${mode === 'main' ? '' : 'view='+mode+'&'}s=${encodeURIComponent(id)}`;
+    // 用户主动在本页切换知识点时保留独立历史条目；重复点击当前锚点不制造空记录。
+    const current = locationRef.current;
+    if (`${current.pathname}${current.search}` !== target) navigate(target, { state: describeHistoryPath(target, pageRef.current, '计算机网络') });
   };
 
   useEffect(() => {
@@ -88,22 +96,29 @@ function NetUnitInner({ chapter: original }: { chapter: (typeof netChapters)[num
   }
 
   return (
-    <div className="page" ref={pageRef} data-deck={chapter.id}>
+    <div className="page" ref={pageRef} data-deck={chapter.id} data-history-title={decodeEntities(chapter.title)}>
       <h1>{decodeEntities(chapter.title)}</h1>
       <div className="lede">
         <HtmlContent html={chapter.lede} />
       </div>
       <nav className="topic-map" aria-label="复习模式">
         <span className="topic-map-label">复习模式</span>
-        {([['main','课件主线'],['supplement','历年考点与拓展'],['extra','历史原讲义']] as const).map(([value,label]) => (
-          <button key={value} className="topic-chip" type="button" aria-pressed={mode === value}
-            style={{ fontWeight: mode === value ? 700 : 400 }} onClick={() => {
-              if (mode !== value) {
-                navigate(`${NET_BASE}/deck/${chapter.id}${value === 'main' ? '' : '?view='+value}`, {replace:true, state});
-                window.scrollTo({top:0,behavior:'auto'});
-              }
-            }}>{label}</button>
-        ))}
+        <GlassTabs
+          aria-label="复习模式"
+          size="sm"
+          value={mode}
+          onValueChange={(value) => {
+            if (mode === value) return;
+            // 用 PUSH（不带 replace）：浏览器后退与顶栏后退都能回到切换前的讲义模式
+            navigate(`${NET_BASE}/deck/${chapter.id}${value === 'main' ? '' : '?view=' + value}`, { state });
+            window.scrollTo({ top: 0, behavior: 'auto' });
+          }}
+          options={[
+            { value: 'main', label: '课件主线' },
+            { value: 'supplement', label: '历年考点与拓展' },
+            { value: 'extra', label: '历史原讲义' },
+          ]}
+        />
       </nav>
       <div className="callout tip">
         <p className="callout-h">{isSupplement ? '历年考点与课外拓展' : extra ? '历史原讲义（仅供对照）' : '学习范围'}</p>
@@ -114,9 +129,9 @@ function NetUnitInner({ chapter: original }: { chapter: (typeof netChapters)[num
         <nav className="topic-map" aria-label="本章知识点导航">
           <span className="topic-map-label">本章脉络</span>
           {level2.map((e) => (
-            <button key={e.id} type="button" className="topic-chip" onClick={() => jump(e.id)}>
+            <GlassButton key={e.id} size="sm" className="topic-chip" onClick={() => jump(e.id)} pull={false}>
               {decodeEntities(e.text)}
-            </button>
+            </GlassButton>
           ))}
         </nav>
       )}
@@ -142,7 +157,7 @@ function NetUnitInner({ chapter: original }: { chapter: (typeof netChapters)[num
           )}
         </Fragment>
       ))}
-      {!isSupplement && <NetHomework chapterNo={chapterNo} questions={questions} />}
+      {!isSupplement && <NetHomework chapterNo={chapterNo} questions={questions} onJumpToQuestion={jump} />}
       <SectionCapsule />
     </div>
   );

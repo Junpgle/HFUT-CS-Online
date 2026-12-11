@@ -2,14 +2,17 @@ import { useEffect, useRef } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { OS_BASE } from '../courses/registry';
 import { osChapters } from '../content/os';
-import type { OsChapter } from '../content/os';
+import { osChapterExerciseLinks } from '../content/os/homework';
+import type { OsChapter, Section } from '../content/os';
 import { useToc } from '../lib/toc';
 import { decodeEntities } from '../lib/text';
 import HtmlContent from '../components/HtmlContent';
 import Sections from '../components/Sections';
 import SectionCapsule from '../components/SectionCapsule';
+import OsChapterHomework from '../components/practice/OsChapterHomework';
 import { scrollToId } from '../lib/scroll';
 import { useScrollSpy } from '../lib/scrollspy';
+import { GlassButton } from '../components/liquid-glass';
 
 export default function OsChapterPage() {
   const { chapterId } = useParams();
@@ -23,13 +26,24 @@ function ChapterInner({ chapter }: { chapter: OsChapter }) {
   const toc = useToc();
   const [params] = useSearchParams();
   const section = params.get('s');
+  const sectionRef = useRef(section);
+  sectionRef.current = section;
   const pageRef = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
+  const exerciseConfig = osChapterExerciseLinks[chapter.id];
+
+  const transformHtml = (currentSection: Section, html: string) =>
+    currentSection.id === exerciseConfig?.sectionId ? '' : html;
+
+  const renderAfterSection = (currentSection: Section) =>
+    currentSection.id === exerciseConfig?.sectionId && exerciseConfig
+      ? <OsChapterHomework chapter={chapter} config={exerciseConfig} />
+      : null;
 
   const jump = (id: string) => {
     scrollToId(id);
     toc.setActive(id); // 立即高亮，不等滚动事件
-    navigate(`${OS_BASE}/chapter/${chapter.id}?s=${id}`, { replace: true });
+    if (sectionRef.current !== id) navigate(`${OS_BASE}/chapter/${chapter.id}?s=${encodeURIComponent(id)}`);
   };
 
   // 上报目录到外壳侧栏
@@ -63,13 +77,17 @@ function ChapterInner({ chapter }: { chapter: OsChapter }) {
         <nav className="topic-map" aria-label="本章知识点导航">
           <span className="topic-map-label">本章脉络</span>
           {level2.map((e) => (
-            <button key={e.id} type="button" className="topic-chip" onClick={() => jump(e.id)}>
+            <GlassButton key={e.id} size="sm" className="topic-chip" onClick={() => jump(e.id)} pull={false}>
               {decodeEntities(e.text)}
-            </button>
+            </GlassButton>
           ))}
         </nav>
       )}
-      <Sections sections={chapter.sections} />
+      <Sections
+        sections={chapter.sections}
+        transformHtml={transformHtml}
+        renderAfterSection={renderAfterSection}
+      />
       <SectionCapsule />
     </div>
   );

@@ -11,6 +11,15 @@ import {
   type ProbabilityResolution,
   type ProbabilityStudyRecord,
 } from '../../lib/probabilityStudy';
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+  GlassButton,
+} from '../liquid-glass';
 
 function downloadJson(content: string, filename: string): void {
   const url = URL.createObjectURL(new Blob([content], { type: 'application/json;charset=utf-8' }));
@@ -107,8 +116,8 @@ export default function ProbabilityBackupTools() {
         <p>收藏和错题沿用本站云同步；私人笔记保存在当前浏览器。可导入原站导出的 JSON，迁移旧收藏、错题和笔记。</p>
       </div>
       <div className="prob-study-tools-actions">
-        <button type="button" className="btn" onClick={exportBackup}>导出学习备份</button>
-        <button type="button" className="btn primary" onClick={() => fileRef.current?.click()}>导入旧站 / 本站备份</button>
+        <GlassButton size="sm" type="button" onClick={exportBackup}>导出学习备份</GlassButton>
+        <GlassButton material="tinted" size="sm" type="button" onClick={() => fileRef.current?.click()}>导入旧站 / 本站备份</GlassButton>
         <input
           ref={fileRef}
           type="file"
@@ -124,16 +133,20 @@ export default function ProbabilityBackupTools() {
       {status && <p className="prob-study-status" role="status">{status}</p>}
       {error && !plan && <p className="prob-study-error" role="alert">{error}</p>}
 
-      {plan && (
-        <div className="prob-import-backdrop">
-          <section className="prob-import-dialog" role="dialog" aria-modal="true" aria-labelledby="prob-import-title">
-            <header>
-              <div>
-                <h2 id="prob-import-title">导入预览</h2>
-                <p>确认后才会写入学习记录，不会直接覆盖本机数据。</p>
-              </div>
-              <button type="button" className="btn" onClick={() => { setPlan(null); setError(''); }}>关闭</button>
-            </header>
+      <GlassDialog
+        open={!!plan}
+        onOpenChange={(next) => {
+          if (!next) {
+            setPlan(null);
+            setError('');
+          }
+        }}
+      >
+        <GlassDialogContent className="prob-import-glass">
+          <GlassDialogTitle>导入预览</GlassDialogTitle>
+          <GlassDialogDescription>确认后才会写入学习记录，不会直接覆盖本机数据。</GlassDialogDescription>
+          {plan && (
+            <>
             <div className="prob-import-summary">
               <span>新增 <b>{plan.merge.added}</b></span>
               <span>更新 <b>{plan.merge.updated}</b></span>
@@ -180,15 +193,16 @@ export default function ProbabilityBackupTools() {
               <p className="prob-import-note">没有需要手动选择的冲突，可以直接合并。</p>
             )}
             {error && <p className="prob-study-error" role="alert">{error}</p>}
-            <footer>
-              <button type="button" className="btn" onClick={() => { setPlan(null); setError(''); }}>取消</button>
-              <button type="button" className="btn primary" disabled={unresolved > 0 || pending === 0} onClick={apply}>
-                {pending === 0 ? '记录已是最新' : '确认合并'}
-              </button>
-            </footer>
-          </section>
-        </div>
-      )}
+            </>
+          )}
+          <GlassDialogFooter>
+            <GlassDialogClose>取消</GlassDialogClose>
+            <GlassButton material="tinted" size="sm" type="button" disabled={unresolved> 0 || pending === 0} onClick={apply}>
+              {pending === 0 ? '记录已是最新' : '确认合并'}
+            </GlassButton>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
     </section>
   );
 }

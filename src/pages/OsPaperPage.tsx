@@ -8,9 +8,9 @@ import PracticeCard from '../components/practice/PracticeCard';
 import PracticeReport from '../components/practice/report/PracticeReport';
 import { shellDeckMeta } from '../components/practice/report/aggregates';
 import ClearProgress from '../components/practice/ClearProgress';
-import { IconChevronUp } from '../components/icons';
 import { clearProgress, useProgressStore } from '../lib/sync';
 import { useQuestionBooks } from '../lib/questionBooks';
+import { MotionTopButton } from '../components/TopButton';
 
 /** 作答结果的持久化 key（OS 课程独立于算法课的进度存储） */
 const STORE_KEY = 'os-practice-progress-v1';
@@ -24,10 +24,27 @@ const KINDS: OsQuizKind[] = ['single', 'multi', 'judge', 'fill', 'essay'];
 
 /** 题卡序号文案：从题目 id 解出原卷编号（p2-f14-1 → 填空 14-1） */
 function questionLabel(qid: string, kind: OsQuizKind): string {
+  // 精品课程习题资料的题号在不同习题组中重复，额外显示习题组编号。
+  const collection = qid.match(/^p5-(\d+)-[a-z](\d+)(?:-(\d+))?$/);
+  if (collection) {
+    const section = ['一', '二', '三', '四', '五'][Number(collection[1]) - 1] ?? collection[1];
+    const sub = collection[3] ? `-${collection[3]}` : '';
+    return `${OS_KIND_LABEL[kind]} ${collection[2]}${sub} · 习题${section}`;
+  }
   const m = qid.match(/^[a-z]\d+-[a-z](\d+)(?:-(\d+))?$/);
   const no = m ? m[1] : '';
   const sub = m && m[2] ? `-${m[2]}` : '';
   return `${OS_KIND_LABEL[kind]} ${no}${sub}`;
+}
+
+
+function questionHistoryTitle(paperTitle: string, qid: string, kind: OsQuizKind): string {
+  const rawLabel = questionLabel(qid, kind);
+  const separator = rawLabel.indexOf(' ');
+  const label = separator < 0
+    ? rawLabel
+    : `${rawLabel.slice(0, separator)}第 ${rawLabel.slice(separator + 1)} 题`;
+  return `操作系统 · ${paperTitle} · ${label}`;
 }
 
 export default function OsPaperPage() {
@@ -147,6 +164,14 @@ function PaperInner({ paper }: { paper: OsPaper }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deepLink, paper.id]);
 
+  const historyQuestion = deepLink ? paper.questions.find((question) => question.id === deepLink) : undefined;
+  const historyQuestionLabel = historyQuestion
+    ? questionLabel(historyQuestion.id, historyQuestion.kind).replace(/^(\S+)\s+(.+)$/, '$1第 $2 题')
+    : null;
+  const historyTitle = historyQuestionLabel
+    ? `${paper.title} · ${historyQuestionLabel}`
+    : paper.title;
+
   // 滚动探测：视口顶部最近的题目序号 + 是否出现置顶按钮
   const [probe, setProbe] = useState({ idx: 0, showTop: false });
   useEffect(() => {
@@ -159,7 +184,7 @@ function PaperInner({ paper }: { paper: OsPaper }) {
         if (cards[i].getBoundingClientRect().top <= 140) idx = i;
         else break;
       }
-      const next = { idx: Math.min(idx, Math.max(0, visible.length - 1)), showTop: window.scrollY > 800 };
+      const next = { idx: Math.min(idx, Math.max(0, visible.length - 1)), showTop: window.scrollY > 120 };
       setProbe((s) => (s.idx === next.idx && s.showTop === next.showTop ? s : next));
     };
     const onScroll = () => {
@@ -208,7 +233,7 @@ function PaperInner({ paper }: { paper: OsPaper }) {
   });
 
   return (
-    <div className="page practice-page">
+    <div className="page practice-page" data-history-title={historyTitle}>
       <h1>{paper.title}</h1>
       <div className="lede">
         <p>
@@ -310,6 +335,7 @@ function PaperInner({ paper }: { paper: OsPaper }) {
                   <PracticeCard
                     quiz={q}
                     label={questionLabel(q.id, q.kind)}
+                    historyTitle={questionHistoryTitle(paper.title, q.id, q.kind)}
                     result={results[q.id]}
                     onResult={onResult}
                     tagNav={tagNav}
@@ -352,22 +378,12 @@ function PaperInner({ paper }: { paper: OsPaper }) {
       </AnimatePresence>
 
       {/* 置顶按钮 */}
-      <AnimatePresence>
-        {showTop && (
-          <motion.button
-            type="button"
-            className="pq-top"
-            aria-label="回到顶部"
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.9 }}
-            transition={{ type: 'spring', stiffness: 480, damping: 30 }}
-            onClick={() => window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })}
-          >
-            <IconChevronUp size={16} />
-          </motion.button>
-        )}
-      </AnimatePresence>
+      <MotionTopButton
+          show={showTop}
+          reduced={reduced}
+          onClick={() => window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })}
+          className="pq-top"
+        />
 
     </div>
   );

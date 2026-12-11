@@ -4,9 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import { ALGO_BASE } from '../../courses/registry';
 import type { PracticeQuestion, PracticeTag } from '../../content/practice';
 import { decodeEntities } from '../../lib/text';
+import { setHistoryEntryTitle } from '../../lib/navigationHistory';
 import { MathBlock, MathInline } from './MathContent';
 import ProbabilityQuestionNotes from './ProbabilityQuestionNotes';
 import { IconArrowRight, IconCheck, IconChevronDown, IconReset, IconStar, IconX } from '../icons';
+import { GlassButton } from '../liquid-glass';
 
 interface EssayOptions {
   /** 章节页标题锚点；使用 h3 以保留目录高亮和滚动定位。 */
@@ -35,6 +37,8 @@ interface Props {
   onResult: (qid: string, result: 'right' | 'wrong' | 'revealed') => void;
   /** 知识点标签 → 跳转目标；缺省为算法课（第 N 讲 ?s=） */
   tagNav?: (t: PracticeTag) => { href: string; tip: string };
+  /** 点击知识点标签时，回填当前历史条目的来源题目标题。 */
+  historyTitle?: string;
   /** 标签主题色的 data-deck 取值；缺省为算法课的 deckN（计网课传 () => 'net'） */
   tagDeckKey?: (deck: number) => string;
   /** 仅主观题的来源、锚点及自评扩展；其他课程默认行为不变。 */
@@ -69,6 +73,7 @@ export default function PracticeCard({
   result,
   onResult,
   tagNav,
+  historyTitle,
   tagDeckKey,
   essayOptions,
   favorite,
@@ -321,21 +326,21 @@ export default function PracticeCard({
 
       {(quiz.kind === 'single' || quiz.kind === 'multi' || quiz.kind === 'judge') && !locked && (
         <div className="quiz-actions">
-          <button className="btn primary" disabled={picked.length === 0} onClick={submitAnswer}>
+          <GlassButton material="tinted" size="sm" type="button" disabled={picked.length === 0} onClick={submitAnswer}>
             {quiz.kind === 'multi' ? `提交答案（${picked.length} 项）` : '提交答案'}
-          </button>
-          <button className="btn" onClick={reveal}>
+          </GlassButton>
+          <GlassButton size="sm" type="button" onClick={reveal}>
             直接看答案
-          </button>
+          </GlassButton>
         </div>
       )}
 
       {quiz.kind === 'fill' && revealOnly && !locked && (
         <div className="quiz-actions">
-          <button className="btn pq-disclose" onClick={reveal}>
+          <GlassButton size="sm" className="pq-disclose" type="button" onClick={reveal}>
             查看参考答案与解题步骤
             <IconChevronDown size={14} />
-          </button>
+          </GlassButton>
         </div>
       )}
 
@@ -349,12 +354,12 @@ export default function PracticeCard({
               onKeyDown={(e) => e.key === 'Enter' && checkFill()}
               aria-label="填空答案"
             />
-            <button className="btn primary" onClick={checkFill}>
+            <GlassButton material="tinted" size="sm" type="button" onClick={checkFill}>
               检查
-            </button>
-            <button className="btn" onClick={reveal}>
+            </GlassButton>
+            <GlassButton size="sm" type="button" onClick={reveal}>
               显示答案
-            </button>
+            </GlassButton>
           </div>
           {fillWrong && <p className="quiz-note">不完全一致——术语与记号要写全，可对照下方答案核对。</p>}
         </>
@@ -362,19 +367,19 @@ export default function PracticeCard({
 
       {isEssay && !locked && (
         <div className="quiz-actions">
-          <button className="btn pq-disclose" onClick={reveal}>
+          <GlassButton size="sm" className="pq-disclose" type="button" onClick={reveal}>
             {essayOptions?.revealLabel ?? '查看参考答案与评分要点'}
             <IconChevronDown size={14} />
-          </button>
+          </GlassButton>
         </div>
       )}
 
       {(locked || (isEssay && revealed)) && (
         <div className="quiz-actions">
-          <button className="btn" onClick={reset}>
+          <GlassButton size="sm" type="button" onClick={reset}>
             <IconReset size={14} />
             重做
-          </button>
+          </GlassButton>
         </div>
       )}
 
@@ -430,12 +435,12 @@ export default function PracticeCard({
       {isEssay && essayOptions?.review && showExplanation && (
         <div className="pq-review" role="group" aria-label="掌握情况自评">
           <span>自评掌握情况</span>
-          <button type="button" className="btn" aria-pressed={result === 'right'} onClick={() => essayOptions.review?.onChange('right')}>
+          <GlassButton size="sm" type="button" aria-pressed={result === 'right'} onClick={() => essayOptions.review?.onChange('right')}>
             <IconCheck size={14} /> 已掌握
-          </button>
-          <button type="button" className="btn" aria-pressed={result === 'wrong'} onClick={() => essayOptions.review?.onChange('wrong')}>
+          </GlassButton>
+          <GlassButton size="sm" type="button" aria-pressed={result === 'wrong'} onClick={() => essayOptions.review?.onChange('wrong')}>
             <IconX size={14} /> 需复习
-          </button>
+          </GlassButton>
         </div>
       )}
 
@@ -452,9 +457,13 @@ export default function PracticeCard({
               type="button"
               className="ptag"
               data-deck={tagDeckKey ? tagDeckKey(t.deck) : `deck${t.deck}`}
+              data-section-id={t.sec}
               data-tip={nav.tip}
               title={nav.tip}
-              onClick={() => navigate(nav.href)}
+              onClick={() => {
+                if (historyTitle) setHistoryEntryTitle(historyTitle);
+                navigate(nav.href);
+              }}
             >
               <span className="ptag-no">{t.deck}</span>
               {decodeEntities(t.text)}

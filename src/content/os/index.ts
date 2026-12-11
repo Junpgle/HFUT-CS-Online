@@ -12,12 +12,13 @@ import paperAC2022 from './paper-ac2022';
 import paperB2022 from './paper-b2022';
 import paperXC2022 from './paper-xc2022';
 import paperB2021 from './paper-b2021';
+import paperCourseExercises from './paper-course-exercises';
 
 /** 章节列表：第 1～7 章 + 期末大题精讲（ch8） */
 export const osChapters: OsChapter[] = [ch1, ch2, ch3, ch4, ch5, ch6, ch7, bonus];
 
 /** 试卷列表（按年代倒序：最新的在前） */
-export const osPapers: OsPaper[] = [paperAC2022, paperB2022, paperXC2022, paperB2021];
+export const osPapers: OsPaper[] = [paperAC2022, paperB2022, paperXC2022, paperB2021, paperCourseExercises];
 
 /** 题型的短标签（热力图行标题与题卡序号用） */
 export const OS_KIND_LABEL: Record<OsQuizKind, string> = {

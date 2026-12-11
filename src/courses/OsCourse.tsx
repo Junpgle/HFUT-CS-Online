@@ -6,6 +6,7 @@ import { OS_BASE, courses } from './registry';
 import { osChapters, osPapers, OS_KIND_LABEL } from '../content/os';
 import TopBar, { type CourseTab } from '../components/TopBar';
 import Sidebar, { SidebarContent, type NavEntry } from '../components/Sidebar';
+import { SearchSourceProvider } from '../components/SearchBox';
 import MobileDrawer from '../components/MobileDrawer';
 import { type SearchIndexItem } from '../components/SearchBox';
 import { appendOutlineIndex, appendPaperIndex } from '../lib/outlineSearch';
@@ -170,23 +171,22 @@ export default function OsCourse() {
       : `${OS_BASE}/practice/${item.sectionId}${item.questionId ? `?s=${item.questionId}` : ''}`;
 
   return (
+    <SearchSourceProvider value={{ index: searchIndex, linkTo: searchLinkTo }}>
     <div className="shell">
       <TopBar
         courseName="操作系统"
         courseBase={OS_BASE}
         courseTip="操作系统 · 课程资料与在线练习"
         tabs={tabs}
-        searchIndex={searchIndex}
-        searchLinkTo={searchLinkTo}
         onOpenSidebar={() => setDrawerOpen(true)}
       />
 
       {/* 练习页不上报目录（无侧栏），让正文占满整个版心 */}
-      <div className={`shell-body${onPractice || onAtt ? ' no-sidebar' : ''}`}>
+      <div ref={contentRef} className={`shell-body${onPractice || onAtt ? ' no-sidebar' : ''}`}>
         <Sidebar />
         <AnimatePresence mode="wait" initial={false} custom={dir}>
           <motion.div
-            ref={contentRef}
+            data-history-path={location.pathname}
             key={location.pathname}
             custom={dir}
             variants={{
@@ -238,5 +238,6 @@ export default function OsCourse() {
         </MobileDrawer>
       </div>
     </div>
+    </SearchSourceProvider>
   );
 }
