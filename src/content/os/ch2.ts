@@ -685,7 +685,10 @@ Parend</code></pre>
               <tr><td>⑤</td><td>P2 完全离桥，执行 <code>signal(mutex)</code></td><td>0 → 1</td><td>没有其他等待者时，信号量恢复为 1，桥重新空闲。</td></tr>
             </tbody>
           </table>
-          <p class="callout key"><strong>为什么能保证互斥？</strong> <code>wait</code> 和 <code>signal</code> 都是原子操作。初值为 1 时，只有第一个执行 <code>wait</code> 的行人能把信号量从 1 减为 0 并进入桥面；其他行人执行 <code>wait</code> 时发现资源已被占用，只能阻塞。持有者必须等到完全离桥后才执行 <code>signal</code>，因此下一个行人才能获得通行权。两个方向使用的是同一个信号量，所以方向不同也无法绕过互斥约束。</p>
+          <div class="callout key">
+            <p class="callout-h">为什么能保证互斥？</p>
+            <p><code>wait</code> 和 <code>signal</code> 都是原子操作。初值为 1 时，只有第一个执行 <code>wait</code> 的行人能把信号量从 1 减为 0 并进入桥面；其他行人执行 <code>wait</code> 时发现资源已被占用，只能阻塞。持有者必须等到完全离桥后才执行 <code>signal</code>，因此下一个行人才能获得通行权。两个方向使用的是同一个信号量，所以方向不同也无法绕过互斥约束。</p>
+          </div>
           <div class="callout warn">
             <p class="callout-h">易错点与适用边界</p>
             <ul>
