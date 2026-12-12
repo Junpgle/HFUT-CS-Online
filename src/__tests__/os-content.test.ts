@@ -100,6 +100,10 @@ describe('操作系统课件内容', () => {
     expect(paging).toContain('<th>现象</th><th>原因</th><th>处理方式</th>');
 
     expect((demand.match(/最小物理块个数：为什么与指令结构有关/g) ?? []).length).toBe(1);
+    expect(demand).toContain('多字节指令可能恰好跨越页面边界');
+    expect(demand).toContain('间接寻址');
+    expect(demand).toContain('单字节直接寻址为 <code>1 + 1 = 2</code> 块');
+    expect(demand).toContain('多字节间接寻址为 <code>2 + 1 + 1 = 4</code> 块');
     expect((demand.match(/id="sec-ch4-demand-h7"/g) ?? []).length).toBe(1);
     expect((demand.match(/id="sec-ch4-demand-h3"/g) ?? []).length).toBe(1);
     expect((demand.match(/id="sec-ch4-demand-h6"/g) ?? []).length).toBe(1);
