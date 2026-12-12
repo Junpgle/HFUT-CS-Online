@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { OS_BASE } from '../courses/registry';
-import { osChapters } from '../content/os';
+import { osChapters, osHistoricalPapers, OS_KIND_LABEL } from '../content/os';
 import { osChapterExerciseLinks } from '../content/os/homework';
 import type { OsChapter, Section } from '../content/os';
 import { useToc } from '../lib/toc';
@@ -12,6 +12,9 @@ import SectionCapsule from '../components/SectionCapsule';
 import OsChapterHomework from '../components/practice/OsChapterHomework';
 import { scrollToId } from '../lib/scroll';
 import { useScrollSpy } from '../lib/scrollspy';
+import { buildOsExamHeat, injectOsExamHeatHtml } from '../lib/os-exam-heat';
+
+const OS_EXAM_HEAT = buildOsExamHeat(osHistoricalPapers, osChapters, OS_KIND_LABEL);
 
 export default function OsChapterPage() {
   const { chapterId } = useParams();
@@ -30,9 +33,22 @@ function ChapterInner({ chapter }: { chapter: OsChapter }) {
   const pageRef = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
   const exerciseConfig = osChapterExerciseLinks[chapter.id];
+  const injectedSectionSummaries = new Set<string>();
+  const chapterNo = Number(chapter.id.replace(/^ch/, ''));
 
-  const transformHtml = (currentSection: Section, html: string) =>
-    currentSection.id === exerciseConfig?.sectionId ? '' : html;
+  const transformHtml = (currentSection: Section, html: string) => {
+    if (currentSection.id === exerciseConfig?.sectionId) return '';
+    const includeSectionSummary = !injectedSectionSummaries.has(currentSection.id);
+    injectedSectionSummaries.add(currentSection.id);
+    return injectOsExamHeatHtml(
+      html,
+      chapterNo,
+      currentSection.id,
+      OS_EXAM_HEAT,
+      includeSectionSummary,
+      OS_KIND_LABEL,
+    );
+  };
 
   const renderAfterSection = (currentSection: Section) =>
     currentSection.id === exerciseConfig?.sectionId && exerciseConfig
@@ -83,8 +99,13 @@ function ChapterInner({ chapter }: { chapter: OsChapter }) {
           ))}
         </nav>
       )}
+      <p className="os-exam-heat-note">
+        历年考频基于 {OS_EXAM_HEAT.totalPapers} 份正式考试卷、{OS_EXAM_HEAT.totalQuestions} 道题统计；
+        高频≥75%、中频50%～74%、偶考低于50%。展开考频条目可查看对应年份、题型和原题。
+        统计仅反映现有样本，不代表未来命题概率。
+      </p>
       <Sections
-        sections={chapter.sections}
+        sections={chapter.sections
         transformHtml={transformHtml}
         renderAfterSection={renderAfterSection}
       />

@@ -6775,3 +6775,137 @@ pre.code .cl-code:empty + .cl-com {
   .qc-blank { flex-basis: 100%; }
   .mq-qcard.pq-has-corner .quiz-q { padding-right: 96px; }
 }
+
+
+/* ------------------------------------------------- 操作系统 · 历年考试考频 */
+.os-exam-heat-note {
+  margin: 10px 0 18px;
+  padding: 8px 11px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: 9px;
+  color: var(--ink-3);
+  background: var(--panel-2);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.os-exam-heat {
+  margin: 9px 0 14px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.os-exam-heat details {
+  overflow: hidden;
+  border: 1px solid var(--hairline-soft);
+  border-left: 3px solid color-mix(in srgb, var(--deck-accent) 52%, var(--hairline-soft));
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--deck-accent) 3%, var(--panel-solid));
+}
+.os-exam-heat summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 9px;
+  padding: 8px 10px;
+  cursor: pointer;
+  list-style: none;
+}
+.os-exam-heat summary::-webkit-details-marker {
+  display: none;
+}
+.os-exam-heat-scope {
+  color: var(--ink-2);
+  font-weight: 700;
+}
+.os-exam-heat-level {
+  padding: 2px 7px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  background: var(--panel-2);
+  font-size: 11px;
+  font-weight: 700;
+}
+.os-exam-heat[data-level='high'] .os-exam-heat-level {
+  color: var(--deck-accent);
+  background: color-mix(in srgb, var(--deck-accent) 10%, var(--panel-solid));
+}
+.os-exam-heat-count,
+.os-exam-heat-questions-count {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.os-exam-heat-track {
+  flex: none;
+  width: 66px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--hairline-soft);
+}
+.os-exam-heat-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--deck-accent);
+}
+.os-exam-heat-action {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+.os-exam-heat summary:hover .os-exam-heat-action {
+  color: var(--deck-accent);
+}
+.os-exam-heat-body {
+  padding: 8px 11px 10px;
+  border-top: 1px solid var(--hairline-soft);
+}
+.os-exam-heat-meta,
+.os-exam-heat-tags {
+  margin: 0 0 7px;
+  color: var(--ink-3);
+  line-height: 1.6;
+}
+.os-exam-heat-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.os-exam-heat-paper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
+}
+.os-exam-heat-paper-name {
+  min-width: 150px;
+  color: var(--ink-2);
+  font-weight: 650;
+}
+.os-exam-heat-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 9px;
+}
+.os-exam-heat-questions a {
+  color: var(--deck-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.os-exam-heat-questions a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 640px) {
+  .os-exam-heat-track {
+    display: none;
+  }
+  .os-exam-heat-paper {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .os-exam-heat-paper-name {
+    min-width: 0;
+  }
+}

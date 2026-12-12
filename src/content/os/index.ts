@@ -18,7 +18,11 @@ import paperCourseExercises from './paper-course-exercises';
 export const osChapters: OsChapter[] = [ch1, ch2, ch3, ch4, ch5, ch6, ch7, bonus];
 
 /** 试卷列表（按年代倒序：最新的在前） */
-export const osPapers: OsPaper[] = [paperAC2022, paperB2022, paperXC2022, paperB2021, paperCourseExercises];
+/** 历年正式考试卷：考频统计只使用这四份，不包含课程习题汇编。 */
+export const osHistoricalPapers: OsPaper[] = [paperAC2022, paperB2022, paperXC2022, paperB2021];
+
+/** 试卷列表（按年代倒序：最新的在前），包含正式试卷与课程习题汇编。 */
+export const osPapers: OsPaper[] = [...osHistoricalPapers, paperCourseExercises];
 
 /** 题型的短标签（热力图行标题与题卡序号用） */
 export const OS_KIND_LABEL: Record<OsQuizKind, string> = {

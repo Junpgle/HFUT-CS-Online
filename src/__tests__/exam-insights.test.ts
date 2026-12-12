@@ -232,8 +232,8 @@ describe('OsPracticeIndex 集成渲染', () => {
     expect(container.querySelector('.exam-insights')).toBeTruthy();
     expect(container.textContent).toContain('考点分布');
     expect(container.textContent).toContain('高频考点');
-    // 5 份 OS 试卷 → 矩阵 5 行
-    expect(container.querySelectorAll('.ei-matrix tbody tr')).toHaveLength(5);
+    // 4 份正式历年试卷参与考频矩阵；课程习题汇编仍保留在下方试卷列表。
+    expect(container.querySelectorAll('.ei-matrix tbody tr')).toHaveLength(4);
     // 试卷卡片原样保留
     expect(container.querySelectorAll('nav[aria-label="试卷列表"] .ext-card')).toHaveLength(5);
   });
