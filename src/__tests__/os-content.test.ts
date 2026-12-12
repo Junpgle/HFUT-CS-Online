@@ -84,6 +84,50 @@ describe('操作系统课件内容', () => {
     expect(content).toContain('互斥不等于公平');
   });
 
+  it('第四章请求分页扩展内容已合并回原知识点位置且不重复', () => {
+    const chapter = osChapters.find((item) => item.id === 'ch4');
+    const htmlOf = (sectionId: string) => chapter?.sections
+      .find((section) => section.id === sectionId)?.blocks
+      .map((block) => block.type === 'html' ? block.html : '')
+      .join('\\n') ?? '';
+    const paging = htmlOf('sec-ch4-paging');
+    const demand = htmlOf('sec-ch4-demand');
+
+    const hardwareStart = demand.indexOf('id="sec-ch4-demand-h1"');
+    const allocationStart = demand.indexOf('id="sec-ch4-demand-h2"');
+    const hardware = demand.slice(hardwareStart, allocationStart);
+    expect(hardware).toContain('请求页表项除页号、页框号外');
+    expect(paging).toContain('<th>现象</th><th>原因</th><th>处理方式</th>');
+
+    expect((demand.match(/最小物理块个数：为什么与指令结构有关/g) ?? []).length).toBe(1);
+    expect((demand.match(/id="sec-ch4-demand-h7"/g) ?? []).length).toBe(1);
+    expect((demand.match(/id="sec-ch4-demand-h3"/g) ?? []).length).toBe(1);
+    expect((demand.match(/id="sec-ch4-demand-h6"/g) ?? []).length).toBe(1);
+    expect((demand.match(/id="sec-ch4-demand-h8"/g) ?? []).length).toBe(1);
+
+    const orderedHeadings = [
+      '最小物理块个数：为什么与指令结构有关',
+      '工作集、物理块分配与页面抖动',
+      '页面策略（何时调入、何处调入）',
+      '页面置换算法',
+      'OPT、FIFO、LRU、Clock 对比',
+      '页面置换完整计算：课件给出的 20 次访问',
+      '缺页中断处理流程',
+    ];
+    const positions = orderedHeadings.map((heading) => demand.indexOf(heading));
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+    expect(demand).toContain('href="#/os/chapter/ch4?s=sec-ch4-demand-h8"');
+    expect(demand).toContain('15 / 20 = 75%');
+    expect(demand).toContain('12 / 20 = 60%');
+    expect(demand).toContain('9 / 20 = 45%');
+
+    const tocIds = chapter?.toc.map((item) => item.id) ?? [];
+    expect(tocIds.indexOf('sec-ch4-demand-h2')).toBeLessThan(tocIds.indexOf('sec-ch4-demand-h7'));
+    expect(tocIds.indexOf('sec-ch4-demand-h7')).toBeLessThan(tocIds.indexOf('sec-ch4-demand-h3'));
+    expect(tocIds.indexOf('sec-ch4-demand-h8')).toBeLessThan(tocIds.indexOf('sec-ch4-demand-h5'));
+  });
+
   it('纯文本渲染字段（标题 / 目录 / heading）不残留 HTML 实体', () => {
     const plain: string[] = [];
     for (const c of osChapters) {
