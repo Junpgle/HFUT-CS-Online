@@ -105,7 +105,7 @@ function ChapterInner({ chapter }: { chapter: OsChapter }) {
         统计仅反映现有样本，不代表未来命题概率。
       </p>
       <Sections
-        sections={chapter.sections
+        sections={chapter.sections}
         transformHtml={transformHtml}
         renderAfterSection={renderAfterSection}
       />
