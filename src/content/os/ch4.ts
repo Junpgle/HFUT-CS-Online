@@ -359,7 +359,7 @@ const ch: OsChapter = {
 <g font-size="11" style="fill:var(--ink-2)"><text x="373" y="57">未命中</text><text x="372" y="173">命中</text><text x="574" y="169">命中/查表结果</text></g>
 </g></svg>
 <p class="fig-cap">图 4-6　TLB 缓存近期页表项，命中可避免额外访问主存页表</p>
-<p>TLB（快表）保存近期使用的「页号 → 页框号」映射。<strong>TLB 命中</strong>时直接取得页框号；<strong>TLB 未命中</strong>时访问主存中的页表，若页表项有效，再把映射装入 TLB。TLB 未命中不等于缺页：只有页表项表明页面不在内存时，才会触发缺页异常。</p>
+<p>TLB（快表）保存近期使用的「页号 → 页框号」映射。<strong>TLB 命中</strong>时直接取得页框号；<strong>TLB 未命中</strong>时访问主存中的页表，若页表项有效，再把映射装入 TLB。</p>
 <h3>页面、页框与页表：把离散映射画出来</h3>
 <svg class="fig" viewBox="0 0 760 250" role="img" aria-label="逻辑页面按页表映射到不连续的物理页框">
 <g style="font-family:var(--font);fill:var(--ink)" text-anchor="middle" font-size="12">
@@ -666,14 +666,21 @@ const ch: OsChapter = {
           <p><strong>(3) 地址重定位</strong>：在基本地址变换机构上增加状态位检查——页不在内存（P=0）时触发缺页中断，调入并更新页表后重试。</p>
           <h3 id="sec-ch4-demand-h2">内存分配策略和算法</h3>
           <h4>最小物理块个数：为什么与指令结构有关</h4>
+<p>执行一条指令时，CPU 不只要<strong>取出指令</strong>，还可能要访问<strong>间接地址</strong>和<strong>最终操作数</strong>。如果这些内容恰好落在不同虚拟页面中，它们就必须同时驻留在物理内存，指令才能顺利完成。因此，所需物理块数取决于指令长度和寻址方式。</p>
+<ul>
+<li><strong>指令页：</strong>单字节指令只需从一个页面取指；多字节指令可能恰好跨越页面边界，最坏需要同时保留两个指令页面。</li>
+<li><strong>直接寻址：</strong>指令中直接给出操作数地址，不需要额外读取指针，但仍要访问存放操作数的数据页面。</li>
+<li><strong>间接寻址：</strong>指令给出的是指针所在地址，CPU 需要先读取间接地址页面，取得有效地址后，再访问真正的操作数页面，因此比直接寻址多涉及一个页面。</li>
+</ul>
 <table class="tbl"><thead><tr><th>指令长度</th><th>寻址方式</th><th>课件给出的最小物理块数</th><th>理解</th></tr></thead><tbody>
 <tr><td>单字节指令</td><td>直接寻址</td><td><strong>2 块</strong></td><td>指令取指和直接访问的数据可能分别涉及页面</td></tr>
 <tr><td>单字节指令</td><td>间接寻址</td><td><strong>3 块</strong></td><td>还可能需要访问指针 / 间接地址所在页面</td></tr>
 <tr><td>多字节指令</td><td>直接寻址</td><td><strong>3 块</strong></td><td>指令本身可能跨页，另有数据访问</td></tr>
 <tr><td>多字节指令</td><td>间接寻址</td><td><strong>4 块</strong></td><td>指令跨页、间接地址和最终数据访问可能涉及不同页面</td></tr></tbody></table>
-<p>这些数量是课件给定机器指令模型下的最小值，不是所有 CPU 都固定采用的常数。题目要求按本课程表格记忆；理解时抓住一点：一条指令执行可能涉及取指、取间接地址、访问操作数等多次访存，必须保证所需页面能够同时驻留，否则可能出现无法推进指令执行的情况。</p>
+<p><strong>按最坏情况相加：</strong>单字节直接寻址为 <code>1 + 1 = 2</code> 块；单字节间接寻址为 <code>1 + 1 + 1 = 3</code> 块；多字节直接寻址为 <code>2 + 1 = 3</code> 块；多字节间接寻址为 <code>2 + 1 + 1 = 4</code> 块。</p>
+<div class="callout note"><p class="callout-h">理解边界</p><p>这是课程采用的指令与访存模型下的最坏情况计数，假设指令、间接地址和最终操作数可能分布在不同页面。若它们恰好位于同一页面，实际同时需要的物理块可能更少；不能把 2、3、3、4 当成所有处理器和所有指令的固定常数。</p></div>
 
-          <h3 id="sec-ch4-demand-h7">工作集、物理块分配与页面抖动</h3>
+<h3 id="sec-ch4-demand-h7">工作集、物理块分配与页面抖动</h3>
 <p><strong>工作集（Working Set）</strong>更准确地说，是进程在最近一个时间窗口内实际访问过的页面集合。若窗口长度为 <code>Δ</code>，则可写作 <code>W(t, Δ) = 最近 Δ 时间内被访问过的页面集合</code>。工作集大小随程序阶段变化：进入新循环或新函数时可能扩大，离开该阶段后又可能缩小。它不是“所有已经分配的页框”，也不等于进程整个虚拟地址空间。</p>
 <svg class="fig" viewBox="0 0 760 180" role="img" aria-label="工作集随程序执行阶段变化的示意图">
 <g style="font-family:var(--font);fill:var(--ink)" text-anchor="middle" font-size="12">
@@ -737,7 +744,8 @@ const ch: OsChapter = {
             <p>某分页系统分配 3 个物理页框，页面访问序列如下。请分别用 OPT、FIFO、LRU 计算缺页次数与缺页率：</p>
             <p class="formula" style="font-size:1rem">7　0　1　2　0　3　0　4　2　3　0　3　2　1　2　0　1　7　0　1</p>
             <p><a class="btn primary" href="#/os/chapter/ch4?s=sec-ch4-demand-h8" aria-label="跳转到下方页面置换完整计算">查看完整演算 <span aria-hidden="true">→</span></a></p>
-          </div><h3 id="sec-ch4-demand-h8">页面置换完整计算：课件给出的 20 次访问</h3>
+          </div>
+<h3 id="sec-ch4-demand-h8">页面置换完整计算：课件给出的 20 次访问</h3>
 <p><strong>题目：</strong>系统分配 3 个物理页框，页面访问序列为 <code>7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1</code>。分别计算 OPT、FIFO、LRU 的缺页次数与缺页率。下表中的页框状态按页框槽位顺序记录，括号中标出命中 / 缺页及被淘汰页。</p>
 <table class="tbl"><thead><tr><th>步</th><th>访问页</th><th>FIFO（3 个页框）</th><th>LRU（3 个页框）</th><th>OPT（3 个页框）</th></tr></thead><tbody>
 <tr><td>1</td><td>7</td><td>7/—/—（缺页）</td><td>7/—/—（缺页）</td><td>7/—/—（缺页）</td></tr>
