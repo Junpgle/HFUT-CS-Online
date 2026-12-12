@@ -672,7 +672,7 @@ const ch: OsChapter = {
             <p class="callout-h">置换算法性能比较（实例 1）</p>
             <p>某分页系统的页面走向如下，请分别计算三种页面调度算法的缺页率：</p>
             <p class="formula" style="font-size:1rem">7　0　1　2　0　3　0　4　2　3　0　3　2　1　2　0　1　7　0　1</p>
-            <p>（完整解答见「期末大题精讲 · 页面置换算法」——另一组走向 2,3,2,1,5,2,4,5,3,2,5,2 分配 3 个物理块的 FIFO/LRU/OPT 逐列演算。）</p>
+            <p><a class="btn primary" href="#/os/chapter/ch4?s=sec-ch4-demand-h8" aria-label="跳转到本章页面置换完整计算">查看完整演算 <span aria-hidden="true">→</span></a></p>
           </div>
           <h3 id="sec-ch4-demand-h5">缺页中断处理流程</h3>
 <svg class="fig" viewBox="0 0 760 330" role="img" aria-label="请求分页发生缺页后分配页框或置换页面再更新页表并重启指令">
