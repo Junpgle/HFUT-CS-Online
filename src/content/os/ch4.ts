@@ -46,12 +46,12 @@ const ch: OsChapter = {
     { id: 'sec-ch4-demand', text: '7. 请求分页存储管理方式', level: 2 },
     { id: 'sec-ch4-demand-h1', text: '请求分页中的硬件支持', level: 3 },
     { id: 'sec-ch4-demand-h2', text: '内存分配策略和算法', level: 3 },
+    { id: 'sec-ch4-demand-h7', text: '工作集、物理块分配与页面抖动', level: 3 },
     { id: 'sec-ch4-demand-h3', text: '页面策略（何时调入、何处调入）', level: 3 },
     { id: 'sec-ch4-demand-h4', text: '页面置换算法', level: 3 },
-    { id: 'sec-ch4-demand-h5', text: '缺页中断处理流程', level: 3 },
     { id: 'sec-ch4-demand-h6', text: 'OPT、FIFO、LRU、Clock 对比', level: 3 },
-    { id: 'sec-ch4-demand-h7', text: '工作集、物理块分配与页面抖动', level: 3 },
     { id: 'sec-ch4-demand-h8', text: '页面置换完整计算：课件给出的 20 次访问', level: 3 },
+    { id: 'sec-ch4-demand-h5', text: '缺页中断处理流程', level: 3 },
     { id: 'sec-ch4-dsegment', text: '8. 请求分段存储管理方式', level: 2 },
     { id: 'sec-ch4-dsegment-h1', text: '缺段中断与请求调段流程', level: 3 },
     { id: 'sec-ch4-dsegment-h2', text: '共享段表与分段保护', level: 3 },
@@ -404,7 +404,11 @@ const ch: OsChapter = {
 <tr><td><strong>4KB 普通页</strong></td><td>L3（PTE）页表项</td><td>12 bit</td><td>细粒度分配，适合普通页面管理</td></tr></tbody></table>
 <p>大页并不是把一个 4KB 页“复制很多份”，而是让较高一级页表项直接描述一段连续物理空间。好处是减少页表项、降低地址转换开销；代价是分配粒度更大，可能增加内部碎片，也要求相应的物理地址对齐。</p>
 <p><strong>TLB 的有效访问时间：</strong>设 TLB 查找时间为 <code>ε</code>，一次主存访问时间为 <code>m</code>，TLB 命中率为 <code>α</code>，忽略缺页和其他开销，则 <code>EAT = α(ε + m) + (1 − α)(ε + 2m)</code>。命中时先查 TLB 再访问目标单元；未命中时还要访问主存页表，再访问目标单元。若 TLB 查找与访问并行，题目给定的时间模型不同时，应按题目条件重新列式。</p>
-<div class="callout key"><p class="callout-h">三种“没命中 / 不在内存”不要混为一谈</p><p><strong>TLB 未命中</strong>：快表没有缓存该映射，继续查主存页表；<strong>页表项有效但页面不驻留</strong>：触发缺页异常，操作系统调页；<strong>地址本身非法或权限不符</strong>：属于越界 / 保护异常，不应当作普通缺页反复调入。</p></div>
+<p><strong>TLB 未命中、缺页异常与保护异常的区别：</strong></p>
+<table class="tbl"><thead><tr><th>现象</th><th>原因</th><th>处理方式</th></tr></thead><tbody>
+<tr><td>TLB 未命中</td><td>快表没有缓存该页的映射</td><td>查主存页表；若页表项有效，补充 TLB 后继续</td></tr>
+<tr><td>缺页异常</td><td>访问的合法页面当前不在主存</td><td>操作系统分配页框或置换页面，从外存调入，再重启指令</td></tr>
+<tr><td>越界 / 保护异常</td><td>地址不属于进程合法空间，或访问权限不允许</td><td>拒绝本次访问，按异常处理；不能靠调页解决</td></tr></tbody></table>
 
                     `,
         },
@@ -646,56 +650,7 @@ const ch: OsChapter = {
           html: `
           <p>请求分页在基本分页基础上增加<strong>以页面为单位</strong>的请求调入与自动置换。<strong>要解决的问题</strong>：页面现在可能不在主存了，那么如何修改页表；何时启动页面调入；地址变换；初始页面数量如何确定；如何置换页面？何时调入页面；何处调入页面。</p>
           <h3 id="sec-ch4-demand-h1">请求分页中的硬件支持</h3>
-          <p><strong>(1) 页表机制</strong>：页表项扩充为——页号、页框号、存取控制、<strong>状态位 P</strong>（该页是否已调入内存）、<strong>访问字段 A</strong>（记录近期访问情况）、<strong>修改位 M</strong>（该页调入后是否被修改过）、<strong>外存地址</strong>（该页在外存的位置）。</p>
-          <p>实例：Intel x86 CPU 页表项——0–11 位保留外为页框号（31–12），标志位包括有效 V、写 W、所有者 O、通写 Wt、禁用高速缓存 Cd、访问 A、修改 D、GI、L、P 等保护控制位。</p>
-          <p><strong>(2) 缺页中断机制</strong>：何时发出缺页中断——执行 <code>MOV AX, [1000]</code>、<code>CALL CS:[100]</code>、<code>JNZ CS:[2000]</code> 等涉及访存的指令时（经 CS:IP 取指/取数）。缺页中断的特点：在指令执行期间发出中断并响应和处理中断，返回后继续执行该指令；<strong>一条指令可能发出多次缺页中断</strong>。课件问题：Intel x86 CPU，为何没有 <code>MOV DS:[2000], CS:[1000]</code> 这条指令？（源与目的同时访存，一条指令可能产生多次缺页且中断返回后难以恢复指令现场。）</p>
-          <p><strong>(3) 地址重定位</strong>：在基本地址变换机构上增加状态位检查——页不在内存（P=0）时触发缺页中断，调入并更新页表后重试。</p>
-          <h3 id="sec-ch4-demand-h2">内存分配策略和算法</h3>
-          <p><strong>(1) 最小物理块个数</strong>——保证程序正常运行需要的最小物理块个数由机器指令的结构决定：单字节指令，直接寻址：2 块；单字节指令，间接寻址：3 块；多字节指令，直接寻址：3 块；多字节指令，间接寻址：4 块。</p>
-          <p><strong>(2) 工作集</strong> [Denning P.]——进程执行时需要多少物理块？工作集是进程在最近一个时间窗口内实际访问过的虚拟页面集合；工作集大小随程序执行阶段变化：进入新的局部性区域时可能扩大，局部性区域稳定后趋于稳定，切换到另一阶段时又可能变化。</p>
-          <p><strong>(3) 物理块分配策略</strong>：</p>
-          <ul>
-            <li><strong>固定分配局部置换</strong>：为进程分配物理块；在进程运行期间，物理块个数不变；新页面只能置换入该进程已经分配的物理块。特点：物理块个数难以指定；</li>
-            <li><strong>可变分配全局置换</strong>：为进程分配物理块；在进程运行期间，物理块个数随时变化；新页面在全局范围内置换物理块。特点：进程之间的执行互相影响；</li>
-            <li><strong>可变分配局部置换</strong>：为进程分配物理块；在进程运行期间，物理块个数可变化；新页面在该进程已经分配物理块内置换；引入缺页率，保证低限阈值 ≤ 缺页率 ≤ 高限阈值。特点：避免物理块初始设置不合理的难题。</li>
-          </ul>
-          <p><strong>(4) 物理块分配算法</strong>：平均分配；按比例分配；加权分配。</p>
-          <h3 id="sec-ch4-demand-h3">页面策略（何时调入、何处调入）</h3>
-          <p><strong>(1) 何时调入</strong>：<strong>预先调页</strong>——一次调入多个页面，减少后期 I/O；<strong>请求式调页</strong>——需要时调入。<strong>(2) 何处调入</strong>：外存对换区；文件区；UNIX 方式——文件区（第一次）；对换区（兑换区）。</p>
-          <h3 id="sec-ch4-demand-h4">页面置换算法</h3>
-          <p>四种页面置换算法：<strong>最佳置换算法（OPT）</strong>、<strong>先进先出算法（FIFO）</strong>、<strong>最近最久未使用置换算法（LRU）</strong>、<strong>Clock 置换算法</strong>。</p>
-          <p><strong>(1) 最佳置换算法（OPT 算法）</strong>：基本思想——选择以后再也不用的页面；没有的话，选择以后最长时间不用的页面。实现——无法实现，因为页面的访问顺序无法预知。特点——无法实现，仅具有理论意义。</p>
-          <p><strong>(2) 先进先出置换算法（FIFO）</strong>：基本思想——基于程序的顺序执行特点，选择到达内存最早的页面予以淘汰。实现——页面在内存中按时间排序。特点——效果不佳（程序不是严格顺序执行）。</p>
-          <p><strong>(3) 最近最久未使用置换算法（LRU）</strong>：基本思想——基于程序运行的局部性原理，选择最近以来最久未使用的页面予以淘汰。实现——移动寄存器、栈。特点——调度性能较好。</p>
-          <p>LRU 的<strong>移位寄存器实现方案</strong>：每个物理块设置一个移位寄存器，初值为 0；访问一次页面，高位置 1；定时（100ms）将所有物理块的移位寄存器右移 1 位，高位补 0；选择移位寄存器数值最小的物理块，淘汰其中页面。<strong>栈实现方案</strong>：用栈（页号栈）维护访问次序，每次访问把该页压栈顶并移除旧位置，栈底页即最久未使用页。</p>
-          <div class="callout key">
-            <p class="callout-h">置换算法性能比较（实例 1）</p>
-            <p>某分页系统的页面走向如下，请分别计算三种页面调度算法的缺页率：</p>
-            <p class="formula" style="font-size:1rem">7　0　1　2　0　3　0　4　2　3　0　3　2　1　2　0　1　7　0　1</p>
-            <p><a class="btn primary" href="#/os/chapter/ch4?s=sec-ch4-demand-h8" aria-label="跳转到本章页面置换完整计算">查看完整演算 <span aria-hidden="true">→</span></a></p>
-          </div>
-          <h3 id="sec-ch4-demand-h5">缺页中断处理流程</h3>
-<svg class="fig" viewBox="0 0 760 330" role="img" aria-label="请求分页发生缺页后分配页框或置换页面再更新页表并重启指令">
-<g style="font-family:var(--font);fill:var(--ink)" text-anchor="middle" font-size="12">
-<rect x="270" y="8" width="220" height="38" rx="8" style="fill:var(--panel-2);stroke:var(--deck-accent)"/><text x="380" y="32" font-weight="700">CPU 访问某虚拟页面</text><path d="M380 46 V67" style="stroke:var(--ink-3);stroke-width:1.4"/>
-<path d="M380 68 L450 102 L380 136 L310 102 Z" style="fill:var(--panel);stroke:var(--deck-accent);stroke-width:1.5"/><text x="380" y="106" font-weight="700">存在位 = 1？</text>
-<rect x="20" y="86" width="180" height="48" rx="8" style="fill:var(--panel-2);stroke:var(--ok)"/><text x="110" y="106" font-weight="700">是：检查权限</text><text x="110" y="123" font-size="11">形成物理地址并访问</text><path d="M310 102 H203" style="stroke:var(--ink-3);stroke-width:1.4;fill:none"/><text x="255" y="91" font-size="11">是</text>
-<path d="M380 136 V158" style="stroke:var(--ink-3);stroke-width:1.4"/><rect x="270" y="158" width="220" height="42" rx="8" style="fill:var(--panel-2);stroke:var(--warn)"/><text x="380" y="184" font-weight="700">否：产生缺页中断</text><path d="M380 200 V220" style="stroke:var(--ink-3);stroke-width:1.4"/>
-<path d="M380 220 L450 252 L380 284 L310 252 Z" style="fill:var(--panel);stroke:var(--deck-accent);stroke-width:1.5"/><text x="380" y="256" font-weight="700">有空闲页框？</text>
-<rect x="520" y="228" width="220" height="48" rx="8" style="fill:var(--panel-2);stroke:var(--warn)"/><text x="630" y="248" font-weight="700">否：选择牺牲页</text><text x="630" y="265" font-size="11">脏页先写回外存</text><path d="M450 252 H517" style="stroke:var(--ink-3);stroke-width:1.4;fill:none"/><text x="484" y="241" font-size="11">否</text>
-<rect x="20" y="228" width="220" height="48" rx="8" style="fill:var(--panel-2);stroke:var(--ok)"/><text x="130" y="248" font-weight="700">是：分配空闲页框</text><text x="130" y="265" font-size="11">直接装入所需页面</text><path d="M310 252 H243" style="stroke:var(--ink-3);stroke-width:1.4;fill:none"/><text x="276" y="241" font-size="11">是</text>
-<path d="M130 276 V303 H380 M630 276 V303 H380" style="stroke:var(--ink-3);stroke-width:1.4;fill:none"/><rect x="270" y="300" width="220" height="26" rx="7" style="fill:var(--deck-accent);stroke:var(--deck-accent)"/><text x="380" y="318" fill="white" font-weight="700">更新页表 / TLB，重启指令</text>
-</g></svg>
-<p class="fig-cap">图 4-9　缺页后由 OS 调页；缺页中断处理完成后，CPU 重新执行原指令</p>
-<p>缺页并不意味着程序出错。它表示当前访问的页面尚未装入主存，OS 需要完成调页，再让指令重新执行。若页面不在外存合法映射中，或访问权限不允许，则属于非法访问，应转为相应异常，而不是无限调页。</p>
-<h3 id="sec-ch4-demand-h6">OPT、FIFO、LRU、Clock 对比</h3>
-<table class="tbl"><thead><tr><th>算法</th><th>淘汰依据</th><th>优点</th><th>局限与考点</th></tr></thead><tbody>
-<tr><td><strong>OPT</strong></td><td>淘汰未来最长时间内不会再访问的页面</td><td>理论上缺页次数最少，作为其他算法的比较基准</td><td>需要预知未来访问序列，不能直接用于实际在线系统</td></tr>
-<tr><td><strong>FIFO</strong></td><td>淘汰最早进入内存的页面</td><td>实现简单，只需维护进入顺序</td><td>可能出现 Belady 异常：分配页框增加，缺页次数反而增加</td></tr>
-<tr><td><strong>LRU</strong></td><td>淘汰最近最长时间未被访问的页面</td><td>利用时间局部性，属于栈式算法，不发生 Belady 异常</td><td>精确记录最近使用时间需要硬件或软件支持</td></tr>
-<tr><td><strong>Clock</strong></td><td>循环检查访问位，给最近访问过的页面第二次机会</td><td>实现开销较小，是 LRU 的近似实现</td><td>效果依赖访问位更新与指针扫描过程</td></tr></tbody></table>
-<div class="callout key"><p class="callout-h">计算题抓手</p><p>先按访问序列逐项检查是否命中；缺页时再按题目指定的算法选牺牲页。FIFO 看「进入内存最早」，LRU 看「过去最久没用」，OPT 看「未来最晚才用」，Clock 看访问位和循环指针。不要把 FIFO 的进入时间与 LRU 的最近访问时间混为一谈。</p></div>
-<h3>请求分页页表项：每一位分别解决什么问题</h3>
+          <p><strong>(1) 页表机制：</strong>请求页表项除页号、页框号外，还需要记录访问权限、页面驻留状态、访问历史、修改状态和外存位置。各字段作用如下。</p>
 <table class="tbl"><thead><tr><th>字段</th><th>作用</th><th>访问时如何使用</th></tr></thead><tbody>
 <tr><td><strong>页号</strong></td><td>标识逻辑页面</td><td>作为页表索引</td></tr>
 <tr><td><strong>页框号</strong></td><td>页面在主存时记录其物理页框</td><td>与页内偏移组合形成物理地址</td></tr>
@@ -705,18 +660,20 @@ const ch: OsChapter = {
 <tr><td><strong>修改位 M</strong></td><td>表示页面调入后是否被写过</td><td>淘汰时 M=1 通常要先写回外存，M=0 可直接丢弃 / 重新从文件读取</td></tr>
 <tr><td><strong>外存地址</strong></td><td>记录页面在后备存储中的位置</td><td>缺页时据此找到页面内容并调入</td></tr></tbody></table>
 <p>注意：页表项里的状态位 P、访问位 A、修改位 M 与访问权限是不同字段。P 关注“在不在内存”，A 关注“最近访问过没有”，M 关注“内容是否被改写”；不能把 A=1 理解成页面已经在内存，也不能把 M=1 理解成页面一定最近被访问。</p>
-<table class="tbl"><thead><tr><th>现象</th><th>原因</th><th>处理方式</th></tr></thead><tbody>
-<tr><td>TLB 未命中</td><td>快表没有缓存该页的映射</td><td>查主存页表；若页表项有效，补充 TLB 后继续</td></tr>
-<tr><td>缺页异常</td><td>访问的合法页面当前不在主存</td><td>操作系统分配页框或置换页面，从外存调入，再重启指令</td></tr>
-<tr><td>越界 / 保护异常</td><td>地址不属于进程合法空间，或访问权限不允许</td><td>拒绝本次访问，按异常处理；不能靠调页解决</td></tr></tbody></table>
-<h3>最小物理块个数：为什么与指令结构有关</h3>
+
+          <p>实例：Intel x86 CPU 页表项——0–11 位保留外为页框号（31–12），标志位包括有效 V、写 W、所有者 O、通写 Wt、禁用高速缓存 Cd、访问 A、修改 D、GI、L、P 等保护控制位。</p>
+          <p><strong>(2) 缺页中断机制</strong>：何时发出缺页中断——执行 <code>MOV AX, [1000]</code>、<code>CALL CS:[100]</code>、<code>JNZ CS:[2000]</code> 等涉及访存的指令时（经 CS:IP 取指/取数）。缺页中断的特点：在指令执行期间发出中断并响应和处理中断，返回后继续执行该指令；<strong>一条指令可能发出多次缺页中断</strong>。课件问题：Intel x86 CPU，为何没有 <code>MOV DS:[2000], CS:[1000]</code> 这条指令？（源与目的同时访存，一条指令可能产生多次缺页且中断返回后难以恢复指令现场。）</p>
+          <p><strong>(3) 地址重定位</strong>：在基本地址变换机构上增加状态位检查——页不在内存（P=0）时触发缺页中断，调入并更新页表后重试。</p>
+          <h3 id="sec-ch4-demand-h2">内存分配策略和算法</h3>
+          <h4>最小物理块个数：为什么与指令结构有关</h4>
 <table class="tbl"><thead><tr><th>指令长度</th><th>寻址方式</th><th>课件给出的最小物理块数</th><th>理解</th></tr></thead><tbody>
 <tr><td>单字节指令</td><td>直接寻址</td><td><strong>2 块</strong></td><td>指令取指和直接访问的数据可能分别涉及页面</td></tr>
 <tr><td>单字节指令</td><td>间接寻址</td><td><strong>3 块</strong></td><td>还可能需要访问指针 / 间接地址所在页面</td></tr>
 <tr><td>多字节指令</td><td>直接寻址</td><td><strong>3 块</strong></td><td>指令本身可能跨页，另有数据访问</td></tr>
 <tr><td>多字节指令</td><td>间接寻址</td><td><strong>4 块</strong></td><td>指令跨页、间接地址和最终数据访问可能涉及不同页面</td></tr></tbody></table>
 <p>这些数量是课件给定机器指令模型下的最小值，不是所有 CPU 都固定采用的常数。题目要求按本课程表格记忆；理解时抓住一点：一条指令执行可能涉及取指、取间接地址、访问操作数等多次访存，必须保证所需页面能够同时驻留，否则可能出现无法推进指令执行的情况。</p>
-<h3 id="sec-ch4-demand-h7">工作集、物理块分配与页面抖动</h3>
+
+          <h3 id="sec-ch4-demand-h7">工作集、物理块分配与页面抖动</h3>
 <p><strong>工作集（Working Set）</strong>更准确地说，是进程在最近一个时间窗口内实际访问过的页面集合。若窗口长度为 <code>Δ</code>，则可写作 <code>W(t, Δ) = 最近 Δ 时间内被访问过的页面集合</code>。工作集大小随程序阶段变化：进入新循环或新函数时可能扩大，离开该阶段后又可能缩小。它不是“所有已经分配的页框”，也不等于进程整个虚拟地址空间。</p>
 <svg class="fig" viewBox="0 0 760 180" role="img" aria-label="工作集随程序执行阶段变化的示意图">
 <g style="font-family:var(--font);fill:var(--ink)" text-anchor="middle" font-size="12">
@@ -738,12 +695,25 @@ const ch: OsChapter = {
 <li><strong>加权分配：</strong>给每个进程一个权值 <code>wᵢ</code>，按 <code>aᵢ = (wᵢ / Σwⱼ) × m</code> 分配，权值可反映优先级或服务需求。</li>
 </ul>
 <div class="callout warn"><p class="callout-h">页面抖动（Thrashing）</p><p>当分配给进程的物理块远小于其当前工作集时，进程频繁缺页，刚调入的页面很快又被淘汰，CPU 大量时间花在等待磁盘 I/O 上，真正执行用户指令的时间反而减少，这种现象称为页面抖动。若系统误以为 CPU 利用率低而继续增加多道程序数量，内存竞争会更严重，可能形成恶性循环。缓解思路是降低多道程序度、为进程补充足够页框，或依据工作集控制驻留集。</p></div>
-<h3>页面调入策略：何时调入、从哪里调入</h3>
+<h3 id="sec-ch4-demand-h3">页面策略（何时调入、何处调入）</h3>
 <table class="tbl"><thead><tr><th>策略</th><th>触发时机</th><th>优点</th><th>代价 / 风险</th></tr></thead><tbody>
 <tr><td><strong>预先调页</strong></td><td>预计某些页面很快会被访问时，一次调入多个页面</td><td>可利用空间局部性，减少后续缺页和 I/O 次数</td><td>预测不准会把暂时不用的页面读入，浪费 I/O 和内存</td></tr>
 <tr><td><strong>请求式调页</strong></td><td>访问页面时发现它不在主存，才请求调入</td><td>按需加载，不必预先装入暂时用不到的页面</td><td>首次访问该页时必须等待缺页处理和磁盘 I/O</td></tr></tbody></table>
 <p><strong>从哪里调入：</strong>对换区通常是专门的连续 / 专用后备区域，访问效率较高；文件区保存可执行文件及普通文件映射页面。课件中的 UNIX 方式可概括为：程序首次装入时从文件区读入；运行期间被换出的页面可放入对换区，后续再从对换区换入。不能把“何时调入”（预先 / 请求）与“何处调入”（对换区 / 文件区）混为一组概念。</p>
-<h3>Clock 置换算法：第二次机会与指针扫描</h3>
+<h3 id="sec-ch4-demand-h4">页面置换算法</h3>
+          <p>四种页面置换算法：<strong>最佳置换算法（OPT）</strong>、<strong>先进先出算法（FIFO）</strong>、<strong>最近最久未使用置换算法（LRU）</strong>、<strong>Clock 置换算法</strong>。</p>
+          <p><strong>(1) 最佳置换算法（OPT 算法）</strong>：基本思想——选择以后再也不用的页面；没有的话，选择以后最长时间不用的页面。实现——无法实现，因为页面的访问顺序无法预知。特点——无法实现，仅具有理论意义。</p>
+          <p><strong>(2) 先进先出置换算法（FIFO）</strong>：基本思想——基于程序的顺序执行特点，选择到达内存最早的页面予以淘汰。实现——页面在内存中按时间排序。特点——效果不佳（程序不是严格顺序执行）。</p>
+          <p><strong>(3) 最近最久未使用置换算法（LRU）</strong>：基本思想——基于程序运行的局部性原理，选择最近以来最久未使用的页面予以淘汰。实现——移动寄存器、栈。特点——调度性能较好。</p>
+          <p>LRU 的<strong>移位寄存器实现方案</strong>：每个物理块设置一个移位寄存器，初值为 0；访问一次页面，高位置 1；定时（100ms）将所有物理块的移位寄存器右移 1 位，高位补 0；选择移位寄存器数值最小的物理块，淘汰其中页面。<strong>栈实现方案</strong>：用栈（页号栈）维护访问次序，每次访问把该页压栈顶并移除旧位置，栈底页即最久未使用页。</p>
+          <h3 id="sec-ch4-demand-h6">OPT、FIFO、LRU、Clock 对比</h3>
+<table class="tbl"><thead><tr><th>算法</th><th>淘汰依据</th><th>优点</th><th>局限与考点</th></tr></thead><tbody>
+<tr><td><strong>OPT</strong></td><td>淘汰未来最长时间内不会再访问的页面</td><td>理论上缺页次数最少，作为其他算法的比较基准</td><td>需要预知未来访问序列，不能直接用于实际在线系统</td></tr>
+<tr><td><strong>FIFO</strong></td><td>淘汰最早进入内存的页面</td><td>实现简单，只需维护进入顺序</td><td>可能出现 Belady 异常：分配页框增加，缺页次数反而增加</td></tr>
+<tr><td><strong>LRU</strong></td><td>淘汰最近最长时间未被访问的页面</td><td>利用时间局部性，属于栈式算法，不发生 Belady 异常</td><td>精确记录最近使用时间需要硬件或软件支持</td></tr>
+<tr><td><strong>Clock</strong></td><td>循环检查访问位，给最近访问过的页面第二次机会</td><td>实现开销较小，是 LRU 的近似实现</td><td>效果依赖访问位更新与指针扫描过程</td></tr></tbody></table>
+<div class="callout key"><p class="callout-h">计算题抓手</p><p>先按访问序列逐项检查是否命中；缺页时再按题目指定的算法选牺牲页。FIFO 看「进入内存最早」，LRU 看「过去最久没用」，OPT 看「未来最晚才用」，Clock 看访问位和循环指针。不要把 FIFO 的进入时间与 LRU 的最近访问时间混为一谈。</p></div>
+<h4>Clock 置换算法：第二次机会与指针扫描</h4>
 <svg class="fig" viewBox="0 0 760 205" role="img" aria-label="Clock算法使用访问位和循环指针选择牺牲页">
 <g style="font-family:var(--font);fill:var(--ink)" text-anchor="middle" font-size="12">
 <circle cx="165" cy="100" r="56" style="fill:var(--panel-2);stroke:var(--hairline);stroke-width:1.5"/><circle cx="165" cy="100" r="34" style="fill:var(--panel);stroke:var(--hairline)"/>
@@ -762,7 +732,12 @@ const ch: OsChapter = {
 <li>若扫描一圈所有页的 R 都为 1，第一圈会把它们全部清零；继续扫描时就能找到 R=0 的页。</li>
 </ol>
 <p>例如指针先遇到 <code>R=1</code> 的页框 0，就清零并前进；接着遇到 <code>R=0</code> 的页框 1，便淘汰页框 1 中的页面。Clock 不需要精确记录每个页面的最后访问时刻，因此开销低于精确 LRU，但它只是 LRU 的近似实现。</p>
-<h3 id="sec-ch4-demand-h8">页面置换完整计算：课件给出的 20 次访问</h3>
+<div class="callout key">
+            <p class="callout-h">置换算法性能比较（实例 1）</p>
+            <p>某分页系统分配 3 个物理页框，页面访问序列如下。请分别用 OPT、FIFO、LRU 计算缺页次数与缺页率：</p>
+            <p class="formula" style="font-size:1rem">7　0　1　2　0　3　0　4　2　3　0　3　2　1　2　0　1　7　0　1</p>
+            <p><a class="btn primary" href="#/os/chapter/ch4?s=sec-ch4-demand-h8" aria-label="跳转到下方页面置换完整计算">查看完整演算 <span aria-hidden="true">→</span></a></p>
+          </div><h3 id="sec-ch4-demand-h8">页面置换完整计算：课件给出的 20 次访问</h3>
 <p><strong>题目：</strong>系统分配 3 个物理页框，页面访问序列为 <code>7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1</code>。分别计算 OPT、FIFO、LRU 的缺页次数与缺页率。下表中的页框状态按页框槽位顺序记录，括号中标出命中 / 缺页及被淘汰页。</p>
 <table class="tbl"><thead><tr><th>步</th><th>访问页</th><th>FIFO（3 个页框）</th><th>LRU（3 个页框）</th><th>OPT（3 个页框）</th></tr></thead><tbody>
 <tr><td>1</td><td>7</td><td>7/—/—（缺页）</td><td>7/—/—（缺页）</td><td>7/—/—（缺页）</td></tr>
@@ -791,6 +766,21 @@ const ch: OsChapter = {
 <tr><td>OPT</td><td>9</td><td><strong>9 / 20 = 45%</strong></td><td>利用未来访问序列，作为理论最优基准</td></tr></tbody></table>
 <p><strong>演算时每一步只问两个问题：</strong>当前访问页是否已在三个页框中？若命中，只更新算法所需的次序 / 访问信息；若缺页，再按对应算法选择牺牲页。FIFO 维护进入时间队列；LRU 维护最近访问次序；OPT 向后看未来，淘汰下一次使用最晚或不再使用的页面。</p>
 <div class="callout warn"><p class="callout-h">Belady 异常：页框更多，FIFO 反而可能缺页更多</p><p>FIFO 不具备栈式算法的包含性质，增加页框不保证缺页次数下降。经典序列 <code>1,2,3,4,1,2,5,1,2,3,4,5</code>：FIFO 分配 3 个页框时缺页 9 次，分配 4 个页框时反而缺页 10 次。LRU、OPT 属于栈式算法，不会出现这种异常。</p></div>
+          <h3 id="sec-ch4-demand-h5">缺页中断处理流程</h3>
+<svg class="fig" viewBox="0 0 760 330" role="img" aria-label="请求分页发生缺页后分配页框或置换页面再更新页表并重启指令">
+<g style="font-family:var(--font);fill:var(--ink)" text-anchor="middle" font-size="12">
+<rect x="270" y="8" width="220" height="38" rx="8" style="fill:var(--panel-2);stroke:var(--deck-accent)"/><text x="380" y="32" font-weight="700">CPU 访问某虚拟页面</text><path d="M380 46 V67" style="stroke:var(--ink-3);stroke-width:1.4"/>
+<path d="M380 68 L450 102 L380 136 L310 102 Z" style="fill:var(--panel);stroke:var(--deck-accent);stroke-width:1.5"/><text x="380" y="106" font-weight="700">存在位 = 1？</text>
+<rect x="20" y="86" width="180" height="48" rx="8" style="fill:var(--panel-2);stroke:var(--ok)"/><text x="110" y="106" font-weight="700">是：检查权限</text><text x="110" y="123" font-size="11">形成物理地址并访问</text><path d="M310 102 H203" style="stroke:var(--ink-3);stroke-width:1.4;fill:none"/><text x="255" y="91" font-size="11">是</text>
+<path d="M380 136 V158" style="stroke:var(--ink-3);stroke-width:1.4"/><rect x="270" y="158" width="220" height="42" rx="8" style="fill:var(--panel-2);stroke:var(--warn)"/><text x="380" y="184" font-weight="700">否：产生缺页中断</text><path d="M380 200 V220" style="stroke:var(--ink-3);stroke-width:1.4"/>
+<path d="M380 220 L450 252 L380 284 L310 252 Z" style="fill:var(--panel);stroke:var(--deck-accent);stroke-width:1.5"/><text x="380" y="256" font-weight="700">有空闲页框？</text>
+<rect x="520" y="228" width="220" height="48" rx="8" style="fill:var(--panel-2);stroke:var(--warn)"/><text x="630" y="248" font-weight="700">否：选择牺牲页</text><text x="630" y="265" font-size="11">脏页先写回外存</text><path d="M450 252 H517" style="stroke:var(--ink-3);stroke-width:1.4;fill:none"/><text x="484" y="241" font-size="11">否</text>
+<rect x="20" y="228" width="220" height="48" rx="8" style="fill:var(--panel-2);stroke:var(--ok)"/><text x="130" y="248" font-weight="700">是：分配空闲页框</text><text x="130" y="265" font-size="11">直接装入所需页面</text><path d="M310 252 H243" style="stroke:var(--ink-3);stroke-width:1.4;fill:none"/><text x="276" y="241" font-size="11">是</text>
+<path d="M130 276 V303 H380 M630 276 V303 H380" style="stroke:var(--ink-3);stroke-width:1.4;fill:none"/><rect x="270" y="300" width="220" height="26" rx="7" style="fill:var(--deck-accent);stroke:var(--deck-accent)"/><text x="380" y="318" fill="white" font-weight="700">更新页表 / TLB，重启指令</text>
+</g></svg>
+<p class="fig-cap">图 4-9　缺页后由 OS 调页；缺页中断处理完成后，CPU 重新执行原指令</p>
+<p>缺页并不意味着程序出错。它表示当前访问的页面尚未装入主存，OS 需要完成调页，再让指令重新执行。若页面不在外存合法映射中，或访问权限不允许，则属于非法访问，应转为相应异常，而不是无限调页。</p>
+
 
                     `,
         },
