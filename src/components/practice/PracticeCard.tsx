@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { ALGO_BASE } from '../../courses/registry';
 import type { PracticeQuestion, PracticeTag } from '../../content/practice';
 import { decodeEntities } from '../../lib/text';
+import { isBlankCorrect, parseFillAnswer } from '../../lib/quizFill';
 import { setHistoryEntryTitle } from '../../lib/navigationHistory';
 import { MathBlock, MathInline } from './MathContent';
 import ProbabilityQuestionNotes from './ProbabilityQuestionNotes';
@@ -30,6 +31,11 @@ interface Props {
   quiz: PracticeQuestion;
   /** 展示序号文案，如「单选 12」 */
   label: string;
+  /** 答题前显示的题目核对/歧义提示。 */
+  questionNotice?: string;
+  questionNoticeLabel?: string;
+  /** 无可靠唯一答案时只允许查看原卷答案，不进行自动判分。 */
+  ungraded?: boolean;
   /** 已保存的作答结果（用于列表级状态点） */
   result?: 'right' | 'wrong' | 'revealed';
   /** 作答结果上报：right / wrong / revealed（直接看答案） */
@@ -55,11 +61,9 @@ interface Props {
 }
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
-const normalize = (s: string) => s.replace(/\s+/g, '').replace(/　/g, '');
-
 /** 展示层排版：把纯文本写法的 ^上标 / _下标 转成 sup/sub（不改题库源文本） */
-function prettyMath(html: string): string {
-  return html
+function prettyMath(html: string | null | undefined): string {
+  return (html ?? '')
     .replace(/\^\(([^()<>]+)\)/g, '<sup>$1</sup>')
     .replace(/\^(-?[0-9]+(?:\.[0-9]+)?|[a-z])(?![a-zA-Z0-9])/g, '<sup>$1</sup>')
     .replace(/([a-zA-Z0-9）)])_([a-zA-Z0-9]+)(?![a-zA-Z0-9])/g, '$1<sub>$2</sub>');
@@ -69,6 +73,9 @@ function prettyMath(html: string): string {
 export default function PracticeCard({
   quiz,
   label,
+  questionNotice,
+  questionNoticeLabel,
+  ungraded = false,
   result,
   onResult,
   tagNav,
@@ -87,24 +94,30 @@ export default function PracticeCard({
   const [pulse, setPulse] = useState(false);
 
   const correctLetters = useMemo<string[]>(() => {
-    if (quiz.kind === 'single' || quiz.kind === 'multi') return quiz.answer.split('、');
+    if (quiz.kind === 'single' || quiz.kind === 'multi') return (quiz.answer ?? '').split('、');
     if (quiz.kind === 'judge') {
-      const idx = (quiz.options ?? []).findIndex((o) => decodeEntities(o).trim() === quiz.answer);
+      const idx = (quiz.options ?? []).findIndex((o) => decodeEntities(o).trim() === (quiz.answer ?? ''));
       return idx >= 0 ? [LETTERS[idx]] : [];
     }
     return [];
   }, [quiz]);
 
-  const fillVariants = useMemo(
-    () => (quiz.kind === 'fill' ? quiz.answer.split('｜').map((v) => normalize(decodeEntities(v))) : []),
+  const fillAnswerGroups = useMemo(
+    () => (quiz.kind === 'fill' ? parseFillAnswer(quiz.answer ?? '', quiz.question ?? '') : []),
     [quiz],
+  );
+  const fillAnswerText = useMemo(
+    () => fillAnswerGroups.length > 1
+      ? fillAnswerGroups.map((answers, index) => `第 ${index + 1} 空：${answers.join(' / ')}`).join('；')
+      : decodeEntities(quiz.answer ?? ''),
+    [fillAnswerGroups, quiz.answer],
   );
 
   // KaTeX 定界符内的 ^ / _ 属于公式语法，不能再经过普通文本上标/下标替换。
-  const questionHtml = useMemo(() => math ? quiz.question : prettyMath(quiz.question), [quiz, math]);
-  const optionsHtml = useMemo(() => (quiz.options ?? []).map((value) => math ? value : prettyMath(value)), [quiz, math]);
-  const answerHtml = useMemo(() => math ? quiz.answer : prettyMath(quiz.answer), [quiz, math]);
-  const explanationHtml = useMemo(() => math ? quiz.explanation : prettyMath(quiz.explanation), [quiz, math]);
+  const questionHtml = useMemo(() => math ? (quiz.question ?? '') : prettyMath(quiz.question), [quiz, math]);
+  const optionsHtml = useMemo(() => (quiz.options ?? []).map((value) => math ? (value ?? '') : prettyMath(value)), [quiz, math]);
+  const answerHtml = useMemo(() => math ? (quiz.answer ?? '') : prettyMath(quiz.answer), [quiz, math]);
+  const explanationHtml = useMemo(() => math ? (quiz.explanation ?? '') : prettyMath(quiz.explanation), [quiz, math]);
 
   // 挂载时从已保存结果恢复判分态：状态点与卡片内容同源，不出现「红点 + 未作答」的矛盾
   // （上次具体选了什么没有存，答错的卡片恢复为展示正确答案 + 红色状态点）
@@ -114,7 +127,8 @@ export default function PracticeCard({
     result === 'right' || result === 'wrong' ? result : null,
   );
   const [revealed, setRevealed] = useState(() => result === 'revealed');
-  const [fillInput, setFillInput] = useState(() => (result ? fillVariants[0] ?? '' : ''));
+  const [fillInputs, setFillInputs] = useState<string[]>(() => fillAnswerGroups.map(() => ''));
+  const fillInputRefs = useRef<HTMLInputElement[]>([]);
   const [fillWrong, setFillWrong] = useState(() => result === 'wrong');
 
   // 章末主观题的「清空本章进度」来自外层：仅在记录被删除时复位卡片，
@@ -145,7 +159,7 @@ export default function PracticeCard({
   const locked = submitted !== null || revealed;
 
   const pick = (letter: string) => {
-    if (locked) return;
+    if (locked || ungraded) return;
     if (quiz.kind === 'multi') {
       setPicked((p) => (p.includes(letter) ? p.filter((l) => l !== letter) : [...p, letter]));
       return;
@@ -155,7 +169,7 @@ export default function PracticeCard({
   };
 
   const submitAnswer = () => {
-    if (locked || picked.length === 0) return;
+    if (locked || ungraded || picked.length === 0) return;
     if (quiz.kind === 'multi') {
       const ok = picked.length === correctLetters.length && correctLetters.every((l) => picked.includes(l));
       setSubmitted(ok ? 'right' : 'wrong');
@@ -172,8 +186,10 @@ export default function PracticeCard({
   };
 
   const checkFill = () => {
-    if (!fillInput.trim()) return;
-    const ok = fillVariants.includes(normalize(fillInput));
+    if (!fillInputs.some((value) => value.trim())) return;
+    // 多空按题干位置逐一判定，不能把两个空的答案互换。
+    const ok = fillAnswerGroups.length > 0
+      && fillAnswerGroups.every((accepted, index) => isBlankCorrect(fillInputs[index] ?? '', accepted));
     setSubmitted(ok ? 'right' : 'wrong');
     setFillWrong(!ok);
     setPulse(true);
@@ -191,12 +207,14 @@ export default function PracticeCard({
     setWrongPicks([]);
     setSubmitted(null);
     setRevealed(false);
-    setFillInput('');
+    setFillInputs(fillAnswerGroups.map(() => ''));
+    fillInputRefs.current = [];
     setFillWrong(false);
     essayOptions?.onReset?.();
   };
 
   const optionState = (letter: string): string => {
+    if (ungraded) return '';
     if (submitted === 'right' && correctLetters.includes(letter)) return 'correct';
     if (wrongPicks.includes(letter)) return 'wrong';
     if (submitted === 'wrong' && correctLetters.includes(letter)) return 'correct';
@@ -262,6 +280,13 @@ export default function PracticeCard({
           <span dangerouslySetInnerHTML={{ __html: questionHtml }} />
         </QuestionTag>
       )}
+      {questionNotice && (
+        <p className="quiz-note pq-question-notice">
+          <strong>{questionNoticeLabel ?? (ungraded ? '题目歧义' : '审题提示')}：</strong>
+          {questionNotice}
+          {ungraded && <span> 本题不参与自动判分；下方原卷答案仅供追溯。</span>}
+        </p>
+      )}
       {isEssay && essayOptions?.diagram && (
         <div className="pq-question-diagram" dangerouslySetInnerHTML={{ __html: essayOptions.diagram }} />
       )}
@@ -279,7 +304,7 @@ export default function PracticeCard({
                 <button
                   type="button"
                   className={`opt-btn${st ? ' ' + st : ''}`}
-                  disabled={locked}
+                  disabled={locked || ungraded}
                   onClick={() => pick(letter)}
                 >
                   <span className="opt-key">{letter}</span>
@@ -326,11 +351,13 @@ export default function PracticeCard({
 
       {(quiz.kind === 'single' || quiz.kind === 'multi' || quiz.kind === 'judge') && !locked && (
         <div className="quiz-actions">
-          <button className="btn primary" disabled={picked.length === 0} onClick={submitAnswer}>
-            {quiz.kind === 'multi' ? `提交答案（${picked.length} 项）` : '提交答案'}
-          </button>
+          {!ungraded && (
+            <button className="btn primary" disabled={picked.length === 0} onClick={submitAnswer}>
+              {quiz.kind === 'multi' ? `提交答案（${picked.length} 项）` : '提交答案'}
+            </button>
+          )}
           <button className="btn" onClick={reveal}>
-            直接看答案
+            {ungraded ? '查看原卷答案（不计分）' : '直接看答案'}
           </button>
         </div>
       )}
@@ -347,13 +374,40 @@ export default function PracticeCard({
       {isFill && !locked && (
         <>
           <div className="quiz-fill">
-            <input
-              value={fillInput}
-              placeholder="输入你的答案…"
-              onChange={(e) => setFillInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && checkFill()}
-              aria-label="填空答案"
-            />
+            {fillInputs.length > 1 ? (
+              <div className="quiz-fill-fields">
+                {fillInputs.map((value, index) => (
+                  <input
+                    key={index}
+                    ref={(el) => {
+                      if (el) fillInputRefs.current[index] = el;
+                    }}
+                    value={value}
+                    placeholder={`第 ${index + 1} 空`}
+                    onChange={(e) => {
+                      const next = fillInputs.slice();
+                      next[index] = e.target.value;
+                      setFillInputs(next);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter') return;
+                      e.preventDefault();
+                      if (index < fillInputs.length - 1) fillInputRefs.current[index + 1]?.focus();
+                      else checkFill();
+                    }}
+                    aria-label={`第 ${index + 1} 空答案`}
+                  />
+                ))}
+              </div>
+            ) : (
+              <input
+                value={fillInputs[0] ?? ''}
+                placeholder="输入你的答案…"
+                onChange={(e) => setFillInputs([e.target.value])}
+                onKeyDown={(e) => e.key === 'Enter' && checkFill()}
+                aria-label="填空答案"
+              />
+            )}
             <button className="btn primary" onClick={checkFill}>
               检查
             </button>
@@ -361,7 +415,7 @@ export default function PracticeCard({
               显示答案
             </button>
           </div>
-          {fillWrong && <p className="quiz-note">不完全一致——术语与记号要写全，可对照下方答案核对。</p>}
+          {fillWrong && <p className="quiz-note">不完全一致——请逐空核对，答案需要与对应空位匹配。</p>}
         </>
       )}
 
@@ -419,12 +473,12 @@ export default function PracticeCard({
               </div>
             ) : math ? (
               <div className="quiz-a">
-                <b>答案：{decodeEntities(quiz.answer)}</b>
+                <b>{ungraded ? '原卷答案（不计分）：' : '答案：'}{fillAnswerText}</b>
                 <MathBlock html={explanationHtml} enabled={math} />
               </div>
             ) : (
               <div className="quiz-a">
-                <b>答案：{decodeEntities(quiz.answer)}</b>
+                <b>{ungraded ? '原卷答案（不计分）：' : '答案：'}{fillAnswerText}</b>
                 <span dangerouslySetInnerHTML={{ __html: explanationHtml }} />
               </div>
             )}

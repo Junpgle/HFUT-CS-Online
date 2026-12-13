@@ -1,6 +1,7 @@
 /* 期末大题精讲 —— 依据「课件/复习资料/操作系统原理课件.pptx」（操作系统原理大题讲解）整理；
  * 银行家算法一题与第 3 章课件算例同源（T0 时刻数据一致），表数据取自第 3 章课件。 */
 import type { OsChapter } from './types';
+import { paperDiagrams } from './paper-diagrams';
 
 const ch: OsChapter = {
   id: 'ch8',
@@ -40,6 +41,12 @@ const ch: OsChapter = {
           </div>
           <p><strong>解</strong>：由题目所给条件可知，硬盘大小为 540M，磁盘块的大小为 1K，所以该硬盘共有盘块 540M/1K = 540K（个）。又 512K &lt; 540K &lt; 1024K，故 540K 个盘块号要用 20 位二进制表示，即文件分配表的每个表目为 2.5 个字节。FAT 要占用的存储空间总数为：2.5 × 540K = 1350K。</p>
           <p>当硬盘大小为 1.2G，硬盘共有盘块 1.2G/1K = 1.2M（个）。又 1M &lt; 1.2M &lt; 2M，故 1.2M 个盘块号要用 21 位二进制表示。为方便文件分配表的存取，每个表目用 24 位二进制表示，即文件分配表的每个表目大小为 3 个字节。FAT 要占用的存储空间总数为：3 × 1.2M = 3.6M。</p>
+          
+          <p class="fig-cap">图示：1 KB 与 4 KB 页面大小下的逻辑地址 134D 变换</p>
+          ${paperDiagrams.bonusAddressTranslation}
+          
+          <p class="fig-cap">图示：磁盘块数与 FAT 表项宽度决定 FAT 表大小</p>
+          ${paperDiagrams.fatTableSizing}
           `,
         },
       ],
@@ -71,6 +78,9 @@ const ch: OsChapter = {
               <tr><td>最佳适应</td><td>850K</td><td>1050K</td><td>10K</td><td>320K</td><td>200K</td></tr>
             </tbody>
           </table>
+          
+          <p class="fig-cap">图示：首次适应与最佳适应的空闲分区选择原则</p>
+          ${paperDiagrams.partitionAllocation}
           `,
         },
       ],
@@ -116,6 +126,9 @@ const ch: OsChapter = {
             </tbody>
           </table>
           <p>缺页中断次数 = <strong>6</strong>。</p>
+          
+          <p class="fig-cap">图示：FIFO、LRU 与 OPT 的页面置换依据</p>
+          ${paperDiagrams.pageReplacementPrinciples}
           `,
         },
       ],
@@ -140,6 +153,9 @@ const ch: OsChapter = {
           <p><strong>(3) SCAN</strong>（模仿电梯动作规律——由于磁头从 1250 到达 3500，因此先向大磁道号方向处理，再向小磁道号方向处理）：</p>
           <p>3500→4000 移动 500；4000→5600 移动 1600；5600→6000 移动 400；6000→3300 移动 2700；3300→2500 移动 800；2500→1300 移动 1200；1300→1200 移动 100；1200→1000 移动 200。</p>
           <div class="formula">平均寻道长度 =（500 + 1600 + 400 + 2700 + 800 + 1200 + 100 + 200）／8 = <span class="m">937.5</span></div>
+          
+          <p class="fig-cap">图示：磁头从 3500 磁道出发的请求顺序及 LOOK/SCAN 口径差异</p>
+          ${paperDiagrams.bonusDiskScan}
           `,
         },
       ],
@@ -186,6 +202,9 @@ const ch: OsChapter = {
             </tbody>
           </table>
           <div class="formula">平均周转时间 =（4 + 8 + 16 + 3 + 9）／5 = <span class="m">8</span>　　平均带权周转时间 =（1 + 2.67 + 3.2 + 1.5 + 2.25）／5 = <span class="m">2.124</span></div>
+          
+          <p class="fig-cap">图示：FCFS 与非抢占 SJF 的甘特图对比</p>
+          ${paperDiagrams.schedulerGantt}
           `,
         },
       ],
@@ -238,6 +257,9 @@ const ch: OsChapter = {
             <p>第 3 章原课件例题已补全四问安全性分析表、试分配与回滚过程，以及独立请求的变式。安全性检查中的 Work 变化不代表真实 Available 变化。</p>
             <p><a class="btn primary" href="#/os/chapter/ch3?s=sec-ch3-avoid-h2">查看第 3 章银行家算法完整讲解 <span aria-hidden="true">→</span></a></p>
           </div>
+          
+          <p class="fig-cap">图示：课件算例安全序列 P1、P3、P4、P0、P2 及 Work 变化</p>
+          ${paperDiagrams.bankerExampleSequence}
           `,
         },
       ],
@@ -300,6 +322,9 @@ void OutP()                         // 打印进程
     start printer;
   }
 }</code></pre>
+          
+          <p class="fig-cap">图示：输入、计算、打印三个进程的双缓冲同步关系</p>
+          ${paperDiagrams.threeStagePipeline}
           `,
         },
       ],

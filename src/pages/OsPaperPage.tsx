@@ -9,12 +9,28 @@ import PracticeReport from '../components/practice/report/PracticeReport';
 import { shellDeckMeta } from '../components/practice/report/aggregates';
 import ClearProgress from '../components/practice/ClearProgress';
 import { clearProgress, useProgressStore } from '../lib/sync';
+import { setQMark } from '../lib/sync/local';
 import { useQuestionBooks } from '../lib/questionBooks';
 import { MotionTopButton, scrollToTop, TOP_BUTTON_SHOW_AT } from '../components/TopButton';
 
 /** 作答结果的持久化 key（OS 课程独立于算法课的进度存储） */
 const STORE_KEY = 'os-practice-progress-v1';
 type Result = 'right' | 'wrong' | 'revealed';
+
+/** 多空填空由子题卡合并为原卷题号后，迁移旧进度与收藏/错题标记。 */
+const LEGACY_FILL_MERGES = [
+  { id: 'p2-f14', oldIds: ['p2-f14-1', 'p2-f14-2'] },
+  { id: 'p2-f16', oldIds: ['p2-f16-1', 'p2-f16-2'] },
+  { id: 'p2-f17', oldIds: ['p2-f17-1', 'p2-f17-2'] },
+  { id: 'p2-f20', oldIds: ['p2-f20-1', 'p2-f20-2', 'p2-f20-3'] },
+  { id: 'p3-f13', oldIds: ['p3-f13-1', 'p3-f13-2'] },
+  { id: 'p3-f14', oldIds: ['p3-f14-1', 'p3-f14-2'] },
+  { id: 'p3-f15', oldIds: ['p3-f15-1', 'p3-f15-2'] },
+  { id: 'p3-f16', oldIds: ['p3-f16-1', 'p3-f16-2'] },
+  { id: 'p3-f17', oldIds: ['p3-f17-1', 'p3-f17-2'] },
+  { id: 'p3-f18', oldIds: ['p3-f18-1', 'p3-f18-2'] },
+  { id: 'p3-f20', oldIds: ['p3-f20-1', 'p3-f20-2'] },
+] as const;
 
 /** 右侧进度轨 / 吸顶摘要的分段大小（与算法课练习页一致） */
 const SEGMENT = 10;
@@ -57,6 +73,53 @@ function PaperInner({ paper }: { paper: OsPaper }) {
   const reduced = useReducedMotion();
   const [results, setResults] = useProgressStore<Result>(STORE_KEY);
   const books = useQuestionBooks('os');
+
+  // 合并多空题后沿用旧记录：所有子空都答对才迁移为 right；
+  // 有任一错题则保留 wrong；其余部分作答统一标为 revealed，避免误报全对。
+  useEffect(() => {
+    const hasLegacyProgress = LEGACY_FILL_MERGES.some(({ oldIds }) =>
+      oldIds.some((id) => Object.prototype.hasOwnProperty.call(results, id)),
+    );
+    if (hasLegacyProgress) {
+      setResults((prev) => {
+        const next = { ...prev };
+        let changed = false;
+        for (const { id, oldIds } of LEGACY_FILL_MERGES) {
+          const values = oldIds
+            .map((oldId) => next[oldId])
+            .filter((value): value is Result => Boolean(value));
+          if (!values.length) continue;
+
+          if (next[id] === undefined) {
+            next[id] = values.length === oldIds.length && values.every((value) => value === 'right')
+              ? 'right'
+              : values.includes('wrong') ? 'wrong' : 'revealed';
+            changed = true;
+          }
+          for (const oldId of oldIds) {
+            if (Object.prototype.hasOwnProperty.call(next, oldId)) {
+              delete next[oldId];
+              changed = true;
+            }
+          }
+        }
+        return changed ? next : prev;
+      });
+    }
+
+    // 收藏本 / 错题本也从旧子题号迁移到合并后的原卷题号。
+    for (const { id, oldIds } of LEGACY_FILL_MERGES) {
+      const wasFavorite = oldIds.some((oldId) => books.favoriteIds.includes(oldId));
+      const wasWrong = oldIds.some((oldId) => books.wrongIds.includes(oldId));
+      if (wasFavorite) setQMark('os', 'fav', id, true);
+      if (wasWrong) setQMark('os', 'wrong', id, true);
+      for (const oldId of oldIds) {
+        if (books.favoriteIds.includes(oldId)) setQMark('os', 'fav', oldId, false);
+        if (books.wrongIds.includes(oldId)) setQMark('os', 'wrong', oldId, false);
+      }
+    }
+  }, [results, setResults, books.favoriteIds, books.wrongIds]);
+
   const [kind, setKind] = useState<OsQuizKind>('single');
   const firstKindRun = useRef(true);
   // 热力图点击 → 跨题型时先切题型再跳
@@ -69,10 +132,16 @@ function PaperInner({ paper }: { paper: OsPaper }) {
 
   const bankOf = (k: OsQuizKind) => paper.questions.filter((q) => q.kind === k);
 
+  // 旧版曾将部分有争议题目计入正误；改为不计分后，只保留其「已看原卷答案」状态。
+  const resultFor = (q: OsPaper['questions'][number]): Result | undefined => {
+    const value = results[q.id];
+    return q.ungraded && value !== 'revealed' ? undefined : value;
+  };
+
   const countFor = (k: OsQuizKind) => {
     const bank = bankOf(k);
-    const done = bank.filter((q) => results[q.id]).length;
-    const right = bank.filter((q) => results[q.id] === 'right').length;
+    const done = bank.filter((q) => resultFor(q)).length;
+    const right = bank.filter((q) => !q.ungraded && resultFor(q) === 'right').length;
     return { done, right };
   };
 
@@ -192,8 +261,8 @@ function PaperInner({ paper }: { paper: OsPaper }) {
   }, [visible.length]);
   const { idx, showTop } = probe;
 
-  const done = paper.questions.filter((q) => results[q.id]).length;
-  const right = paper.questions.filter((q) => results[q.id] === 'right').length;
+  const done = paper.questions.filter((q) => resultFor(q)).length;
+  const right = paper.questions.filter((q) => !q.ungraded && resultFor(q) === 'right').length;
   const total = paper.questions.length;
 
   // 分段导航的 tooltip 用紧凑大题名（去掉「一、」前缀）
@@ -293,7 +362,7 @@ function PaperInner({ paper }: { paper: OsPaper }) {
                   </button>
                   <div className="pq-heat-grid">
                     {bankOf(k).map((q) => {
-                      const r = results[q.id];
+                      const r = resultFor(q);
                       const state = r ?? 'none';
                       const stateText =
                         r === 'right' ? '已答对' : r === 'wrong' ? '已答错' : r === 'revealed' ? '已看答案' : '未作答';
@@ -335,7 +404,10 @@ function PaperInner({ paper }: { paper: OsPaper }) {
                     quiz={q}
                     label={questionLabel(q.id, q.kind)}
                     historyTitle={questionHistoryTitle(paper.title, q.id, q.kind)}
-                    result={results[q.id]}
+                    result={resultFor(q)}
+                    questionNotice={q.notice}
+                    questionNoticeLabel={q.noticeLabel}
+                    ungraded={q.ungraded}
                     onResult={onResult}
                     tagNav={tagNav}
                     favorite={{ on: books.favorited(q.id), onToggle: () => books.toggleFavorite(q.id) }}
@@ -350,7 +422,7 @@ function PaperInner({ paper }: { paper: OsPaper }) {
       {/* 本卷报告：作答数据图表化，随作答实时更新（整卷未作答时不渲染） */}
       <PracticeReport
         title="本卷报告"
-        questions={paper.questions}
+        questions={paper.questions.filter((q) => !q.ungraded)}
         results={results}
         deckMeta={shellDeckMeta({ deckKey: 'os', chapters: osChapters })}
         tagNav={tagNav}

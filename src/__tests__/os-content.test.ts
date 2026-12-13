@@ -7,6 +7,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import Sections from '../components/Sections';
+import PracticeCard from '../components/practice/PracticeCard';
+import { parseFillAnswer } from '../lib/quizFill';
 import { osChapters, osPapers, osAllQuestions } from '../content/os';
 
 const ENTITY_RE = /&(#x?[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/;
@@ -23,11 +25,11 @@ const EXPECT_SECTIONS: Record<string, number> = {
   ch8: 7,
 };
 
-/** 试卷题量契约（与原始卷对齐；填空按空拆分计；精品课程习题卷已去重） */
+/** 试卷题量契约（与原卷题号对齐；多空填空合并为一题；精品课程习题卷已去重） */
 const EXPECT_PAPER_COUNT: Record<string, number> = {
   'ac-2022a': 33,
-  'b-2022': 50,
-  'xc-2022a': 52,
+  'b-2022': 45,
+  'xc-2022a': 45,
   'b-2021': 33,
   'course-exercise-collection': 75,
 };
@@ -65,6 +67,71 @@ describe('操作系统课件内容', () => {
     expect(content).toContain('out[i]');
     expect(content).toContain('remaining[slot] = 0');
     expect(content).not.toContain('留给大家课后解决');
+  });
+
+  it('过独木桥例题说明共享互斥信号量与双向竞争过程', () => {
+    const chapter = osChapters.find((item) => item.id === 'ch2');
+    const content = chapter?.sections
+      .flatMap((section) => section.blocks.map((block) => block.type === 'html' ? block.html : ''))
+      .join('\\n') ?? '';
+
+    expect(content).toContain('过独木桥问题');
+    expect(content).toContain('S2N');
+    expect(content).toContain('N2S');
+    expect(content).toContain('两个方向共同使用同一个互斥信号量');
+    expect(content).toContain('1 → 0');
+    expect(content).toContain('0 → -1');
+    expect(content).toContain('-1 → 0');
+    expect(content).toContain('0 → 1');
+    expect(content).toContain('互斥不等于公平');
+  });
+
+  it('第四章请求分页扩展内容已合并回原知识点位置且不重复', () => {
+    const chapter = osChapters.find((item) => item.id === 'ch4');
+    const htmlOf = (sectionId: string) => chapter?.sections
+      .find((section) => section.id === sectionId)?.blocks
+      .map((block) => block.type === 'html' ? block.html : '')
+      .join('\\n') ?? '';
+    const paging = htmlOf('sec-ch4-paging');
+    const demand = htmlOf('sec-ch4-demand');
+
+    const hardwareStart = demand.indexOf('id="sec-ch4-demand-h1"');
+    const allocationStart = demand.indexOf('id="sec-ch4-demand-h2"');
+    const hardware = demand.slice(hardwareStart, allocationStart);
+    expect(hardware).toContain('请求页表项除页号、页框号外');
+    expect(paging).toContain('<th>现象</th><th>原因</th><th>处理方式</th>');
+
+    expect((demand.match(/最小物理块个数：为什么与指令结构有关/g) ?? []).length).toBe(1);
+    expect(demand).toContain('多字节指令可能恰好跨越页面边界');
+    expect(demand).toContain('间接寻址');
+    expect(demand).toContain('单字节直接寻址为 <code>1 + 1 = 2</code> 块');
+    expect(demand).toContain('多字节间接寻址为 <code>2 + 1 + 1 = 4</code> 块');
+    expect((demand.match(/id="sec-ch4-demand-h7"/g) ?? []).length).toBe(1);
+    expect((demand.match(/id="sec-ch4-demand-h3"/g) ?? []).length).toBe(1);
+    expect((demand.match(/id="sec-ch4-demand-h6"/g) ?? []).length).toBe(1);
+    expect((demand.match(/id="sec-ch4-demand-h8"/g) ?? []).length).toBe(1);
+
+    const orderedHeadings = [
+      '最小物理块个数：为什么与指令结构有关',
+      '工作集、物理块分配与页面抖动',
+      '页面策略（何时调入、何处调入）',
+      '页面置换算法',
+      'OPT、FIFO、LRU、Clock 对比',
+      '页面置换完整计算：课件给出的 20 次访问',
+      '缺页中断处理流程',
+    ];
+    const positions = orderedHeadings.map((heading) => demand.indexOf(heading));
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+    expect(demand).toContain('href="#/os/chapter/ch4?s=sec-ch4-demand-h8"');
+    expect(demand).toContain('15 / 20 = 75%');
+    expect(demand).toContain('12 / 20 = 60%');
+    expect(demand).toContain('9 / 20 = 45%');
+
+    const tocIds = chapter?.toc.map((item) => item.id) ?? [];
+    expect(tocIds.indexOf('sec-ch4-demand-h2')).toBeLessThan(tocIds.indexOf('sec-ch4-demand-h7'));
+    expect(tocIds.indexOf('sec-ch4-demand-h7')).toBeLessThan(tocIds.indexOf('sec-ch4-demand-h3'));
+    expect(tocIds.indexOf('sec-ch4-demand-h8')).toBeLessThan(tocIds.indexOf('sec-ch4-demand-h5'));
   });
 
   it('纯文本渲染字段（标题 / 目录 / heading）不残留 HTML 实体', () => {
@@ -110,6 +177,37 @@ describe('操作系统试卷题库', () => {
     expect(course?.questions.length).toBe(75);
   });
 
+  it('原卷中的多空填空题合并为一张题卡，答案按空位顺序分组', () => {
+    const cases = [
+      { paper: 'b-2022', id: 'p2-f14', answers: [['块号', '磁盘块号'], ['空闲块数', '空闲盘块数']], oldIds: ['p2-f14-1', 'p2-f14-2'] },
+      { paper: 'b-2022', id: 'p2-f16', answers: [['通道'], ['输入输出处理机']], oldIds: ['p2-f16-1', 'p2-f16-2'] },
+      { paper: 'b-2022', id: 'p2-f17', answers: [['数据块'], ['进程控制块', 'PCB']], oldIds: ['p2-f17-1', 'p2-f17-2'] },
+      { paper: 'b-2022', id: 'p2-f20', answers: [['文件'], ['控制'], ['管理']], oldIds: ['p2-f20-1', 'p2-f20-2', 'p2-f20-3'] },
+      { paper: 'xc-2022a', id: 'p3-f13', answers: [['通道'], ['输入输出处理机']], oldIds: ['p3-f13-1', 'p3-f13-2'] },
+      { paper: 'xc-2022a', id: 'p3-f14', answers: [['设备'], ['特殊事件']], oldIds: ['p3-f14-1', 'p3-f14-2'] },
+      { paper: 'xc-2022a', id: 'p3-f15', answers: [['在有限时间内得到所需全部资源', '按某种进程顺序执行并满足各自最大需求'], ['死锁']], oldIds: ['p3-f15-1', 'p3-f15-2'] },
+      { paper: 'xc-2022a', id: 'p3-f16', answers: [['磁盘的输入井'], ['磁盘的输出井']], oldIds: ['p3-f16-1', 'p3-f16-2'] },
+      { paper: 'xc-2022a', id: 'p3-f17', answers: [['建立文件', '创建文件'], ['关闭文件']], oldIds: ['p3-f17-1', 'p3-f17-2'] },
+      { paper: 'xc-2022a', id: 'p3-f18', answers: [['系统进程'], ['用户进程']], oldIds: ['p3-f18-1', 'p3-f18-2'] },
+      { paper: 'xc-2022a', id: 'p3-f20', answers: [['信箱说明'], ['信箱体']], oldIds: ['p3-f20-1', 'p3-f20-2'] },
+    ];
+
+    for (const item of cases) {
+      const paper = osPapers.find((entry) => entry.id === item.paper);
+      const question = paper?.questions.find((entry) => entry.id === item.id);
+      expect(question, item.id).toBeDefined();
+      if (!paper || !question) continue;
+
+      expect(question.kind, item.id).toBe('fill');
+      expect(question.question.match(/_{3,}/g) ?? [], item.id).toHaveLength(item.answers.length);
+      expect(parseFillAnswer(question.answer, question.question), item.id).toEqual(item.answers);
+      for (const oldId of item.oldIds) {
+        expect(paper.questions.some((entry) => entry.id === oldId), oldId).toBe(false);
+        expect(paper.sections.flatMap((section) => section.questionIds), oldId).not.toContain(oldId);
+      }
+    }
+  });
+
   it('题目 id 全库唯一；新习题资料卷的编号包含习题组序号', () => {
     const ids = osAllQuestions.map((q) => q.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -135,6 +233,50 @@ describe('操作系统试卷题库', () => {
           expect((q.options ?? []).length).toBeLessThanOrEqual(6);
           expect(q.answer, q.id).not.toMatch(/&/);
         }
+      }
+    }
+  });
+
+  it('歧义题在答题前有提示并关闭自动判分，确定答案已纠正', () => {
+    const byId = (id: string) => osAllQuestions.find((q) => q.id === id);
+    const ungradedIds = ['p1-s1', 'p2-s1', 'p4-s10', 'p3-j10', 'p5-1-s2', 'p5-3-s11', 'p5-5-j14'];
+    for (const id of ungradedIds) {
+      const q = byId(id);
+      expect(q, id).toBeDefined();
+      expect(q?.ungraded, id).toBe(true);
+      expect(q?.notice, id).toBeTruthy();
+    }
+    expect(byId('p5-4-s11')?.answer).toBe('C');
+    expect(byId('p3-s12')?.options?.[1]).toContain('外存区');
+    expect(byId('p3-s12')?.answer).toBe('B');
+    expect(byId('p1-s1')?.answer).toBe('D'); // 原录入答案保留，但仅供追溯
+  });
+
+  it('不计分题在作答前显示歧义提示且不提供自动提交', () => {
+    const q = osAllQuestions.find((item) => item.id === 'p1-s1')!;
+    const html = renderToStaticMarkup(createElement(
+      MemoryRouter,
+      null,
+      createElement(PracticeCard, {
+        quiz: q,
+        label: '单选 1',
+        questionNotice: q.notice,
+        questionNoticeLabel: q.noticeLabel,
+        ungraded: q.ungraded,
+        onResult: () => undefined,
+      }),
+    ));
+    expect(html).toContain('本题不参与自动判分');
+    expect(html).toContain('查看原卷答案（不计分）');
+    expect(html).not.toContain('提交答案');
+  });
+
+  it('四份历年试卷的解析均包含实质性推理，而非只有一句答案提示', () => {
+    const papers = osPapers.filter((paper) => paper.id !== 'course-exercise-collection');
+    expect(papers.map((paper) => paper.id).sort()).toEqual(['ac-2022a', 'b-2021', 'b-2022', 'xc-2022a']);
+    for (const paper of papers) {
+      for (const question of paper.questions) {
+        expect(question.explanation.trim().length, `${paper.id}/${question.id}`).toBeGreaterThan(120);
       }
     }
   });

@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { OS_BASE } from '../courses/registry';
-import { osChapters, osPapers, OS_KIND_LABEL } from '../content/os';
+import { osChapters, osPapers, osHistoricalPapers, OS_KIND_LABEL } from '../content/os';
 import { useToc } from '../lib/toc';
 import { useStoredRecord } from '../lib/sync';
 import { chapterNamesFrom } from '../lib/exam-insights';
@@ -45,7 +45,7 @@ export default function OsPracticeIndex() {
     <div className="page">
       <h1>在线练习</h1>
       <ExamInsights
-        papers={osPapers}
+        papers={osHistoricalPapers}
         kindLabel={OS_KIND_LABEL}
         tagHref={(deck, sec) => `${OS_BASE}/chapter/ch${deck}?s=${sec}`}
         chapterNames={chapterNamesFrom(osChapters)}
