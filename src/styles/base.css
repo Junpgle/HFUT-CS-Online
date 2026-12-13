@@ -2771,6 +2771,14 @@ pre.code .cl-code:empty + .cl-com {
   line-height: 1.65;
   color: var(--ink-3);
 }
+.pq-question-notice {
+  padding: 8px 10px;
+  border-left: 3px solid var(--warning, var(--ink-3));
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--ink-2);
+}
+.pq-question-notice strong { color: var(--ink); }
 
 /* ------------------------------------------------- 4c. 命令面板（搜索） */
 .palette-item {

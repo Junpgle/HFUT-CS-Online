@@ -30,6 +30,11 @@ interface Props {
   quiz: PracticeQuestion;
   /** 展示序号文案，如「单选 12」 */
   label: string;
+  /** 答题前显示的题目核对/歧义提示。 */
+  questionNotice?: string;
+  questionNoticeLabel?: string;
+  /** 无可靠唯一答案时只允许查看原卷答案，不进行自动判分。 */
+  ungraded?: boolean;
   /** 已保存的作答结果（用于列表级状态点） */
   result?: 'right' | 'wrong' | 'revealed';
   /** 作答结果上报：right / wrong / revealed（直接看答案） */
@@ -69,6 +74,9 @@ function prettyMath(html: string): string {
 export default function PracticeCard({
   quiz,
   label,
+  questionNotice,
+  questionNoticeLabel,
+  ungraded = false,
   result,
   onResult,
   tagNav,
@@ -145,7 +153,7 @@ export default function PracticeCard({
   const locked = submitted !== null || revealed;
 
   const pick = (letter: string) => {
-    if (locked) return;
+    if (locked || ungraded) return;
     if (quiz.kind === 'multi') {
       setPicked((p) => (p.includes(letter) ? p.filter((l) => l !== letter) : [...p, letter]));
       return;
@@ -155,7 +163,7 @@ export default function PracticeCard({
   };
 
   const submitAnswer = () => {
-    if (locked || picked.length === 0) return;
+    if (locked || ungraded || picked.length === 0) return;
     if (quiz.kind === 'multi') {
       const ok = picked.length === correctLetters.length && correctLetters.every((l) => picked.includes(l));
       setSubmitted(ok ? 'right' : 'wrong');
@@ -197,6 +205,7 @@ export default function PracticeCard({
   };
 
   const optionState = (letter: string): string => {
+    if (ungraded) return '';
     if (submitted === 'right' && correctLetters.includes(letter)) return 'correct';
     if (wrongPicks.includes(letter)) return 'wrong';
     if (submitted === 'wrong' && correctLetters.includes(letter)) return 'correct';
@@ -262,6 +271,13 @@ export default function PracticeCard({
           <span dangerouslySetInnerHTML={{ __html: questionHtml }} />
         </QuestionTag>
       )}
+      {questionNotice && (
+        <p className="quiz-note pq-question-notice">
+          <strong>{questionNoticeLabel ?? (ungraded ? '题目歧义' : '审题提示')}：</strong>
+          {questionNotice}
+          {ungraded && <span> 本题不参与自动判分；下方原卷答案仅供追溯。</span>}
+        </p>
+      )}
       {isEssay && essayOptions?.diagram && (
         <div className="pq-question-diagram" dangerouslySetInnerHTML={{ __html: essayOptions.diagram }} />
       )}
@@ -279,7 +295,7 @@ export default function PracticeCard({
                 <button
                   type="button"
                   className={`opt-btn${st ? ' ' + st : ''}`}
-                  disabled={locked}
+                  disabled={locked || ungraded}
                   onClick={() => pick(letter)}
                 >
                   <span className="opt-key">{letter}</span>
@@ -326,11 +342,13 @@ export default function PracticeCard({
 
       {(quiz.kind === 'single' || quiz.kind === 'multi' || quiz.kind === 'judge') && !locked && (
         <div className="quiz-actions">
-          <button className="btn primary" disabled={picked.length === 0} onClick={submitAnswer}>
-            {quiz.kind === 'multi' ? `提交答案（${picked.length} 项）` : '提交答案'}
-          </button>
+          {!ungraded && (
+            <button className="btn primary" disabled={picked.length === 0} onClick={submitAnswer}>
+              {quiz.kind === 'multi' ? `提交答案（${picked.length} 项）` : '提交答案'}
+            </button>
+          )}
           <button className="btn" onClick={reveal}>
-            直接看答案
+            {ungraded ? '查看原卷答案（不计分）' : '直接看答案'}
           </button>
         </div>
       )}
@@ -419,12 +437,12 @@ export default function PracticeCard({
               </div>
             ) : math ? (
               <div className="quiz-a">
-                <b>答案：{decodeEntities(quiz.answer)}</b>
+                <b>{ungraded ? '原卷答案（不计分）：' : '答案：'}{decodeEntities(quiz.answer)}</b>
                 <MathBlock html={explanationHtml} enabled={math} />
               </div>
             ) : (
               <div className="quiz-a">
-                <b>答案：{decodeEntities(quiz.answer)}</b>
+                <b>{ungraded ? '原卷答案（不计分）：' : '答案：'}{decodeEntities(quiz.answer)}</b>
                 <span dangerouslySetInnerHTML={{ __html: explanationHtml }} />
               </div>
             )}

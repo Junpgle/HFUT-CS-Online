@@ -31,6 +31,12 @@ export interface OsQuestion {
   explanation: string;
   /** 知识点标签（≥1 个，可点击跳转对应章位置） */
   tags: OsTag[];
+  /** 答题前展示的审题提示：题干歧义、原卷勘误、条件缺失等。 */
+  notice?: string;
+  /** 提示标题；缺省为「审题提示」。 */
+  noticeLabel?: string;
+  /** 原卷无唯一答案/题干残缺等无法可靠判分时，保留原卷答案但关闭自动判分。 */
+  ungraded?: boolean;
 }
 
 /** 原卷的一道大题（答题页按它分组展示） */

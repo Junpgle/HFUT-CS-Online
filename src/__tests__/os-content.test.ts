@@ -7,6 +7,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import Sections from '../components/Sections';
+import PracticeCard from '../components/practice/PracticeCard';
 import { osChapters, osPapers, osAllQuestions } from '../content/os';
 
 const ENTITY_RE = /&(#x?[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/;
@@ -202,6 +203,40 @@ describe('操作系统试卷题库', () => {
         }
       }
     }
+  });
+
+  it('歧义题在答题前有提示并关闭自动判分，确定答案已纠正', () => {
+    const byId = (id: string) => osAllQuestions.find((q) => q.id === id);
+    const ungradedIds = ['p1-s1', 'p4-s10', 'p3-j10', 'p5-1-s2', 'p5-3-s11', 'p5-5-j14'];
+    for (const id of ungradedIds) {
+      const q = byId(id);
+      expect(q, id).toBeDefined();
+      expect(q?.ungraded, id).toBe(true);
+      expect(q?.notice, id).toBeTruthy();
+    }
+    expect(byId('p5-4-s11')?.answer).toBe('C');
+    expect(byId('p3-s12')?.options?.[1]).toContain('外存区');
+    expect(byId('p3-s12')?.answer).toBe('B');
+    expect(byId('p1-s1')?.answer).toBe('D'); // 原录入答案保留，但仅供追溯
+  });
+
+  it('不计分题在作答前显示歧义提示且不提供自动提交', () => {
+    const q = osAllQuestions.find((item) => item.id === 'p1-s1')!;
+    const html = renderToStaticMarkup(createElement(
+      MemoryRouter,
+      null,
+      createElement(PracticeCard, {
+        quiz: q,
+        label: '单选 1',
+        questionNotice: q.notice,
+        questionNoticeLabel: q.noticeLabel,
+        ungraded: q.ungraded,
+        onResult: () => undefined,
+      }),
+    ));
+    expect(html).toContain('本题不参与自动判分');
+    expect(html).toContain('查看原卷答案（不计分）');
+    expect(html).not.toContain('提交答案');
   });
 
   it('答案格式符合题型约定', () => {
