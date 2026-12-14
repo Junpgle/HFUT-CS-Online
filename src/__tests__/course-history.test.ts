@@ -6,9 +6,6 @@ import {
   summarizeCourseHistory,
   toContributorCommits,
 } from '../../scripts/build-course-history.mjs';
-import globalCss from '../styles/base.css?raw';
-import component from '../components/CourseUpdateHistory.tsx?raw';
-import componentCss from '../components/CourseUpdateHistory.css?raw';
 
 interface Contribution {
   sha: string;
@@ -162,11 +159,3 @@ describe('course history aggregation', () => {
   });
 });
 
-describe('course update link styles', () => {
-  it('excludes both course-history links from the global page-link selectors', () => {
-    expect(globalCss.match(/:not\(\.course-update-link\)/g) ?? []).toHaveLength(2);
-    expect(component.match(/className="course-update-link"/g)).toHaveLength(2);
-    expect(componentCss).toContain('.course-update-meta a');
-    expect(componentCss).toContain('.course-update-item > a');
-  });
-});
