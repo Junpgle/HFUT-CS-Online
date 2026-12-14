@@ -29,30 +29,6 @@ interface CourseUpdate {
   sources: string[];
 }
 
-interface SourceResult {
-  records: CourseUpdate[];
-  contributions: Contribution[];
-  ok: boolean;
-  complete: boolean;
-}
-
-interface MergedContributor {
-  key: string;
-  name: string;
-  login?: string;
-  avatarUrl?: string;
-  profileUrl?: string;
-  commits: number;
-  lastDate: string;
-}
-
-interface CourseSummary {
-  records: CourseUpdate[];
-  contributors: MergedContributor[];
-  contributorsIncomplete: boolean;
-  unavailable: boolean;
-}
-
 const contribution = (overrides: Partial<Contribution> = {}): Contribution => ({
   sha: 'commit-1',
   name: 'Alice Example',
