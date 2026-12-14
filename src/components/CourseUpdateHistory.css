@@ -139,43 +139,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-.course-contributors-avatars {
+.course-contributor-initials {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.course-contributor-avatar {
-  display: inline-flex;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border: 1px solid var(--hairline);
-  border-radius: 50%;
-  background: var(--panel-2);
-  color: var(--accent);
-  text-decoration: none;
-  transition: transform 150ms ease, box-shadow 150ms ease;
-}
-
-a.course-contributor-avatar:hover {
-  z-index: 1;
-  transform: translateY(-2px) scale(1.06);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
-}
-
-.course-contributor-avatar img {
-  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-}
-
-.course-contributor-initials {
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
   font-size: 0.7rem;
   font-weight: 650;
   line-height: 1;
