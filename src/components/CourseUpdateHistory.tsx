@@ -365,7 +365,7 @@ async function loadCourseHistory(
 
   const contentPaths = getContentPaths(base);
   const attachmentResult = await fetchAttachmentSources(semester, name, signal);
-  if (signal.aborted) return { records: [], unavailable: true };
+  if (signal.aborted) return { records: [], contributors: [], contributorsIncomplete: true, unavailable: true };
 
   const requests: Array<Promise<{
     records: CourseUpdate[];
@@ -389,7 +389,7 @@ async function loadCourseHistory(
   ];
 
   const results = await Promise.all(requests);
-  if (signal.aborted) return { records: [], unavailable: true };
+  if (signal.aborted) return { records: [], contributors: [], contributorsIncomplete: true, unavailable: true };
 
   const records = mergeUpdates(results.flatMap((result) => result.records));
   const contributors = mergeContributors(results.flatMap((result) => result.contributions));
