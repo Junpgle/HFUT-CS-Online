@@ -1063,25 +1063,29 @@ html[data-nav-rail='hidden'] .shell-body > .sidebar {
   top: 0;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  /* 直径与 --rail-handle-w 同宽：收起后把手正好填满窄带，不至于点不着；
+   * 展开态向栏外探出的部分也随之收进 6px，不会压到正文。 */
+  width: var(--rail-handle-w);
+  height: var(--rail-handle-w);
   border-radius: 999px;
   border: 1px solid var(--hairline);
   background: var(--panel-strong);
   color: var(--ink-3);
   cursor: pointer;
   z-index: 2;
-  transition: color 140ms var(--press-ease), border-color 140ms var(--press-ease);
+  transition: color 140ms var(--press-ease), border-color 140ms var(--press-ease),
+    background-color 140ms var(--press-ease);
 }
 .rail-toggle:hover {
   color: var(--ink);
   border-color: var(--hairline-strong);
+  background: var(--panel);
 }
 .nav-rail .rail-toggle {
-  right: -10px;
+  right: calc(var(--rail-handle-w) / -2);
 }
 .toc-rail .rail-toggle {
-  left: -10px;
+  left: calc(var(--rail-handle-w) / -2);
 }
 /* 收起态：内容消失后栏只剩一条窄带，把手改成居中，不再向外探出 */
 .nav-rail[data-collapsed='true'] .rail-toggle,
@@ -1094,7 +1098,7 @@ html[data-nav-rail='hidden'] .shell-body > .sidebar {
  * 把手是唯一能展回去的入口，任何情况下都不能跟着一起隐藏。 */
 .nav-rail[data-collapsed='true'],
 .toc-rail[data-collapsed='true'] {
-  min-height: 40px;
+  min-height: calc(var(--rail-handle-w) + 12px);
 }
 
 .toc-rail-body {
