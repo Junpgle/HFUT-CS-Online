@@ -316,7 +316,7 @@ function mergeContributors(contributions: ContributorCommit[]): CourseContributo
 }
 
 function contributorInitials(name: string): string {
-  const parts = name.trim().split(/[\\s._-]+/).filter(Boolean);
+  const parts = name.trim().split(/[\s._-]+/).filter(Boolean);
   if (parts.length > 1) return parts.slice(0, 2).map((part) => Array.from(part)[0]).join('').toUpperCase();
   return Array.from(name.trim())[0]?.toUpperCase() ?? '?';
 }
