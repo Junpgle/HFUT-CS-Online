@@ -82,7 +82,7 @@ function getContentPaths(base: string): string[] {
 
 function commonDirectory(paths: string[]): string | null {
   const directories = paths
-    .map((path) => path.replaceAll('\\\\', '/').split('/').filter(Boolean).slice(0, -1))
+    .map((path) => path.split('/').filter(Boolean).slice(0, -1))
     .filter((parts) => parts.length > 0);
   if (!directories.length) return null;
 
