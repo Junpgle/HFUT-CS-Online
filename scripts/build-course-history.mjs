@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const REGISTRY_FILE = join(ROOT, '..', 'src', 'courses', 'registry.ts');
@@ -126,7 +126,7 @@ function githubLoginFromEmail(email) {
   return email?.match(/^(?:\d+\+)?([^@]+)@users\.noreply\.github\.com$/i)?.[1];
 }
 
-function toUpdate(commit, sourceLabels) {
+export function toUpdate(commit, sourceLabels) {
   const date = commit.commit?.author?.date || commit.commit?.committer?.date || '';
   if (!commit.sha || !date || !commit.html_url) return null;
   const message = (commit.commit?.message || '').split(/\r?\n/, 1)[0].trim();
@@ -142,7 +142,7 @@ function toUpdate(commit, sourceLabels) {
   };
 }
 
-function toContributorCommits(commit) {
+export function toContributorCommits(commit) {
   if (!commit.sha) return [];
   const date = commit.commit?.author?.date || commit.commit?.committer?.date || '';
   if (!date) return [];
@@ -275,7 +275,7 @@ async function mapLimit(items, limit, worker) {
   return results;
 }
 
-function mergeUpdates(updates) {
+export function mergeUpdates(updates) {
   const merged = new Map();
   for (const update of updates) {
     const existing = merged.get(update.sha);
@@ -290,7 +290,7 @@ function mergeUpdates(updates) {
     .slice(0, 12);
 }
 
-function mergeContributors(contributions) {
+export function mergeContributors(contributions) {
   const byCommit = new Map();
   for (const contribution of contributions) {
     const identity = contribution.login
@@ -331,6 +331,17 @@ function mergeContributors(contributions) {
   return [...byContributor.values()].sort(
     (a, b) => b.commits - a.commits || Date.parse(b.lastDate) - Date.parse(a.lastDate),
   );
+}
+
+/** 将多个 Git 路径的结果合并，并明确标记部分失败，避免把不完整数据伪装成完整统计。 */
+export function summarizeCourseHistory(results, manifestOk = true) {
+  const successfulSources = results.filter((result) => result.ok).length;
+  return {
+    records: mergeUpdates(results.flatMap((result) => result.records)),
+    contributors: mergeContributors(results.flatMap((result) => result.contributions)),
+    contributorsIncomplete: !manifestOk || results.some((result) => !result.complete),
+    unavailable: results.length === 0 || successfulSources === 0,
+  };
 }
 
 async function main() {
@@ -395,19 +406,12 @@ async function main() {
 
   for (const [courseKey, entry] of courseSources) {
     const results = entry.sourceKeys.map((key) => sourceResults.get(key)).filter(Boolean);
-    const records = mergeUpdates(results.flatMap((result) => result.records));
-    const contributors = mergeContributors(results.flatMap((result) => result.contributions));
-    const successfulSources = results.filter((result) => result.ok).length;
-    const unavailable = results.length === 0 || successfulSources === 0;
-    const contributorsIncomplete = !entry.manifestOk || results.some((result) => !result.complete);
+    const summary = summarizeCourseHistory(results, entry.manifestOk);
 
     outputCourses[courseKey] = {
       id: entry.course.id,
       name: entry.course.name,
-      records,
-      contributors,
-      contributorsIncomplete,
-      unavailable,
+      ...summary,
     };
 
     if (!unavailable) availableCount += 1;
@@ -429,7 +433,9 @@ async function main() {
   );
 }
 
-main().catch((error) => {
-  console.error('[course-history] 构建失败：' + error.stack);
-  process.exitCode = 1;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => {
+    console.error('[course-history] 构建失败：' + error.stack);
+    process.exitCode = 1;
+  });
+}

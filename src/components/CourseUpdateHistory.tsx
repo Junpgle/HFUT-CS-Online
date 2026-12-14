@@ -153,7 +153,7 @@ export default function CourseUpdateHistory({ base }: { base: string }) {
             <span className="course-update-meta">
               <span className="course-update-label">更新人</span>
               {latest.authorUrl ? (
-                <a href={latest.authorUrl} target="_blank" rel="noreferrer">{latest.author}</a>
+                <a className="course-update-link" href={latest.authorUrl} target="_blank" rel="noreferrer">{latest.author}</a>
               ) : (
                 <strong>{latest.author}</strong>
               )}
@@ -238,7 +238,7 @@ export default function CourseUpdateHistory({ base }: { base: string }) {
                 <span>{record.author}</span>
                 <span className="course-update-source">{record.sources.join(' · ')}</span>
               </div>
-              <a href={record.url} target="_blank" rel="noreferrer" title={record.message}>
+              <a className="course-update-link" href={record.url} target="_blank" rel="noreferrer" title={record.message}>
                 {record.message}
               </a>
             </li>
