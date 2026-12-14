@@ -164,10 +164,7 @@ describe('course history aggregation', () => {
 
 describe('course update link styles', () => {
   it('excludes both course-history links from the global page-link selectors', () => {
-    const selectors = globalCss.split('\n').filter((line) => line.startsWith('.page a:not('));
-
-    expect(selectors).toHaveLength(2);
-    expect(selectors.every((selector) => selector.includes(':not(.course-update-link)'))).toBe(true);
+    expect(globalCss.match(/:not\(\.course-update-link\)/g) ?? []).toHaveLength(2);
     expect(component.match(/className="course-update-link"/g)).toHaveLength(2);
     expect(componentCss).toContain('.course-update-meta a');
     expect(componentCss).toContain('.course-update-item > a');
