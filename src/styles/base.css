@@ -121,13 +121,15 @@ button {
 /* 侧栏收起：列宽收成只放得下一枚把手，正文随之扩展。
  * 注意不能把整个 .nav-rail / .toc-rail 置为 display:none——折叠按钮就在
  * 栏里，栏一消失按钮也没了，用户再也展不开。收起时只隐藏栏内内容。 */
+/* 收起那一侧的列距必须保留为 0——28px 的窄带里已经含着把手与面板之间的
+ * 空隙；另一侧展开的栏仍要留住 24px，否则展开的面板会直接贴到正文卡片上。 */
 html[data-nav-rail='hidden'] .shell-body {
   grid-template-columns: var(--rail-handle-w) minmax(0, 1fr) var(--toc-rail-w);
-  column-gap: 0;
+  column-gap: 0 24px;
 }
 html[data-toc-rail='hidden'] .shell-body {
   grid-template-columns: var(--nav-rail-w) minmax(0, 1fr) var(--rail-handle-w);
-  column-gap: 0;
+  column-gap: 24px 0;
 }
 html[data-nav-rail='hidden'][data-toc-rail='hidden'] .shell-body {
   grid-template-columns: var(--rail-handle-w) minmax(0, 1fr) var(--rail-handle-w);
@@ -155,9 +157,11 @@ html[data-nav-rail='hidden'] .shell-body > .sidebar {
   }
   html[data-nav-rail='hidden'] .shell-body {
     grid-template-columns: var(--rail-handle-w) minmax(0, 1fr) 256px;
+    column-gap: 0 24px;
   }
   html[data-toc-rail='hidden'] .shell-body {
     grid-template-columns: 248px minmax(0, 1fr) var(--rail-handle-w);
+    column-gap: 24px 0;
   }
   html[data-nav-rail='hidden'][data-toc-rail='hidden'] .shell-body {
     grid-template-columns: var(--rail-handle-w) minmax(0, 1fr) var(--rail-handle-w);
