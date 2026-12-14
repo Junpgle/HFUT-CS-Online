@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 /**
- * 顶栏「单元」下拉菜单（讲次较多、按单元分组的课程）。
+ * 左栏「单元」分组（讲次较多、按单元归拢的课程）。
  *
- * 按钮与面板互斥不共存：点一下展开、再点一下收起；点面板外、按 Esc、
- * 选中某一讲都收起。不再有鼠标悬停的宽限期那套。
+ * 子章节恒常展开在左栏内，只作展示：既不弹浮层面板，也不提供收起交互。
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, render } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import EeCourse from '../courses/EeCourse';
 import { TocProvider } from '../lib/toc';
@@ -49,64 +48,47 @@ const show = () =>
     </MemoryRouter>,
   );
 
-const groupButton = (container: HTMLElement, i = 0) =>
-  container.querySelectorAll<HTMLButtonElement>('.deck-tab-group > button')[i];
+const groups = (container: HTMLElement) => container.querySelectorAll<HTMLElement>('.deck-tab-group');
 
-describe('顶栏单元下拉菜单', () => {
-  it('点一下展开、再点一下收起', () => {
+describe('左栏单元分组只展开、不可收起', () => {
+  it('子章节恒常展开，没有开合按钮', () => {
     const { container } = show();
-    const btn = groupButton(container);
-    expect(document.querySelector('.deck-menu')).toBeNull();
+    const all = [...groups(container)];
+    expect(all.length).toBeGreaterThan(0);
 
-    fireEvent.click(btn);
-    expect(document.querySelector('.deck-menu')).not.toBeNull();
-    expect(btn.getAttribute('aria-expanded')).toBe('true');
+    for (const g of all) {
+      // 恒常展开：子列表始终在，且标记为展开态
+      expect(g.getAttribute('data-expanded')).toBe('true');
+      expect(g.querySelector('.rail-sublist')).not.toBeNull();
+      // 单元标题是纯展示（div），不再是可点击的开合按钮
+      const title = g.querySelector(':scope > .deck-tab')!;
+      expect(title.tagName).toBe('DIV');
+      expect(title.hasAttribute('aria-expanded')).toBe(false);
+      // 也不再有折角提示
+      expect(g.querySelector('.tab-caret')).toBeNull();
+    }
 
-    fireEvent.click(btn);
+    // 不再有浮层面板
     expect(document.querySelector('.deck-menu')).toBeNull();
-    expect(btn.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('面板列出该单元的全部讲次', () => {
+  it('子项是该单元的全部讲次，且是可跳转的链接', () => {
     const { container } = show();
-    fireEvent.click(groupButton(container));
-    const items = document.querySelectorAll('.deck-menu-item');
+    const items = container.querySelectorAll('.rail-sublist .rail-subitem');
     expect(items.length).toBeGreaterThan(0);
-    // 条目是按钮而不是链接：选中后由 navigate 跳转，面板随即收起
-    expect(items[0].tagName).toBe('BUTTON');
+    expect(items[0].tagName).toBe('A');
+    expect(items[0].getAttribute('href')).toMatch(/^\/ee/);
   });
 
-  it('按 Esc 收起', () => {
+  it('所有单元同时可见，互不影响', () => {
     const { container } = show();
-    fireEvent.click(groupButton(container));
-    expect(document.querySelector('.deck-menu')).not.toBeNull();
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(document.querySelector('.deck-menu')).toBeNull();
-  });
-
-  it('点面板外收起，点面板内不收起', () => {
-    const { container } = show();
-    fireEvent.click(groupButton(container));
-    const menu = document.querySelector('.deck-menu')!;
-
-    // 面板内部的按下不算外面
-    fireEvent.mouseDown(menu);
-    expect(document.querySelector('.deck-menu')).not.toBeNull();
-
-    // 页面别处按下才收起
-    fireEvent.mouseDown(document.body);
-    expect(document.querySelector('.deck-menu')).toBeNull();
-  });
-
-  it('两个单元各自独立开合', () => {
-    const { container } = show();
-    const first = groupButton(container, 0);
-    const second = groupButton(container, 1);
-    fireEvent.click(first);
-    expect(first.getAttribute('aria-expanded')).toBe('true');
-    expect(second.getAttribute('aria-expanded')).toBe('false');
-
-    fireEvent.click(second);
-    expect(second.getAttribute('aria-expanded')).toBe('true');
+    const all = [...groups(container)];
+    const perGroup = all.map((g) => g.querySelectorAll('.rail-subitem').length);
+    // 每组都有子项，没有一组被藏起来
+    expect(perGroup.every((n) => n > 0)).toBe(true);
+    // 左栏里可见的子项总数等于各组之和
+    expect(container.querySelectorAll('.rail-sublist .rail-subitem').length).toBe(
+      perGroup.reduce((a, b) => a + b, 0),
+    );
   });
 });

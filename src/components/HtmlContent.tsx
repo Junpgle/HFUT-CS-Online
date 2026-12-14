@@ -154,6 +154,7 @@ function enhance(root: HTMLElement) {
     tbl.replaceWith(scroll);
     scroll.appendChild(tbl);
     fitTableAlignment(tbl);
+    fitTableColumns(tbl);
   }
 
   // 首页讲次卡片：补充「N 个动画 · M 道自测」元信息，便于扫读比较
@@ -257,6 +258,46 @@ function fitTableAlignment(tbl: HTMLTableElement) {
       el.classList.add('center');
     }
   }
+}
+
+/**
+ * 给宽表格的列一个「按内容算出的最小宽度」，避免窄屏下被挤成竖字。
+ *
+ * 表格本身是 auto 布局（见 base.css 的 .tbl-scroll）：不撑破正文，放不下时由
+ * 滚动容器横滑。但 auto 布局在容器窄的时候会把每列压到同一档最小宽度，长表头
+ * （「正例（选择排序）」）和短列（「性质」）一样宽，于是被折成一条条竖字。
+ * 这里按表头与首行内容给每列的 <col> 一个 min-width，让宽列先分到空间，
+ * 超出的部分交给滚动容器——与浏览器原生 auto 布局在同一容器下的表现一致。
+ */
+function fitTableColumns(tbl: HTMLTableElement) {
+  const firstRow = tbl.rows[0];
+  if (!firstRow) return;
+  const colCount = firstRow.cells.length;
+  if (colCount < 2 || tbl.querySelector('colgroup')) return;
+
+  // 每列取表头与正文里最长的一行文本长度（按字符数估，中文约等于一个汉字宽）
+  const weight = Array.from({ length: colCount }, (_, c) => {
+    let max = 0;
+    for (const row of Array.from(tbl.rows)) {
+      const cell = row.cells[c];
+      if (!cell) continue;
+      const line = (cell.textContent ?? '')
+        .split('\n')
+        .reduce((best, ln) => (ln.trim().length > best.length ? ln.trim() : best), '');
+      max = Math.max(max, line.length);
+    }
+    return max;
+  });
+
+  const group = document.createElement('colgroup');
+  weight.forEach((w) => {
+    const col = document.createElement('col');
+    // 5 字以下（序号、勾叉）不设下限，优先让它们收窄；其余按长度封顶 14 字，
+    // 免得某一列独占整张表
+    if (w > 5) col.style.minWidth = `${Math.min(w, 14)}ch`;
+    group.appendChild(col);
+  });
+  tbl.insertBefore(group, tbl.firstChild);
 }
 
 /** 代码行数超过该值的块折叠，展开走全屏覆盖层 */
