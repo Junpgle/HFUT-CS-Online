@@ -2433,18 +2433,21 @@ pre.code .cl-code:empty + .cl-com {
   transform: scale(0.9);
 }
 
-/* 卡片网格（首页） */
+/* 卡片网格（首页 / 课程总目录） */
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
   gap: 14px;
   margin: 20px 0;
 }
-/* 首页八讲地图：宽屏 4×2，避免 3 列时末行留洞 */
-@media (min-width: 1200px) {
-  .deck-map {
-    grid-template-columns: repeat(4, 1fr);
-  }
+/* 章节地图：按「可用宽度」决定列数，不写死 4 列。
+ * 正文左侧有翻页栏、右侧有本页内容后只剩约 900px，强制 4 列会把每张卡
+ * 压到 187px，标题和摘要大量折行把卡片拉成竖条。这里用 auto-fill + 最小宽
+ * 度：宽屏自然排到 4 列，窄下来自动退成 3 列 / 2 列，卡片保持可读的宽度。
+ * 用 auto-fill 而不是 auto-fit——后者会把空轨道折叠，只剩 2 张卡时会被
+ * 拉成两张超宽卡片，同行观感不一致。 */
+.deck-map {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr));
 }
 .card {
   display: block;
