@@ -27,8 +27,12 @@ interface SourceResult {
   complete: boolean;
 }
 
-interface MergedContributor extends Contribution {
+interface MergedContributor {
   key: string;
+  name: string;
+  login?: string;
+  avatarUrl?: string;
+  profileUrl?: string;
   commits: number;
   lastDate: string;
 }

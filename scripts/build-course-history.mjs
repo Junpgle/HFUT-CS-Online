@@ -414,8 +414,8 @@ async function main() {
       ...summary,
     };
 
-    if (!unavailable) availableCount += 1;
-    contributorCount += contributors.length;
+    if (!summary.unavailable) availableCount += 1;
+    contributorCount += summary.contributors.length;
   }
 
   const manifest = {
