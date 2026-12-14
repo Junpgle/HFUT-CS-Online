@@ -191,7 +191,7 @@ export function TocRail() {
         data-rail-toggle="toc"
         onClick={toggleTocRail}
       >
-        {collapsed ? <IconChevronLeft size={14} /> : <IconChevronRight size={14} />}
+        {collapsed ? <IconChevronLeft size={16} /> : <IconChevronRight size={16} />}
       </button>
       {!collapsed && (
         <nav
@@ -313,7 +313,7 @@ export function NavRail({ tabs: allTabs, searchIndex, searchLinkTo }: {
         data-rail-toggle="nav"
         onClick={toggleNavRail}
       >
-        {collapsed ? <IconChevronRight size={14} /> : <IconChevronLeft size={14} />}
+        {collapsed ? <IconChevronRight size={16} /> : <IconChevronLeft size={16} />}
       </button>
 
       {!collapsed && (
