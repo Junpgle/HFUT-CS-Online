@@ -534,8 +534,8 @@ export default function CourseUpdateHistory({ base }: { base: string }) {
           <span className="course-contributors-label">
             课程贡献者 <span>{state.contributors.length}</span>
           </span>
-          <div className="course-contributors-avatars">
-            {state.contributors.map((contributor) => {
+          <div className="contrib-avatars">
+            {state.contributors.map((contributor, index) => {
               const avatar = contributor.avatarUrl ? (
                 <img
                   src={contributor.avatarUrl}
@@ -551,22 +551,24 @@ export default function CourseUpdateHistory({ base }: { base: string }) {
               const title = `${contributor.name} · ${contributor.commits} 次提交`;
               return contributor.profileUrl ? (
                 <a
-                  className="course-contributor-avatar"
+                  className="contrib-avatar"
                   key={contributor.key}
                   href={contributor.profileUrl}
                   target="_blank"
                   rel="noreferrer"
                   title={title}
                   aria-label={title}
+                  style={{ zIndex: state.contributors.length - index }}
                 >
                   {avatar}
                 </a>
               ) : (
                 <span
-                  className="course-contributor-avatar"
+                  className="contrib-avatar"
                   key={contributor.key}
                   title={title}
                   aria-label={title}
+                  style={{ zIndex: state.contributors.length - index }}
                 >
                   {avatar}
                 </span>
