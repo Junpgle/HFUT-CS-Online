@@ -1,3 +1,4 @@
+import CourseUpdateHistory from '../components/CourseUpdateHistory';
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { courses } from '../courses/registry';
@@ -354,6 +355,7 @@ export default function CourseAttachmentsPage() {
   return (
     <div className="page att-page">
       <h1>附件</h1>
+      <CourseUpdateHistory base={course?.base ?? ''} />
       <div className="lede">
         <p>
           {course?.name} 课程资料：课件 · 试题 · 附件共 {manifest ? total : '—'} 份文件，按资料目录层级陈列，包括 2025 新版课件和 4 个上游资料仓库。

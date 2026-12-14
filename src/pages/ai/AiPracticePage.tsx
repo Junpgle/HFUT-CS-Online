@@ -1,3 +1,4 @@
+import CourseUpdateHistory from '../../components/CourseUpdateHistory';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, useReducedMotion } from 'motion/react';
@@ -134,6 +135,7 @@ export default function AiPracticePage() {
     <div className="page practice-page">
       <div className="net-paper-head">
         <h1>{aiPaper.title}</h1>
+      <CourseUpdateHistory base={AI_BASE} />
         <p className="net-paper-sub">
           原文档：{aiPaper.source} · {aiPaper.answerSource}
         </p>

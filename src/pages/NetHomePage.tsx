@@ -1,3 +1,4 @@
+import CourseUpdateHistory from '../components/CourseUpdateHistory';
 import ContinueReading from '../components/ContinueReading';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -55,6 +56,7 @@ export default function NetHomePage() {
   return (
     <div className="page" ref={pageRef}>
       <h1>{decodeEntities(netHome.title)}</h1>
+      <CourseUpdateHistory base={NET_BASE} />
       <ContinueReading base={NET_BASE} chapters={netChapters} resolvePath={resolveNetResumePath} />
       <div className="lede">
         <HtmlContent html={netHome.lede} />
