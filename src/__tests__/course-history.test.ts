@@ -1,5 +1,11 @@
 /// <reference types="vite/client" />
 import { describe, expect, it } from 'vitest';
+import {
+  mergeContributors,
+  mergeUpdates,
+  summarizeCourseHistory,
+  toContributorCommits,
+} from '../../scripts/build-course-history.mjs';
 import globalCss from '../styles/base.css?raw';
 import component from '../components/CourseUpdateHistory.tsx?raw';
 import componentCss from '../components/CourseUpdateHistory.css?raw';
@@ -46,31 +52,6 @@ interface CourseSummary {
   contributorsIncomplete: boolean;
   unavailable: boolean;
 }
-
-interface CourseHistoryModule {
-  toContributorCommits(commit: {
-    sha: string;
-    commit: {
-      author: { name: string; email: string; date: string };
-      message: string;
-    };
-    author?: { login: string; avatar_url?: string; html_url?: string } | null;
-  }): Contribution[];
-  mergeUpdates(updates: CourseUpdate[]): CourseUpdate[];
-  mergeContributors(contributions: Contribution[]): MergedContributor[];
-  summarizeCourseHistory(results: SourceResult[], manifestOk?: boolean): CourseSummary;
-}
-
-const history = await import(
-  new URL('../../scripts/build-course-history.mjs', import.meta.url).href
-) as unknown as CourseHistoryModule;
-
-const {
-  toContributorCommits,
-  mergeUpdates,
-  mergeContributors,
-  summarizeCourseHistory,
-} = history;
 
 const contribution = (overrides: Partial<Contribution> = {}): Contribution => ({
   sha: 'commit-1',
