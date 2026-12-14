@@ -158,8 +158,8 @@ function toUpdate(commit: GitHubCommit, source: string): CourseUpdate | null {
 
 function toContributorCommit(commit: GitHubCommit): ContributorCommit | null {
   if (!commit.sha) return null;
-  const name = commit.author?.login
-    ?? commit.commit?.author?.name
+  const name = commit.commit?.author?.name
+    ?? commit.author?.login
     ?? commit.commit?.committer?.name
     ?? '';
   const date = commit.commit?.author?.date ?? commit.commit?.committer?.date ?? '';
