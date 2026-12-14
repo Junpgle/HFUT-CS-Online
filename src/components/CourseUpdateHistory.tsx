@@ -156,22 +156,45 @@ function toUpdate(commit: GitHubCommit, source: string): CourseUpdate | null {
   };
 }
 
-function toContributorCommit(commit: GitHubCommit): ContributorCommit | null {
-  if (!commit.sha) return null;
-  const name = commit.commit?.author?.name
+function toContributorCommits(commit: GitHubCommit): ContributorCommit[] {
+  if (!commit.sha) return [];
+  const date = commit.commit?.author?.date ?? commit.commit?.committer?.date ?? '';
+  if (!date) return [];
+
+  const primaryName = commit.commit?.author?.name
     ?? commit.author?.login
     ?? commit.commit?.committer?.name
     ?? '';
-  const date = commit.commit?.author?.date ?? commit.commit?.committer?.date ?? '';
-  if (!name || !date) return null;
-  return {
-    sha: commit.sha,
-    name,
-    login: commit.author?.login,
-    avatarUrl: commit.author?.avatar_url,
-    profileUrl: commit.author?.html_url,
-    date,
-  };
+  const contributors: ContributorCommit[] = primaryName
+    ? [{
+        sha: commit.sha,
+        name: primaryName,
+        login: commit.author?.login,
+        avatarUrl: commit.author?.avatar_url,
+        profileUrl: commit.author?.html_url,
+        date,
+      }]
+    : [];
+
+  // Git trailers can list co-authors who are not the primary commit author.
+  const message = commit.commit?.message ?? '';
+  const coAuthorPattern = /^Co-authored-by:\\s*(.*?)\\s*<([^>]+)>/gim;
+  for (const match of message.matchAll(coAuthorPattern)) {
+    const name = match[1]?.trim();
+    const email = match[2]?.trim() ?? '';
+    if (!name) continue;
+    const noreply = email.match(/^(?:\\d+\\+)?([^@]+)@users\\.noreply\\.github\\.com$/i);
+    const login = noreply?.[1];
+    contributors.push({
+      sha: commit.sha,
+      name,
+      login,
+      profileUrl: login ? `https://github.com/${login}` : undefined,
+      date,
+    });
+  }
+
+  return contributors;
 }
 
 /** 逐页读取课程路径的完整提交历史，最近更新仍只保留每个来源的前 8 条。 */
@@ -220,11 +243,7 @@ async function fetchCommitHistory(
             .filter((record): record is CourseUpdate => record !== null),
         );
       }
-      contributions.push(
-        ...commits
-          .map(toContributorCommit)
-          .filter((contribution): contribution is ContributorCommit => contribution !== null),
-      );
+      contributions.push(...commits.flatMap(toContributorCommits));
 
       if (commits.length < 100) {
         return { records, contributions, ok: true, complete: true };
@@ -274,12 +293,16 @@ function mergeUpdates(updates: CourseUpdate[]): CourseUpdate[] {
 }
 
 function mergeContributors(contributions: ContributorCommit[]): CourseContributor[] {
-  // 同一提交可能同时改动课程正文和附件目录，只计为一次贡献。
+  // 同一提交可能同时改动课程正文和附件目录，只计一次；保留该提交的联合作者。
   const byCommit = new Map<string, ContributorCommit>();
   for (const contribution of contributions) {
-    const existing = byCommit.get(contribution.sha);
+    const identity = contribution.login
+      ? `login:${contribution.login.toLowerCase()}`
+      : `name:${contribution.name.trim().toLocaleLowerCase()}`;
+    const key = `${contribution.sha}:${identity}`;
+    const existing = byCommit.get(key);
     if (!existing || (!existing.login && contribution.login)) {
-      byCommit.set(contribution.sha, contribution);
+      byCommit.set(key, contribution);
     }
   }
 
