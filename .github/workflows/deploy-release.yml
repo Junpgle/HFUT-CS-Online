@@ -9,9 +9,6 @@ name: Deploy main site (release)
 on:
   release:
     types: [published]
-  # 上游课程资料仓库可能独立更新；每日重建一次静态课程历史，避免等待本站下一次发版。
-  schedule:
-    - cron: '17 4 * * *'
   workflow_dispatch:
     inputs:
       ref:
