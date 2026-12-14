@@ -334,8 +334,13 @@ function mergeContributors(contributions) {
 }
 
 async function main() {
-  if (!HEADERS.Authorization) {
-    console.warn('[course-history] 未设置 GITHUB_TOKEN，使用 GitHub 匿名 API 额度；建议在 CI 注入只读 token');
+  const hasToken = Boolean(process.env.GITHUB_TOKEN || process.env.GH_TOKEN);
+  if (process.argv.includes('--if-token') && !hasToken) {
+    console.warn('[course-history] 本地未设置 GITHUB_TOKEN，跳过历史数据生成；需要时可设置 token 后运行 npm run course-history');
+    return;
+  }
+  if (!hasToken) {
+    console.warn('[course-history] 未设置 GITHUB_TOKEN，使用 GitHub 匿名 API 额度；建议配置只读 token');
   }
 
   const courses = readCourses();
