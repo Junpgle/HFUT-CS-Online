@@ -66,6 +66,8 @@ jobs:
           npx vitest run
 
       - name: 构建主站
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           source "$RUNNER_TEMP/scripts/supabase-env.sh"
           # 官方主站不能因缺少配置而被静默构建为纯本地模式。
@@ -104,6 +106,7 @@ jobs:
         if: steps.targets.outputs.count != '0'
         env:
           SITE_BASE: ${{ env.SITE_BASE }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           source "$RUNNER_TEMP/scripts/supabase-env.sh"
           bash "$RUNNER_TEMP/scripts/build-previews.sh" "${{ steps.targets.outputs.file }}" dist
