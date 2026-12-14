@@ -27,12 +27,31 @@ interface ManifestNode {
 interface GitHubCommit {
   sha: string;
   html_url: string;
-  author?: { login?: string; html_url?: string } | null;
+  author?: { login?: string; html_url?: string; avatar_url?: string } | null;
   commit?: {
     author?: { name?: string; date?: string } | null;
     committer?: { name?: string; date?: string } | null;
     message?: string;
   };
+}
+
+interface ContributorCommit {
+  sha: string;
+  name: string;
+  login?: string;
+  avatarUrl?: string;
+  profileUrl?: string;
+  date: string;
+}
+
+interface CourseContributor {
+  key: string;
+  name: string;
+  login?: string;
+  avatarUrl?: string;
+  profileUrl?: string;
+  commits: number;
+  lastDate: string;
 }
 
 interface CourseUpdate {
@@ -47,6 +66,8 @@ interface CourseUpdate {
 
 interface HistoryResult {
   records: CourseUpdate[];
+  contributors: CourseContributor[];
+  contributorsIncomplete: boolean;
   unavailable: boolean;
 }
 
@@ -55,7 +76,7 @@ interface CachedHistory extends HistoryResult {
 }
 
 const CACHE_TTL = 15 * 60 * 1000;
-const CACHE_PREFIX = 'course-update-history-v1:';
+const CACHE_PREFIX = 'course-update-history-v2:';
 const memoryCache = new Map<string, CachedHistory>();
 
 /** 课程正文的 Git 路径。附件路径从每门课自己的 manifest 中读取，避免维护重复清单。 */
@@ -135,33 +156,86 @@ function toUpdate(commit: GitHubCommit, source: string): CourseUpdate | null {
   };
 }
 
+function toContributorCommit(commit: GitHubCommit): ContributorCommit | null {
+  if (!commit.sha) return null;
+  const name = commit.author?.login
+    ?? commit.commit?.author?.name
+    ?? commit.commit?.committer?.name
+    ?? '';
+  const date = commit.commit?.author?.date ?? commit.commit?.committer?.date ?? '';
+  if (!name || !date) return null;
+  return {
+    sha: commit.sha,
+    name,
+    login: commit.author?.login,
+    avatarUrl: commit.author?.avatar_url,
+    profileUrl: commit.author?.html_url,
+    date,
+  };
+}
+
+/** 逐页读取课程路径的完整提交历史，最近更新仍只保留每个来源的前 8 条。 */
 async function fetchCommitHistory(
   repo: SourceRepo,
   path: string,
   sourceLabel: string,
   signal: AbortSignal,
-): Promise<{ records: CourseUpdate[]; ok: boolean }> {
-  const params = new URLSearchParams({
-    sha: repo.branch,
-    path,
-    per_page: '8',
-  });
-  const url = `https://api.github.com/repos/${repo.owner}/${repo.repo}/commits?${params.toString()}`;
+): Promise<{
+  records: CourseUpdate[];
+  contributions: ContributorCommit[];
+  ok: boolean;
+  complete: boolean;
+}> {
+  const records: CourseUpdate[] = [];
+  const contributions: ContributorCommit[] = [];
+  let page = 1;
+  let ok = false;
 
   try {
-    const response = await fetch(url, { signal });
-    if (!response.ok) return { records: [], ok: false };
-    const payload: unknown = await response.json();
-    if (!Array.isArray(payload)) return { records: [], ok: false };
-    return {
-      records: (payload as GitHubCommit[])
-        .map((commit) => toUpdate(commit, sourceLabel))
-        .filter((record): record is CourseUpdate => record !== null),
-      ok: true,
-    };
+    while (!signal.aborted) {
+      const params = new URLSearchParams({
+        sha: repo.branch,
+        path,
+        per_page: '100',
+        page: String(page),
+      });
+      const url = `https://api.github.com/repos/${repo.owner}/${repo.repo}/commits?${params.toString()}`;
+      const response = await fetch(url, { signal });
+      if (!response.ok) {
+        return { records, contributions, ok, complete: false };
+      }
+
+      const payload: unknown = await response.json();
+      if (!Array.isArray(payload)) {
+        return { records, contributions, ok, complete: false };
+      }
+
+      ok = true;
+      const commits = payload as GitHubCommit[];
+      if (page === 1) {
+        records.push(
+          ...commits
+            .slice(0, 8)
+            .map((commit) => toUpdate(commit, sourceLabel))
+            .filter((record): record is CourseUpdate => record !== null),
+        );
+      }
+      contributions.push(
+        ...commits
+          .map(toContributorCommit)
+          .filter((contribution): contribution is ContributorCommit => contribution !== null),
+      );
+
+      if (commits.length < 100) {
+        return { records, contributions, ok: true, complete: true };
+      }
+      page += 1;
+    }
   } catch {
-    return { records: [], ok: false };
+    return { records, contributions, ok, complete: false };
   }
+
+  return { records, contributions, ok, complete: false };
 }
 
 async function fetchAttachmentSources(
@@ -173,6 +247,8 @@ async function fetchAttachmentSources(
   const url = `${import.meta.env.BASE_URL}attachments/${filename}`;
   try {
     const response = await fetch(url, { signal });
+    // 有些课程没有附件清单；这不影响从课程正文目录读取贡献者。
+    if (response.status === 404) return { sources: [], ok: true };
     if (!response.ok) return { sources: [], ok: false };
     const manifest = (await response.json()) as { cats?: Array<{ tree?: ManifestNode[] }> };
     if (!Array.isArray(manifest.cats)) return { sources: [], ok: false };
@@ -195,6 +271,54 @@ function mergeUpdates(updates: CourseUpdate[]): CourseUpdate[] {
   return [...merged.values()]
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
     .slice(0, 12);
+}
+
+function mergeContributors(contributions: ContributorCommit[]): CourseContributor[] {
+  // 同一提交可能同时改动课程正文和附件目录，只计为一次贡献。
+  const byCommit = new Map<string, ContributorCommit>();
+  for (const contribution of contributions) {
+    const existing = byCommit.get(contribution.sha);
+    if (!existing || (!existing.login && contribution.login)) {
+      byCommit.set(contribution.sha, contribution);
+    }
+  }
+
+  const byContributor = new Map<string, CourseContributor>();
+  for (const contribution of byCommit.values()) {
+    const key = contribution.login
+      ? `login:${contribution.login.toLowerCase()}`
+      : `name:${contribution.name.trim().toLocaleLowerCase()}`;
+    const existing = byContributor.get(key);
+    if (!existing) {
+      byContributor.set(key, {
+        key,
+        name: contribution.name,
+        login: contribution.login,
+        avatarUrl: contribution.avatarUrl,
+        profileUrl: contribution.profileUrl,
+        commits: 1,
+        lastDate: contribution.date,
+      });
+      continue;
+    }
+
+    existing.commits += 1;
+    if (Date.parse(contribution.date) > Date.parse(existing.lastDate)) {
+      existing.lastDate = contribution.date;
+    }
+    if (!existing.avatarUrl && contribution.avatarUrl) existing.avatarUrl = contribution.avatarUrl;
+    if (!existing.profileUrl && contribution.profileUrl) existing.profileUrl = contribution.profileUrl;
+  }
+
+  return [...byContributor.values()].sort(
+    (a, b) => b.commits - a.commits || Date.parse(b.lastDate) - Date.parse(a.lastDate),
+  );
+}
+
+function contributorInitials(name: string): string {
+  const parts = name.trim().split(/[\\s._-]+/).filter(Boolean);
+  if (parts.length > 1) return parts.slice(0, 2).map((part) => Array.from(part)[0]).join('').toUpperCase();
+  return Array.from(name.trim())[0]?.toUpperCase() ?? '?';
 }
 
 function readCache(key: string): CachedHistory | null {
@@ -230,13 +354,25 @@ async function loadCourseHistory(
 ): Promise<HistoryResult> {
   const cacheKey = base;
   const cached = readCache(cacheKey);
-  if (cached) return { records: cached.records, unavailable: cached.unavailable };
+  if (cached) {
+    return {
+      records: cached.records,
+      contributors: cached.contributors,
+      contributorsIncomplete: cached.contributorsIncomplete,
+      unavailable: cached.unavailable,
+    };
+  }
 
   const contentPaths = getContentPaths(base);
   const attachmentResult = await fetchAttachmentSources(semester, name, signal);
   if (signal.aborted) return { records: [], unavailable: true };
 
-  const requests: Array<Promise<{ records: CourseUpdate[]; ok: boolean }>> = [
+  const requests: Array<Promise<{
+    records: CourseUpdate[];
+    contributions: ContributorCommit[];
+    ok: boolean;
+    complete: boolean;
+  }>> = [
     ...contentPaths.map((path) =>
       fetchCommitHistory(
         SOURCE_REPOS.self,
@@ -256,9 +392,12 @@ async function loadCourseHistory(
   if (signal.aborted) return { records: [], unavailable: true };
 
   const records = mergeUpdates(results.flatMap((result) => result.records));
+  const contributors = mergeContributors(results.flatMap((result) => result.contributions));
   const successfulSources = results.filter((result) => result.ok).length;
   const result: HistoryResult = {
     records,
+    contributors,
+    contributorsIncomplete: results.some((source) => !source.complete) || !attachmentResult.ok,
     unavailable: requests.length > 0 ? successfulSources === 0 : !attachmentResult.ok,
   };
   writeCache(cacheKey, { ...result, savedAt: Date.now() });
@@ -281,24 +420,46 @@ export default function CourseUpdateHistory({ base }: { base: string }) {
   const [expanded, setExpanded] = useState(false);
   const [state, setState] = useState<HistoryResult & { loading: boolean }>({
     records: [],
+    contributors: [],
+    contributorsIncomplete: false,
     unavailable: false,
     loading: true,
   });
 
   useEffect(() => {
     if (!course) {
-      setState({ records: [], unavailable: true, loading: false });
+      setState({
+        records: [],
+        contributors: [],
+        contributorsIncomplete: true,
+        unavailable: true,
+        loading: false,
+      });
       return;
     }
     const controller = new AbortController();
     let active = true;
-    setState({ records: [], unavailable: false, loading: true });
+    setState({
+      records: [],
+      contributors: [],
+      contributorsIncomplete: false,
+      unavailable: false,
+      loading: true,
+    });
     loadCourseHistory(course.base, course.semester, course.name, controller.signal)
       .then((result) => {
         if (active) setState({ ...result, loading: false });
       })
       .catch(() => {
-        if (active) setState({ records: [], unavailable: true, loading: false });
+        if (active) {
+          setState({
+            records: [],
+            contributors: [],
+            contributorsIncomplete: true,
+            unavailable: true,
+            loading: false,
+          });
+        }
       });
     return () => {
       active = false;
@@ -344,6 +505,58 @@ export default function CourseUpdateHistory({ base }: { base: string }) {
           </span>
         )}
       </div>
+
+      {!state.loading && state.contributors.length > 0 && (
+        <div className="course-contributors" aria-label={`课程贡献者，共 ${state.contributors.length} 人`}>
+          <span className="course-contributors-label">
+            课程贡献者 <span>{state.contributors.length}</span>
+          </span>
+          <div className="course-contributors-avatars">
+            {state.contributors.map((contributor) => {
+              const avatar = contributor.avatarUrl ? (
+                <img
+                  src={contributor.avatarUrl}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <span className="course-contributor-initials" aria-hidden="true">
+                  {contributorInitials(contributor.name)}
+                </span>
+              );
+              const title = `${contributor.name} · ${contributor.commits} 次提交`;
+              return contributor.profileUrl ? (
+                <a
+                  className="course-contributor-avatar"
+                  key={contributor.key}
+                  href={contributor.profileUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={title}
+                  aria-label={title}
+                >
+                  {avatar}
+                </a>
+              ) : (
+                <span
+                  className="course-contributor-avatar"
+                  key={contributor.key}
+                  title={title}
+                  aria-label={title}
+                >
+                  {avatar}
+                </span>
+              );
+            })}
+          </div>
+          {state.contributorsIncomplete && (
+            <span className="course-contributors-note" title="部分历史记录暂时无法读取">
+              部分记录
+            </span>
+          )}
+        </div>
+      )}
 
       {expanded && state.records.length > 0 && (
         <ol className="course-update-list" id={listId}>
