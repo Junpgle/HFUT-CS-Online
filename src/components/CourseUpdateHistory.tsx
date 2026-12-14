@@ -178,12 +178,12 @@ function toContributorCommits(commit: GitHubCommit): ContributorCommit[] {
 
   // Git trailers can list co-authors who are not the primary commit author.
   const message = commit.commit?.message ?? '';
-  const coAuthorPattern = /^Co-authored-by:\\s*(.*?)\\s*<([^>]+)>/gim;
+  const coAuthorPattern = /^Co-authored-by:\s*(.*?)\s*<([^>]+)>/gim;
   for (const match of message.matchAll(coAuthorPattern)) {
     const name = match[1]?.trim();
     const email = match[2]?.trim() ?? '';
     if (!name) continue;
-    const noreply = email.match(/^(?:\\d+\\+)?([^@]+)@users\\.noreply\\.github\\.com$/i);
+    const noreply = email.match(/^(?:\d+\+)?([^@]+)@users\.noreply\.github\.com$/i);
     const login = noreply?.[1];
     contributors.push({
       sha: commit.sha,
