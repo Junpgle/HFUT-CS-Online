@@ -1,3 +1,4 @@
+import CourseUpdateHistory from '../components/CourseUpdateHistory';
 import ContinueReading from '../components/ContinueReading';
 import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -58,6 +59,7 @@ export default function MathHomePage() {
   return (
     <div className="page" ref={pageRef}>
       <h1>高等数学</h1>
+      <CourseUpdateHistory base={MATH_BASE} />
       <ContinueReading base={MATH_BASE} chapters={mathChapters} />
       <div className="lede">
         <HtmlContent
