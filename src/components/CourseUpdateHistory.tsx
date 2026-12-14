@@ -256,10 +256,10 @@ async function loadCourseHistory(
   if (signal.aborted) return { records: [], unavailable: true };
 
   const records = mergeUpdates(results.flatMap((result) => result.records));
-  const successfulSources = results.filter((result) => result.ok).length + (attachmentResult.ok ? 1 : 0);
+  const successfulSources = results.filter((result) => result.ok).length;
   const result: HistoryResult = {
     records,
-    unavailable: successfulSources === 0,
+    unavailable: requests.length > 0 ? successfulSources === 0 : !attachmentResult.ok,
   };
   writeCache(cacheKey, { ...result, savedAt: Date.now() });
   return result;
