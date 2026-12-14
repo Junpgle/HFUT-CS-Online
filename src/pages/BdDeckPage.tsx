@@ -1,3 +1,4 @@
+import CourseUpdateHistory from '../components/CourseUpdateHistory';
 import { useEffect, useRef } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { BD_BASE } from '../courses/registry';
@@ -52,6 +53,7 @@ function NluDeckInner({ deck }: { deck: (typeof bdDecks)[number] }) {
   return (
     <div className="page" ref={pageRef} data-deck={deck.id}>
       <h1>{decodeEntities(deck.title)}</h1>
+      {deck.id === bdDecks[0].id && <CourseUpdateHistory base={BD_BASE} />}
       <div className="lede">
         <HtmlContent html={deck.lede} />
       </div>

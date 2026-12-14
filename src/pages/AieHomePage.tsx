@@ -1,3 +1,4 @@
+import CourseUpdateHistory from '../components/CourseUpdateHistory';
 import ContinueReading from '../components/ContinueReading';
 import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -60,6 +61,7 @@ export default function AieHomePage() {
   return (
     <div className="page" ref={pageRef}>
       <h1>人工智能经济学</h1>
+      <CourseUpdateHistory base={AIE_BASE} />
       <ContinueReading base={AIE_BASE} chapters={aieChapters} />
       <div className="lede">
         <HtmlContent

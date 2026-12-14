@@ -1,3 +1,4 @@
+import CourseUpdateHistory from '../components/CourseUpdateHistory';
 import ContinueReading from '../components/ContinueReading';
 import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -67,6 +68,7 @@ export default function CaHomePage() {
   return (
     <div className="page" ref={pageRef}>
       <h1>计算机体系结构</h1>
+      <CourseUpdateHistory base={CA_BASE} />
       <ContinueReading base={CA_BASE} chapters={caChapters} />
       <div className="lede">
         <HtmlContent
