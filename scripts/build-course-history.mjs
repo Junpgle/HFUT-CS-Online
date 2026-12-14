@@ -122,18 +122,20 @@ function readAttachmentSources(course) {
   }
 }
 
+function githubLoginFromEmail(email) {
+  return email?.match(/^(?:\d+\+)?([^@]+)@users\.noreply\.github\.com$/i)?.[1];
+}
+
 function toUpdate(commit, sourceLabels) {
   const date = commit.commit?.author?.date || commit.commit?.committer?.date || '';
   if (!commit.sha || !date || !commit.html_url) return null;
   const message = (commit.commit?.message || '').split(/\r?\n/, 1)[0].trim();
+  const login = commit.author?.login || githubLoginFromEmail(commit.commit?.author?.email);
   return {
     sha: commit.sha,
     date,
-    author: commit.author?.login
-      || commit.commit?.author?.name
-      || commit.commit?.committer?.name
-      || '未知作者',
-    authorUrl: commit.author?.html_url || undefined,
+    author: login || commit.commit?.author?.name || commit.commit?.committer?.name || '未知作者',
+    authorUrl: commit.author?.html_url || (login ? 'https://github.com/' + login : undefined),
     message: message || '更新课程资料',
     url: commit.html_url,
     sources: sourceLabels,
@@ -149,13 +151,14 @@ function toContributorCommits(commit) {
     || commit.author?.login
     || commit.commit?.committer?.name
     || '';
+  const primaryLogin = commit.author?.login || githubLoginFromEmail(commit.commit?.author?.email);
   const contributors = primaryName
     ? [{
         sha: commit.sha,
         name: primaryName,
-        login: commit.author?.login || undefined,
-        avatarUrl: commit.author?.avatar_url || undefined,
-        profileUrl: commit.author?.html_url || undefined,
+        login: primaryLogin || undefined,
+        avatarUrl: commit.author?.avatar_url || (primaryLogin ? 'https://github.com/' + primaryLogin + '.png' : undefined),
+        profileUrl: commit.author?.html_url || (primaryLogin ? 'https://github.com/' + primaryLogin : undefined),
         date,
       }]
     : [];
