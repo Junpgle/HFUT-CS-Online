@@ -114,9 +114,12 @@ button {
 .shell-body > .sidebar {
   grid-area: nav;
 }
-/* 正文（motion.div 包裹的页面内容）落在 main */
+/* 正文（motion.div 包裹的页面内容）落在 main。
+ * min-width: 0 不可省：网格项的自动最小尺寸是 min-content，内部的宽表格/长代码
+ * 会把整列连同 .shell-body 一起撑出视口（.page 的 overflow:clip 只裁不缩）。 */
 .shell-body > :not(.nav-rail):not(.toc-rail):not(.sidebar) {
   grid-area: main;
+  min-width: 0;
 }
 /* 侧栏收起：列宽收成只放得下一枚把手，正文随之扩展。
  * 注意不能把整个 .nav-rail / .toc-rail 置为 display:none——折叠按钮就在
@@ -2230,6 +2233,22 @@ pre.code .cl-code:empty + .cl-com {
     tab-size: 2;
     padding: 12px;
   }
+  /* 窄屏：代码块不再靠横向滚动，改为在块内折行。
+     pre.code 的 white-space:pre 让每一行都不可断——语句列 58% + 注释列 150px
+     的下限一叠加，代码块连同正文被撑到 400+px，整页横卷。这里放开语句列的
+     定宽与断行，注释列不再独占一列，放不下时自然折到下一行。 */
+  pre.code code,
+  pre.code .cl {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  pre.code .cl-code {
+    min-width: min-content;
+  }
+  pre.code .cl-com {
+    flex: 1 1 0;
+    min-width: 0;
+  }
   .tbl {
     font-size: 0.8125rem;
   }
@@ -2308,6 +2327,37 @@ pre.code .cl-code:empty + .cl-com {
 /* 表格自身的上下 margin 只该用在裸表格上；包进带边框的滚动容器后会把容器内部顶出空白 */
 .tbl-scroll .tbl {
   margin: 0;
+}
+/* 滚动容器里的表格必须「可收缩」。
+ * 自动布局下表格的最小内容宽度由最长单元格决定，而 .tbl-scroll 的 overflow-x
+ * 只有在自身已被撑开后才生效——表格先把祖先撑宽，页面就整页横卷。
+ *
+ * 但也不能简单地 table-layout:fixed + width:100%：那样宽表格会被硬塞进容器，
+ * 每列等分，长表头与公式挤成一条条竖字，比横卷更难读。
+ * 折中是给表格一个不参与收缩的下限 min-width:100%（放得下就铺满），同时把
+ * 滚动容器自身的最小宽度清零，让它按「最短的那个单元格」收缩、由自己横滚。
+ * 窄一点的表格因此与正文同宽；宽表格保持原样横滑，右缘渐隐由 enhance() 挂。 */
+.tbl-scroll {
+  /* 不能靠自身「最小内容宽度」决定尺寸：表格再宽也不该把 .page 和栅格撑开，
+     这里把宽度钉死在包含块上，超出的部分由本容器自己的 overflow-x 横滑。 */
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.tbl-scroll > .tbl {
+  /* 必须是固定布局：自动布局下表格的最小内容宽度由最长的公式单元格决定，
+     min-width:100% 只是「至少」，表格仍会按内容长到 460px，把 .page 与栅格
+     一起撑宽。固定布局把列宽钉在容器内，超长内容在单元格里折行。
+     列宽不在这里写死（固定布局等分会把长表头挤成竖字）：每列的 <col> 带着
+     按内容算出的最小宽度，表格以 auto 布局让宽列多分、窄列少分；
+     容器放不下时由 .tbl-scroll 横滑。 */
+  table-layout: auto;
+  width: 100%;
+  min-width: 100%;
+}
+.tbl-scroll > .tbl td,
+.tbl-scroll > .tbl th {
+  overflow-wrap: anywhere;
 }
 @media (max-width: 700px) {
   .tbl th,
@@ -5532,6 +5582,13 @@ pre.code .cl-code:empty + .cl-com {
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   padding-bottom: 2px;
+  /* 与 .tbl-scroll 同理：自动布局下矩阵的「最小内容宽度」由整行单元格决定，
+     会先把 .exam-insights 抬到 425px，窄屏整页横滚。固定布局后由本容器横滚。 */
+  min-width: 0;
+}
+.ei-matrix-wrap > .ei-matrix {
+  table-layout: fixed;
+  width: 100%;
 }
 .ei-matrix {
   width: 100%;
@@ -5588,6 +5645,18 @@ pre.code .cl-code:empty + .cl-com {
 @media (max-width: 640px) {
   .exam-insights {
     padding: 14px 14px 12px;
+    /* 网格容器的自动最小尺寸会让这一节按「最宽的那一行」撑开（标签列定宽
+       166px + 数字列 + 矩阵列），在 390px 视口下溢出 48px。允许收缩，内部行
+       自己的条轨会换行、矩阵走横滚。 */
+    min-width: 0;
+  }
+  .exam-insights > * {
+    min-width: 0;
+  }
+  /* 标签列从 166px 放开：窄屏用 flex 让名称自己省略，定宽在这里撑不开 */
+  .ei-row,
+  .ei-tag-row {
+    --ei-label-w: minmax(0, 1fr);
   }
   /* 小屏：名称与数字同行，条轨换到第二行通栏。
      仍是网格（行定义改了），两栏的条轨起止线依旧重合 */
