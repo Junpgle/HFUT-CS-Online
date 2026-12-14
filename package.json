@@ -9,9 +9,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "predev": "node scripts/build-catalog.mjs && node scripts/build-course-history.mjs",
+    "predev": "node scripts/build-catalog.mjs && node scripts/build-course-history.mjs --if-token",
     "dev": "vite",
-    "prebuild": "node scripts/build-catalog.mjs && node scripts/build-course-history.mjs",
+    "prebuild": "node scripts/build-catalog.mjs && node scripts/build-course-history.mjs --if-token",
     "build": "tsc -b && vite build",
     "catalog": "node scripts/build-catalog.mjs",
     "catalog:supplement": "node scripts/build-catalog.mjs --supplement-only",
