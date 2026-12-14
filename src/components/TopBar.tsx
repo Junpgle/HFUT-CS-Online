@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { IconMenu } from './icons';
 import BackNav from './BackNav';
 import ThemeToggle from './ThemeToggle';
@@ -7,6 +7,9 @@ import SearchBox, { type SearchIndexItem } from './SearchBox';
 import AccountButton from './AccountButton';
 import GlobalFullscreenToggle from './GlobalFullscreenToggle';
 import { useLayoutPrefs } from '../lib/layoutPrefs';
+
+/** 不属于知识清单的路由：在线练习 / 附件。它们出现在顶栏，不占左栏。 */
+const OUTSIDE_OUTLINE = /\/(practice|attachments)$/;
 
 /** 分组菜单中的一讲/一章 */
 export interface CourseTabMenuItem {
@@ -137,14 +140,17 @@ export default function TopBar({
   onOpenSidebar,
 }: Props) {
   const { navRail, toggleNavRail } = useLayoutPrefs();
+  const navigate = useNavigate();
 
   /**
-   * 知识清单 = 左栏那排页签。
+   * 知识清单 = 左栏那排页签，点了就回到清单本身。
    *
-   * 三种情况都要有看得见的结果，否则点了像没反应：
-   * 1. 左栏收起了 → 展开；
-   * 2. 左栏在窄屏不可见 → 改为打开目录抽屉（那是同一份导航的移动端形态）；
-   * 3. 左栏已展开且当前项就在视野内 → 让当前项闪一下，明确"这就是知识清单里你所在的位置"。
+   * 之前这里只做「展开左栏 + 当前项闪一下」，在章节页上看着像没反应；
+   * 从练习/附件点回来时更糟——两端同为 `.deck-tab`，指示器根本看不出位移。
+   * 现在按情况分开处理：
+   * 1. 在练习页 / 附件页 → 直接回到课程首页（总目录），再展开左栏；
+   * 2. 已在清单内的某一页 → 已在正确位置，展开左栏并让当前项闪一下；
+   * 3. 左栏在窄屏不可见 → 改为打开目录抽屉（那是同一份导航的移动端形态）。
    */
   const openNavRail = () => {
     const rail = document.querySelector<HTMLElement>('.nav-rail');
@@ -154,6 +160,11 @@ export default function TopBar({
     if (!railVisible && window.innerWidth <= 1020) {
       onOpenSidebar();
       return;
+    }
+
+    // 练习页 / 附件页不在知识清单里：回到课程首页，才算真的「来了」
+    if (tabs.some((t) => t.active && OUTSIDE_OUTLINE.test(t.to))) {
+      navigate(courseBase);
     }
 
     if (navRail === 'hidden') toggleNavRail();
@@ -179,12 +190,12 @@ export default function TopBar({
       full: '知识清单',
       short: '清单',
       // 章节页或课程首页时，知识清单就是"当前所在位置"
-      active: !tabs.some((t) => t.active && /\/(practice|attachments)$/.test(t.to)),
+      active: !tabs.some((t) => t.active && OUTSIDE_OUTLINE.test(t.to)),
       key: null,
       tip: '知识清单 · 总目录与各章',
       onClick: openNavRail,
     },
-    ...tabs.filter((t) => /\/(practice|attachments)$/.test(t.to)),
+    ...tabs.filter((t) => OUTSIDE_OUTLINE.test(t.to)),
   ];
 
   return (
