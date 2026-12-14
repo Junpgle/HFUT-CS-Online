@@ -1,5 +1,8 @@
-import { readFileSync } from 'node:fs';
+/// <reference types="vite/client" />
 import { describe, expect, it } from 'vitest';
+import globalCss from '../styles/base.css?raw';
+import component from '../components/CourseUpdateHistory.tsx?raw';
+import componentCss from '../components/CourseUpdateHistory.css?raw';
 
 interface Contribution {
   sha: string;
@@ -203,10 +206,6 @@ describe('course history aggregation', () => {
 });
 
 describe('course update link styles', () => {
-  const globalCss = readFileSync(new URL('../styles/base.css', import.meta.url), 'utf8');
-  const component = readFileSync(new URL('../components/CourseUpdateHistory.tsx', import.meta.url), 'utf8');
-  const componentCss = readFileSync(new URL('../components/CourseUpdateHistory.css', import.meta.url), 'utf8');
-
   it('excludes both course-history links from the global page-link selectors', () => {
     const selectors = globalCss.split('\n').filter((line) => line.startsWith('.page a:not('));
 
