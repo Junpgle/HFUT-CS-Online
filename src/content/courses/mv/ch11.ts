@@ -36,8 +36,9 @@ const ch11: GenChapter = {
           type: 'html',
           html: `
             <p>人工神经元（感知机）是最简单的线性分类器：输入是特征值，每个特征有一个权重，加权求和得到激活；若激活为正输出 +1，为负输出 −1。单层感知机只能划一条线性边界，无法处理非线性问题；把多个感知机堆成<strong>多层神经网络</strong>，并加入非线性激活函数，就能表示复杂的非线性函数。</p>
-            <p>训练的目标是学习权重 w，使训练样本上的分类损失最小。方法是<strong>梯度下降</strong>（或爬山算法）：从任意位置开始，重复向「最优的邻近状态」移动；邻近状态就是对参数 w 做小扰动；如果没有更好的邻近状态就停止。爬山算法的缺点是：不保证完整，也不保证最优——可能停在局部最优。</p>
-            <p>神经网络有一个重要的理论保证：<strong>通用函数逼近定理</strong>——具有足够数量神经元的两层网络可以以任意期望的精度逼近任何连续函数（Approximation by Superpositions of Sigmoidal Function，1989）。但实际问题仍然存在：大量神经元带来过拟合风险；非凸优化使爬山过程可能陷入糟糕的局部最优；网络变大后训练和泛化都更难。</p>
+            <p>训练的目标是学习权重 w，使训练样本上的分类损失最小。对可微损失通常使用<strong>梯度下降</strong>：沿负梯度方向更新 <code>w ← w − η∇L(w)</code>，η 为学习率；它不保证每次迭代损失都单调下降，也不保证收敛到全局最优。与之相对，<strong>爬山算法</strong>是一种不使用梯度的邻域搜索：从任意位置开始，向「更好的邻近状态」移动（邻近状态可理解为对参数 w 做小扰动），没有更好的邻居就停止；课件用它类比局部最优问题，但两者的寻优机制不同。</p>
+            <p class="quiz-note"><strong>勘误与辨析（梯度下降与爬山）：</strong>旧稿把梯度下降与爬山算法混为一谈。梯度下降使用反向传播得到的解析梯度，更新方向与步长由梯度和学习率决定；爬山算法是导数自由的邻域比较。两者都可能停在局部最优，但不是同一方法。参见 <a href="https://www.deeplearningbook.org/contents/optimization.html">Goodfellow 等《Deep Learning》第 8 章</a> 与 <a href="https://doi.org/10.1109/5.726791">LeCun 等 (Proc. IEEE 1998)</a>。</p>
+            <p>神经网络有一个重要的理论保证：<strong>通用函数逼近定理</strong>——具有足够数量神经元的两层网络可以以任意期望的精度逼近任何连续函数（Approximation by Superpositions of Sigmoidal Function，1989）。但实际问题仍然存在：大量神经元带来过拟合风险；非凸优化使梯度下降可能陷入糟糕的局部最优；网络变大后训练和泛化都更难。</p>
             <p>反向传播是训练多层网络的关键：从损失函数出发，用链式法则把误差逐层往回传，计算每个权重的梯度，再用梯度下降更新。本讲作业之一就是「简述深度网络反向传播算法的实现过程」。</p>`,
         },
       ],
@@ -49,13 +50,14 @@ const ch11: GenChapter = {
         {
           type: 'html',
           html: `
-            <p><strong>卷积神经网络</strong>（CNN / ConvNet）是一种多层神经网络，具有两个与图像结构匹配的特性：<strong>局部连接</strong>——一层中的神经元只与前一层的一小部分区域连接；<strong>权重共享</strong>——同一组权重在空间位置上共享，从而学习平移不变的滤波器核。相比全连接网络，CNN 的参数数量大幅减少，也更符合图像的局部相关性。</p>
+            <p><strong>卷积神经网络</strong>（CNN / ConvNet）是一种多层神经网络，具有两个与图像结构匹配的特性：<strong>局部连接</strong>——一层中的神经元只与前一层的一小部分区域连接；<strong>权重共享</strong>——同一组卷积核在空间位置上共享，使卷积响应具有<strong>平移等变性</strong>（输入平移，特征图相应平移），池化或全局聚合再提供有限或全局的平移不变性。相比全连接网络，CNN 的参数数量大幅减少，也更符合图像的局部相关性。</p>
+            <p class="quiz-note"><strong>勘误与辨析（平移等变 ≠ 平移不变）：</strong>原课件 L11 第 23 页写“权重共享……学习平移不变的滤波器核”，旧稿照录。卷积加共享权重在无限平面/适当边界条件下对平移是等变的；步长、边界补零和裁剪会破坏严格等变。最大池化等聚合操作只给出局部或近似的平移不变性，全局平均池化才给出全局平移不变。参见 <a href="https://www.deeplearningbook.org/contents/convnets.html">Goodfellow、Bengio、Courville《Deep Learning》第 9 章</a>。</p>
             <p>一个典型 CNN 由以下模块堆叠而成：</p>
             <ul>
               <li><strong>卷积层</strong>：用可学习的卷积核在输入上滑动，得到特征图/激活图；</li>
               <li><strong>非线性</strong>：如 ReLU，增加非线性、增强网络能力；</li>
               <li><strong>空间池化</strong>：最大池化或平均池化，做非线性下采样，提供一定的平移不变性；</li>
-              <li><strong>归一化</strong>：如批量归一化（Batch Normalization），加速收敛、防止过拟合；</li>
+              <li><strong>归一化</strong>：如批量归一化（Batch Normalization），加速并稳定训练，具有一定的正则化效果，但不能替代 Dropout、权重衰减等显式防过拟合手段；</li>
               <li><strong>全连接层</strong>：可看作卷积层的特例，改变特征尺寸；</li>
               <li><strong>Softmax</strong>：把输出转成类别概率。</li>
             </ul>
@@ -71,7 +73,8 @@ const ch11: GenChapter = {
         {
           type: 'html',
           html: `
-            <p><strong>AlexNet</strong>（Krizhevsky、Sutskever、Hinton，NIPS 2012）沿用 LeNet 的框架，但模型更大：7 层隐藏层、650000 个单元、6000 万个参数；数据更多（106 万张图像）；使用 Dropout 防止过拟合；GPU 实现比 CPU 快约 50 倍，在两个 GPU 上训练了一周。它在 ImageNet 分类挑战中以巨大优势夺冠，标志着深度学习浪潮的开始。</p>
+            <p><strong>AlexNet</strong>（Krizhevsky、Sutskever、Hinton，NIPS 2012）沿用 LeNet 的框架，但模型更大：7 层隐藏层、65 万个单元、约 6000 万个参数；训练数据约 120 万张图像；使用 Dropout 缓解过拟合；在两块 GTX 580 GPU 上训练约 5–6 天。它在 ImageNet 分类挑战中以巨大优势夺冠，标志着深度学习浪潮的开始。</p>
+            <p class="quiz-note"><strong>勘误与资料（AlexNet 训练数字）：</strong>原课件 L11 第 45 页写“106 万张图像”“GPU 比 CPU 快约 50 倍”“两个 GPU 上训练一周”，旧稿照录。原论文是约 120 万张训练图像、两卡训练约 5–6 天；论文并未报告“比 CPU 快约 50 倍”这一实验数字，不能把它当作论文结论。“约一周”可作为近似，但应与原论文数字区分。参见 <a href="https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html">Krizhevsky 等, ImageNet Classification with Deep Convolutional Neural Networks (NeurIPS 2012)</a>。</p>
             <p><strong>GoogLeNet</strong>（Szegedy 等，CVPR 2015）有 22 层，不仅加深网络，还进行宽度扩展：Inception 结构在同一层使用不同尺寸的卷积核（1×1、3×3、5×5），综合不同尺度的特征；大量使用 1×1 卷积来调整通道数、增加非线性、增强通道间交互、减少参数。最终参数量约 4M，远少于 AlexNet 的 60M。</p>
             <p>仅仅堆叠层数并不能让网络更强：在 CIFAR-10 上堆叠 3×3 卷积，56 层网络的训练误差和测试误差都高于 20 层网络。这不是过拟合，而是<strong>深度网络的退化</strong>——网络越深，优化越困难。ResNet（He 等，CVPR 2016）用<strong>残差结构</strong>解决：让每一层学习残差 F(x) = H(x) − x，而不是直接学习目标映射 H(x)； shortcut 连接把输入直接加到输出上，使梯度可以顺畅回传。ResNet 成功训练出极深的网络，解决了退化问题。</p>
             <p>训练损失有两种常见形式：<strong>识别损失</strong>（最大化样本属于正确类别的概率，代表是交叉熵损失）与<strong>对比损失</strong>（把同类样本拉近、不同类样本推远，代表是三元组损失）。可视化表明，第一层学到的滤波器类似 Gabor 边缘检测器，越往后的层响应越抽象。</p>
