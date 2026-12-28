@@ -2471,10 +2471,14 @@ pre.code .cl-code:empty + .cl-com {
   border-radius: var(--r-m);
   position: relative;
 }
-.fig > svg {
+.fig > svg,
+.fig > img {
   display: block;
   width: 100%;
   height: auto;
+}
+.fig > img {
+  border-radius: 4px;
 }
 .fig.has-lightbox {
   cursor: zoom-in;
@@ -2554,7 +2558,8 @@ pre.code .cl-code:empty + .cl-com {
   overflow: auto;
   box-shadow: var(--shadow-2);
 }
-.fig-lightbox-panel svg {
+.fig-lightbox-panel svg,
+.fig-lightbox-panel img {
   display: block;
   width: 100%;
   height: auto;
