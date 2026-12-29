@@ -1,4 +1,4 @@
-/** 数字图像处理课程内容契约：6 讲章节完整、目录 id 与正文一致、首页卡片可用 */
+/** 数字图像处理课程内容契约：9 讲章节完整、目录 id 与正文一致、首页卡片可用 */
 import { describe, expect, it } from 'vitest';
 import { dipSpec } from '../content/courses/dip';
 import { catalog } from '../content/catalog';
@@ -17,11 +17,25 @@ describe('数字图像处理（大三上）', () => {
     expect(catalog.some((c) => c.name === '数字图像处理' && c.semester === '大三上')).toBe(true);
   });
 
-  it('6 讲按 deck1～deck6 排列，试题未收录', () => {
-    expect(dipSpec.chapters).toHaveLength(6);
+  it('9 讲按 deck1～deck9 排列，讲次顺序为严格顺序，试题未收录', () => {
+    expect(dipSpec.chapters).toHaveLength(9);
     expect(dipSpec.chapters.map((c) => c.id)).toEqual(
-      Array.from({ length: 6 }, (_, i) => `deck${i + 1}`),
+      Array.from({ length: 9 }, (_, i) => `deck${i + 1}`),
     );
+    expect(dipSpec.chapters.map((c) => c.no)).toEqual(
+      Array.from({ length: 9 }, (_, i) => `第${i + 1}讲`),
+    );
+    expect(dipSpec.chapters.map((c) => c.title)).toEqual([
+      '绪论：图像与数字图像处理',
+      '图像与视觉基础',
+      '空域增强技术：点映射、直方图变换与滤波',
+      '图像分割',
+      '图像特征提取',
+      '图像压缩',
+      '二维傅里叶变换',
+      '频域图像增强',
+      '图像复原',
+    ]);
     expect(dipSpec.papers).toHaveLength(0);
   });
 
