@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-
 import type { CourseChapter, CourseConfig } from '../../content/course-types';
 import { useToc } from '../../lib/toc';
 import { decodeEntities } from '../../lib/text';
+import ChapterUpdateTime from '../ChapterUpdateTime';
 import HtmlContent from '../HtmlContent';
 import Sections from '../Sections';
 import SectionCapsule from '../SectionCapsule';
@@ -54,6 +55,7 @@ function ChapterInner({ config, chapter }: { config: CourseConfig; chapter: Cour
   return (
     <div className="page" ref={pageRef} data-chapter={chapter.id}>
       <h1>{decodeEntities(chapter.title)}</h1>
+      <ChapterUpdateTime base={config.base} chapterId={chapter.id} label="本章更新于" />
       <div className="lede">
         <HtmlContent html={chapter.lede} />
       </div>

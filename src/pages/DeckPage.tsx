@@ -5,6 +5,7 @@ import { decks } from '../content';
 import type { DeckData } from '../content/types';
 import { useToc } from '../lib/toc';
 import { decodeEntities } from '../lib/text';
+import ChapterUpdateTime from '../components/ChapterUpdateTime';
 import HtmlContent from '../components/HtmlContent';
 import Sections from '../components/Sections';
 import SectionCapsule from '../components/SectionCapsule';
@@ -56,6 +57,7 @@ function DeckInner({ deck }: { deck: DeckData }) {
   return (
     <div className="page" ref={pageRef} data-deck={deck.id}>
       <h1>{decodeEntities(deck.title)}</h1>
+      <ChapterUpdateTime base={ALGO_BASE} chapterId={deck.id} label="本讲更新于" />
       <div className="lede">
         <HtmlContent html={deck.lede} />
       </div>

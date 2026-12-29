@@ -1,3 +1,5 @@
+import CourseUpdateHistory from '../../components/CourseUpdateHistory';
+import ChapterUpdateTime from '../../components/ChapterUpdateTime';
 import ContinueReading from '../../components/ContinueReading';
 import { useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -61,6 +63,7 @@ export default function PatHome() {
   return (
     <div className="page" ref={pageRef}>
       <h1>{decodeEntities(patHome.title)}</h1>
+      <CourseUpdateHistory base={PAT_BASE} />
       <ContinueReading base={PAT_BASE} chapters={patDecks} />
       <div className="lede">
         <HtmlContent html={patHome.lede} />
@@ -73,9 +76,10 @@ export default function PatHome() {
         <h2 id="sec-map">内容地图</h2>
         <div className="card-grid">
           {patDecks.map((d) => (
-            <Link key={d.id} className="card" to={`${PAT_BASE}/deck/${d.id}`}>
+            <Link key={d.id} className="card chapter-card" to={`${PAT_BASE}/deck/${d.id}`}>
               <h3>{decodeEntities(d.title)}</h3>
               <p>{DECK_BLURB[d.id]}</p>
+              <ChapterUpdateTime base={PAT_BASE} chapterId={d.id} inCard />
             </Link>
           ))}
         </div>

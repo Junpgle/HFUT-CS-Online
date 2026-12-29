@@ -1,3 +1,5 @@
+import CourseUpdateHistory from '../../components/CourseUpdateHistory';
+import ChapterUpdateTime from '../../components/ChapterUpdateTime';
 import ContinueReading from '../../components/ContinueReading';
 import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -61,6 +63,7 @@ export default function GenHomePage({ spec }: { spec: CourseSpec }) {
   return (
     <div className="page" ref={pageRef}>
       <h1>{spec.name}</h1>
+      <CourseUpdateHistory base={base} />
       <ContinueReading base={base} chapters={chapters} />
       <div className="lede">
         <HtmlContent html={home.lede} />
@@ -98,6 +101,7 @@ export default function GenHomePage({ spec }: { spec: CourseSpec }) {
                   {c.no} · {decodeEntities(c.title)}
                 </h3>
                 <p>{home.blurbs[c.id]}</p>
+                <ChapterUpdateTime base={base} chapterId={c.id} inCard />
               </Link>
             ))}
           </div>

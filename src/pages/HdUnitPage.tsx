@@ -4,6 +4,7 @@ import { HD_BASE } from '../courses/registry';
 import { hdUnits } from '../content/hd';
 import { useToc } from '../lib/toc';
 import { decodeEntities } from '../lib/text';
+import ChapterUpdateTime from '../components/ChapterUpdateTime';
 import HtmlContent from '../components/HtmlContent';
 import Sections from '../components/Sections';
 import SectionCapsule from '../components/SectionCapsule';
@@ -52,6 +53,7 @@ function HdUnitInner({ unit }: { unit: (typeof hdUnits)[number] }) {
   return (
     <div className="page" ref={pageRef} data-deck={unit.id}>
       <h1>{decodeEntities(unit.title)}</h1>
+      <ChapterUpdateTime base={HD_BASE} chapterId={unit.id} label="本章更新于" />
       <div className="lede">
         <HtmlContent html={unit.lede} />
       </div>
