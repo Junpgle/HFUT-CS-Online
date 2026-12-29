@@ -526,7 +526,7 @@ export const courses: readonly CourseEntry[] = [
     semester: '大三上',
     base: '/dip',
     ready: true,
-    source: '六讲课件精讲（绪论 / 图像与视觉基础 / 二维傅里叶变换 / 频域增强 / 图像复原 / 图像压缩）· 试题未收录',
+    source: '九讲课件精讲（绪论 / 图像与视觉基础 / 空域增强 / 图像分割 / 图像特征提取 / 图像压缩 / 二维傅里叶变换 / 频域图像增强 / 图像复原）· 试题未收录',
   },
 ];
 
