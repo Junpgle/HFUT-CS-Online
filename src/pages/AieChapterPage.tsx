@@ -5,6 +5,7 @@ import { aieChapters } from '../content/aie';
 import type { AieChapter } from '../content/aie';
 import { useToc } from '../lib/toc';
 import { decodeEntities } from '../lib/text';
+import ChapterUpdateTime from '../components/ChapterUpdateTime';
 import HtmlContent from '../components/HtmlContent';
 import Sections from '../components/Sections';
 import SectionCapsule from '../components/SectionCapsule';
@@ -55,6 +56,7 @@ function ChapterInner({ chapter }: { chapter: AieChapter }) {
   return (
     <div className="page" ref={pageRef} data-chapter={chapter.id}>
       <h1>{decodeEntities(chapter.title)}</h1>
+      <ChapterUpdateTime base={AIE_BASE} chapterId={chapter.id} label="本章更新于" />
       <div className="lede">
         <HtmlContent html={chapter.lede} />
       </div>

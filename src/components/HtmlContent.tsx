@@ -171,7 +171,9 @@ function enhance(root: HTMLElement) {
     const meta = document.createElement('p');
     meta.className = 'card-meta';
     meta.textContent = `${demos} 个动画 · ${quiz} 道自测`;
-    a.appendChild(meta);
+    const chapterTime = a.querySelector<HTMLElement>(':scope > .chapter-updated');
+    if (chapterTime) chapterTime.before(meta);
+    else a.appendChild(meta);
   }
 
   // 已有 figure 包装的计网图：与其他课程一致，点击图本身直接放大。

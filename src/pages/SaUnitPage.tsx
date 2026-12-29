@@ -4,6 +4,7 @@ import { SA_BASE } from '../courses/registry';
 import { saChapters } from '../content/sa';
 import { useToc } from '../lib/toc';
 import { decodeEntities } from '../lib/text';
+import ChapterUpdateTime from '../components/ChapterUpdateTime';
 import HtmlContent from '../components/HtmlContent';
 import Sections from '../components/Sections';
 import SectionCapsule from '../components/SectionCapsule';
@@ -52,6 +53,7 @@ function SaUnitInner({ chapter }: { chapter: (typeof saChapters)[number] }) {
   return (
     <div className="page" ref={pageRef} data-deck={chapter.id}>
       <h1>{decodeEntities(chapter.title)}</h1>
+      <ChapterUpdateTime base={SA_BASE} chapterId={chapter.id} label="本章更新于" />
       <div className="lede">
         <HtmlContent html={chapter.lede} />
       </div>
