@@ -1,3 +1,5 @@
+import CourseUpdateHistory from '../CourseUpdateHistory';
+import ChapterUpdateTime from '../ChapterUpdateTime';
 import ContinueReading from '../ContinueReading';
 import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -54,6 +56,7 @@ export default function CourseHomeView({ config }: { config: CourseConfig }) {
   return (
     <div className="page" ref={pageRef}>
       <h1>{config.name}</h1>
+      <CourseUpdateHistory base={config.base} />
       <ContinueReading base={config.base} chapters={config.chapters} />
       <div className="lede">
         <HtmlContent html={config.lede} />
@@ -86,6 +89,7 @@ export default function CourseHomeView({ config }: { config: CourseConfig }) {
                 {c.no} · {decodeEntities(c.title)}
               </h3>
               <p>{config.chapterBlurbs[c.id]}</p>
+              <ChapterUpdateTime base={config.base} chapterId={c.id} inCard />
             </Link>
           ))}
         </div>

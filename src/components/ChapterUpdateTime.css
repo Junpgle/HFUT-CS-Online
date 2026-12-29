@@ -1,0 +1,109 @@
+/* 章节级时间保持安静脚注：章节页贴在标题下，章节卡贴在同一行卡片底部。 */
+.chapter-updated {
+  color: var(--ink-3);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.chapter-updated-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.05rem 0.6rem;
+}
+
+.chapter-update-time {
+  white-space: nowrap;
+}
+
+.chapter-update-author {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chapter-updated .chapter-update-author-link {
+  color: var(--ink-2);
+  font-weight: 450;
+  text-decoration: none;
+  transition: color 140ms var(--press-ease);
+}
+
+.chapter-updated .chapter-update-author-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--hairline);
+  text-underline-offset: 3px;
+}
+
+.card .chapter-updated {
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.chapter-card {
+  display: flex;
+  flex-direction: column;
+}
+
+/* HtmlContent 增强过的旧静态卡片：紧跟已有 card-meta / 进度信息落地。 */
+.card[data-enhanced] .chapter-updated {
+  margin-top: 0;
+  padding-top: 6px;
+}
+
+.page > .chapter-updated {
+  margin: -0.15rem 0 0.7rem;
+}
+
+.chapter-updated-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink-3);
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  transition: color 140ms var(--press-ease);
+}
+
+.chapter-updated-toggle:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--hairline);
+  text-underline-offset: 3px;
+}
+
+.chapter-updated-toggle:focus-visible {
+  outline: 1.5px solid var(--deck-accent);
+  outline-offset: 3px;
+}
+
+.chapter-updated-count {
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.chapter-updated-chevron {
+  flex: none;
+  opacity: 0.75;
+  transition: transform 180ms var(--press-ease);
+}
+
+.chapter-updated-toggle[aria-expanded='true'] .chapter-updated-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter-updated .chapter-update-author-link,
+  .chapter-updated-toggle,
+  .chapter-updated-chevron {
+    transition: none;
+  }
+}

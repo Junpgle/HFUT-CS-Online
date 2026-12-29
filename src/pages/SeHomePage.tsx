@@ -1,3 +1,5 @@
+import CourseUpdateHistory from '../components/CourseUpdateHistory';
+import ChapterUpdateTime from '../components/ChapterUpdateTime';
 import ContinueReading from '../components/ContinueReading';
 import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -67,6 +69,7 @@ export default function SeHomePage() {
   return (
     <div className="page" ref={pageRef}>
       <h1>软件工程</h1>
+      <CourseUpdateHistory base={SE_BASE} />
       <ContinueReading base={SE_BASE} chapters={seChapters} />
       <div className="lede">
         <HtmlContent
@@ -112,6 +115,7 @@ export default function SeHomePage() {
                 {c.no} · {decodeEntities(c.title)}
               </h3>
               <p>{CH_BLURB[c.id]}</p>
+              <ChapterUpdateTime base={SE_BASE} chapterId={c.id} inCard />
             </Link>
           ))}
         </div>

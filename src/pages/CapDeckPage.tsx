@@ -1,3 +1,5 @@
+import CourseUpdateHistory from '../components/CourseUpdateHistory';
+import ChapterUpdateTime from '../components/ChapterUpdateTime';
 import { useEffect, useRef } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { CAP_BASE } from '../courses/registry';
@@ -52,6 +54,8 @@ function NluDeckInner({ deck }: { deck: (typeof capDecks)[number] }) {
   return (
     <div className="page" ref={pageRef} data-deck={deck.id}>
       <h1>{decodeEntities(deck.title)}</h1>
+      {deck.id === capDecks[0].id && <CourseUpdateHistory base={CAP_BASE} />}
+      <ChapterUpdateTime base={CAP_BASE} chapterId={deck.id} label="本章更新于" />
       <div className="lede">
         <HtmlContent html={deck.lede} />
       </div>

@@ -1,3 +1,4 @@
+import CourseUpdateHistory from '../components/CourseUpdateHistory';
 import ContinueReading from '../components/ContinueReading';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -14,6 +15,14 @@ import SectionCapsule from '../components/SectionCapsule';
 import { scrollToId } from '../lib/scroll';
 import { useScrollSpy } from '../lib/scrollspy';
 import { decodeEntities } from '../lib/text';
+import { injectChapterUpdateTimes } from '../lib/chapterUpdatesHtml';
+import { useChapterUpdates } from '../lib/useChapterUpdates';
+
+function resolveNetCardChapter(href: string): string | null {
+  const path = href.split(/[?#]/)[0];
+  const prefix = `${NET_BASE}/deck/`;
+  return path.startsWith(prefix) ? path.slice(prefix.length) || null : null;
+}
 
 /** 「计算机网络」课程总目录页：八章脉络速查 */
 export default function NetHomePage() {
@@ -23,6 +32,7 @@ export default function NetHomePage() {
   const section = params.get('s');
   const pageRef = useRef<HTMLDivElement>(null);
   const [reading, setReading] = useState(readReading);
+  const chapterUpdates = useChapterUpdates(NET_BASE);
 
   // 复用阅读记录：本机记录、跨标签页更新及账号同步合并均走同一订阅。
   useEffect(() => {
@@ -55,11 +65,19 @@ export default function NetHomePage() {
   return (
     <div className="page" ref={pageRef}>
       <h1>{decodeEntities(netHome.title)}</h1>
+      <CourseUpdateHistory base={NET_BASE} />
       <ContinueReading base={NET_BASE} chapters={netChapters} resolvePath={resolveNetResumePath} />
       <div className="lede">
         <HtmlContent html={netHome.lede} />
       </div>
-      <Sections sections={buildNetHomeSections(reading)} />
+      <Sections
+        sections={buildNetHomeSections(reading)}
+        transformHtml={(_, html) => injectChapterUpdateTimes(
+          html,
+          chapterUpdates,
+          resolveNetCardChapter,
+        )}
+      />
       <SectionCapsule />
     </div>
   );

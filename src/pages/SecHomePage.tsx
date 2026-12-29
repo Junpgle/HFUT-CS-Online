@@ -1,3 +1,5 @@
+import CourseUpdateHistory from '../components/CourseUpdateHistory';
+import ChapterUpdateTime from '../components/ChapterUpdateTime';
 import ContinueReading from '../components/ContinueReading';
 import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -58,6 +60,7 @@ export default function SecHomePage() {
   return (
     <div className="page" ref={pageRef}>
       <h1>信息安全技术</h1>
+      <CourseUpdateHistory base={SEC_BASE} />
       <ContinueReading base={SEC_BASE} chapters={secChapters} />
       <div className="lede">
         <HtmlContent
@@ -103,6 +106,7 @@ export default function SecHomePage() {
                 {c.no} · {decodeEntities(c.title)}
               </h3>
               <p>{CH_BLURB[c.id]}</p>
+              <ChapterUpdateTime base={SEC_BASE} chapterId={c.id} inCard />
             </Link>
           ))}
         </div>

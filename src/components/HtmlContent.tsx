@@ -171,7 +171,9 @@ function enhance(root: HTMLElement) {
     const meta = document.createElement('p');
     meta.className = 'card-meta';
     meta.textContent = `${demos} 个动画 · ${quiz} 道自测`;
-    a.appendChild(meta);
+    const chapterTime = a.querySelector<HTMLElement>(':scope > .chapter-updated');
+    if (chapterTime) chapterTime.before(meta);
+    else a.appendChild(meta);
   }
 
   // 已有 figure 包装的计网图：与其他课程一致，点击图本身直接放大。
@@ -210,6 +212,16 @@ function enhance(root: HTMLElement) {
     const cap = plate.nextElementSibling;
     if (cap && cap.classList.contains('fig-cap')) plate.appendChild(cap);
     plate.addEventListener('click', () => openLightbox(plate, svg));
+  }
+
+  // 内容里直接写好的 <figure class="fig">（内含 <img> 或 <svg>）：挂上点击放大
+  for (const plate of Array.from(root.querySelectorAll<HTMLElement>('figure.fig'))) {
+    if (plate.dataset.figEnhanced) continue;
+    const media = plate.querySelector<SVGElement | HTMLImageElement>('svg, img');
+    if (!media) continue;
+    plate.dataset.figEnhanced = '1';
+    plate.classList.add('has-lightbox');
+    plate.addEventListener('click', () => openLightbox(plate, media));
   }
 }
 
@@ -373,8 +385,8 @@ function openCodeLightbox(scope: HTMLElement) {
   document.body.appendChild(overlay);
 }
 
-/** 插图 lightbox：克隆 SVG 到全屏浮层，点击遮罩 / Esc / 关闭按钮退出 */
-function openLightbox(fig: HTMLElement, svg: SVGElement) {
+/** 插图 lightbox：克隆 SVG / 位图到全屏浮层，点击遮罩 / Esc / 关闭按钮退出 */
+function openLightbox(fig: HTMLElement, media: SVGElement | HTMLImageElement) {
   if (document.querySelector('.fig-lightbox')) return;
   const overlay = document.createElement('div');
   overlay.className = 'fig-lightbox';
@@ -382,14 +394,18 @@ function openLightbox(fig: HTMLElement, svg: SVGElement) {
   overlay.setAttribute('aria-label', '插图放大视图');
   const panel = document.createElement('div');
   panel.className = 'fig-lightbox-panel';
-  const clone = svg.cloneNode(true) as SVGElement;
+  const clone = media.cloneNode(true) as SVGElement | HTMLImageElement;
   clone.removeAttribute('style');
-  if (fig.classList.contains('net-review-diagram')) {
-    const width = Number(svg.getAttribute('viewBox')?.split(/\s+/)[2]);
-    if (Number.isFinite(width) && width > 0) clone.style.minWidth = width + 'px';
+  if (clone instanceof SVGElement) {
+    if (fig.classList.contains('net-review-diagram')) {
+      const width = Number(media.getAttribute('viewBox')?.split(/\s+/)[2]);
+      if (Number.isFinite(width) && width > 0) clone.style.minWidth = width + 'px';
+    }
+    clone.setAttribute('width', '100%');
+    clone.setAttribute('height', 'auto');
+  } else {
+    clone.setAttribute('loading', 'eager');
   }
-  clone.setAttribute('width', '100%');
-  clone.setAttribute('height', 'auto');
   panel.appendChild(clone);
   const cap = fig.querySelector('.fig-cap, figcaption');
   if (cap) {

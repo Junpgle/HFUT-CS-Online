@@ -1,3 +1,4 @@
+import CourseUpdateHistory from '../components/CourseUpdateHistory';
 import ContinueReading from '../components/ContinueReading';
 import { useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -10,6 +11,8 @@ import Sections from '../components/Sections';
 import SectionCapsule from '../components/SectionCapsule';
 import { scrollToId } from '../lib/scroll';
 import { useScrollSpy } from '../lib/scrollspy';
+import { injectChapterUpdateTimes } from '../lib/chapterUpdatesHtml';
+import { useChapterUpdates } from '../lib/useChapterUpdates';
 import { IconArrowRight, IconBook, IconCode } from '../components/icons';
 
 /** 目录页顶部的站外资源卡片（原顶栏图标入口迁到这里） */
@@ -47,12 +50,18 @@ function ExtCards() {
   );
 }
 
+function resolveAlgoCardChapter(href: string): string | null {
+  const chapter = href.match(/^(?:\.\/)?deck(\d+)\.html(?:[?#].*)?$/)?.[1];
+  return chapter ? `deck${chapter}` : null;
+}
+
 export default function HomePage() {
   const navigate = useNavigate();
   const toc = useToc();
   const [params] = useSearchParams();
   const section = params.get('s');
   const pageRef = useRef<HTMLDivElement>(null);
+  const chapterUpdates = useChapterUpdates(ALGO_BASE);
 
   const jump = (id: string) => {
     scrollToId(id);
@@ -82,12 +91,20 @@ export default function HomePage() {
   return (
     <div className="page" ref={pageRef}>
       <h1>{decodeEntities(homeData.title)}</h1>
+      <CourseUpdateHistory base={ALGO_BASE} />
       <ContinueReading base={ALGO_BASE} chapters={decks} />
       <div className="lede">
         <HtmlContent html={homeData.lede} />
       </div>
       <ExtCards />
-      <Sections sections={homeData.sections} />
+      <Sections
+        sections={homeData.sections}
+        transformHtml={(_, html) => injectChapterUpdateTimes(
+          html,
+          chapterUpdates,
+          resolveAlgoCardChapter,
+        )}
+      />
       <SectionCapsule />
     </div>
   );

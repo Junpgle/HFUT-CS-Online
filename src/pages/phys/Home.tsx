@@ -1,3 +1,5 @@
+import CourseUpdateHistory from '../../components/CourseUpdateHistory';
+import ChapterUpdateTime from '../../components/ChapterUpdateTime';
 import ContinueReading from '../../components/ContinueReading';
 import { useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -67,6 +69,7 @@ export default function PhysHome() {
   return (
     <div className="page" ref={pageRef}>
       <h1>{decodeEntities(physHome.title)}</h1>
+      <CourseUpdateHistory base={PHYS_BASE} />
       <ContinueReading base={PHYS_BASE} chapters={physDecks} />
       <div className="lede">
         <HtmlContent html={physHome.lede} />
@@ -79,11 +82,12 @@ export default function PhysHome() {
         <h2 id="sec-map">内容地图</h2>
         <div className="card-grid">
           {physDecks.map((d) => (
-            <Link key={d.id} className="card" to={`${PHYS_BASE}/deck/${d.id}`}>
+            <Link key={d.id} className="card chapter-card" to={`${PHYS_BASE}/deck/${d.id}`}>
               <h3>
                 {d.no} {decodeEntities(d.title)}
               </h3>
               <p>{DECK_BLURB[d.id]}</p>
+              <ChapterUpdateTime base={PHYS_BASE} chapterId={d.id} inCard />
             </Link>
           ))}
         </div>

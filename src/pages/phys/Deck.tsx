@@ -4,6 +4,7 @@ import { PHYS_BASE } from '../../courses/registry';
 import { physDecks } from '../../content/phys';
 import { useToc } from '../../lib/toc';
 import { decodeEntities } from '../../lib/text';
+import ChapterUpdateTime from '../../components/ChapterUpdateTime';
 import HtmlContent from '../../components/HtmlContent';
 import Sections from '../../components/Sections';
 import SectionCapsule from '../../components/SectionCapsule';
@@ -56,6 +57,7 @@ function DeckInner({ deck }: { deck: (typeof physDecks)[number] }) {
   return (
     <div className="page" ref={pageRef} data-deck={deck.id}>
       <h1>{decodeEntities(deck.title)}</h1>
+      <ChapterUpdateTime base={PHYS_BASE} chapterId={deck.id} label="本章更新于" />
       <div className="lede">
         <HtmlContent html={deck.lede} />
       </div>
